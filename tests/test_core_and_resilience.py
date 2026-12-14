@@ -130,14 +130,30 @@ def test_split_isolation_task_memory_and_screener(tmp_path: Path) -> None:
     assert any("excessive_complexity" in r for r in reasons)
 
 
-def test_azure_and_gemini_provider_contracts_and_redaction(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Azure deployment URL + Foundry URL + OpenAI v1 URL
+def test_azure_and_gemini_provider_contracts_and_redaction(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    from neon_harness.env_loader import load_dotenv_file
+
+    # Azure deployment URL + Foundry URL + OpenAI v1 URL + auto-detect + direct Target URI
     az_dep = AzureOpenAIProvider({"api_style": "azure_deployment", "api_version": "2024-10-21", "cost_per_1k_input_usd": 0.002, "cost_per_1k_output_usd": 0.008})
     assert az_dep._build_url("https://demo.openai.azure.com", "gpt-5-mini") == "https://demo.openai.azure.com/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-10-21"
     az_f = AzureOpenAIProvider({"api_style": "foundry_models", "api_version": "2024-05-01-preview"})
     assert az_f._build_url("https://demo.services.ai.azure.com", "my-model") == "https://demo.services.ai.azure.com/models/chat/completions?api-version=2024-05-01-preview"
     az_v1 = AzureOpenAIProvider({"api_style": "openai_v1"})
     assert az_v1._build_url("https://demo.openai.azure.com", "my-model") == "https://demo.openai.azure.com/openai/v1/chat/completions"
+
+    az_auto = AzureOpenAIProvider({"api_style": "auto", "api_version": "2024-10-21"})
+    full_uri = "https://demo.services.ai.azure.com/models/chat/completions?api-version=2024-05-01-preview"
+    assert az_auto._build_url(full_uri, "my-model") == full_uri
+    assert az_auto._build_url("https://demo.services.ai.azure.com", "my-model") == "https://demo.services.ai.azure.com/models/chat/completions?api-version=2024-10-21"
+    assert az_auto._build_url("https://demo.openai.azure.com/openai/v1", "my-model") == "https://demo.openai.azure.com/openai/v1/chat/completions"
+
+    dotenv_path = tmp_path / ".env"
+    dotenv_path.write_text("# comment\nNEON_TEST_DOTENV_KEY=\"val123\"\nEMPTY_KEY=\n", encoding="utf-8")
+    monkeypatch.delenv("NEON_TEST_DOTENV_KEY", raising=False)
+    loaded = load_dotenv_file(dotenv_path)
+    assert loaded == ["NEON_TEST_DOTENV_KEY"]
+    assert os.environ["NEON_TEST_DOTENV_KEY"] == "val123"
+    monkeypatch.delenv("NEON_TEST_DOTENV_KEY", raising=False)
 
     req = ModelRequest(model_id="gpt-5-mini", messages=[{"role": "user", "content": "hello world"}], max_output_tokens=200)
     assert az_dep.estimate_max_cost_usd(req) is not None and az_dep.estimate_max_cost_usd(req) > 0

@@ -194,7 +194,7 @@ providers:
   azure_openai:
     enabled: true
     metered: true
-    api_style: "azure_deployment"   # azure_deployment | foundry_models | openai_v1
+    api_style: "auto"               # auto | azure_deployment | foundry_models | openai_v1 | target_uri
     api_key_env: "AZURE_OPENAI_API_KEY"
     endpoint_env: "AZURE_OPENAI_ENDPOINT"
     deployment_env: "AZURE_OPENAI_DEPLOYMENT"

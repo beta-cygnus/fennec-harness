@@ -20,6 +20,7 @@ from neon_harness.amdahl import run_amdahl_pilot
 from neon_harness.budget import BudgetManager
 from neon_harness.config import load_effective_config, load_owner_limits, stable_hash
 from neon_harness.control import is_paused, set_pause, utc_now_iso, verify_control_integrity
+from neon_harness.env_loader import load_dotenv_file
 from neon_harness.evaluator import compare_paired_runs, execute_suite
 from neon_harness.harness import AgentHarness
 from neon_harness.http_api import create_app_server
@@ -43,6 +44,7 @@ def _project_root(arg_root: Optional[str]) -> Path:
 
 
 def _build_runtime(root: Path, preset: Optional[str] = None, provider_override: Optional[str] = None, model_override: Optional[str] = None):
+    load_dotenv_file(root / ".env")
     overrides: Dict[str, Any] = {}
     if provider_override or model_override:
         overrides["roles"] = {"task_solver": {}}

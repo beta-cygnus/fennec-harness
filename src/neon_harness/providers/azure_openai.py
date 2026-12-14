@@ -28,8 +28,14 @@ class AzureOpenAIProvider:
             os.environ.get("AZURE_OPENAI_API_VERSION")
             or self.cfg.get("api_version", "2024-10-21")
         )
-        self.api_style = str(self.cfg.get("api_style", "azure_deployment"))  # azure_deployment | foundry_models | openai_v1
-        self.default_model = str(self.cfg.get("default_model", "azure-deployment"))
+        self.api_style = str(
+            os.environ.get("AZURE_API_STYLE")
+            or self.cfg.get("api_style", "auto")
+        )  # auto | azure_deployment | foundry_models | openai_v1 | target_uri
+        self.default_model = str(
+            os.environ.get(self.deployment_env)
+            or self.cfg.get("default_model", "azure-deployment")
+        )
         self.cost_in_per_1k = self.cfg.get("cost_per_1k_input_usd")
         self.cost_out_per_1k = self.cfg.get("cost_per_1k_output_usd")
         self.metered = bool(self.cfg.get("metered", True))
@@ -76,12 +82,30 @@ class AzureOpenAIProvider:
         est_out = max(1, int(request.max_output_tokens))
         return (est_in / 1000.0) * float(self.cost_in_per_1k) + (est_out / 1000.0) * float(self.cost_out_per_1k)
 
+    def _resolve_style(self, endpoint: str) -> str:
+        if self.api_style != "auto":
+            return self.api_style
+        lower = endpoint.lower()
+        if "/chat/completions" in lower:
+            return "target_uri"
+        if lower.endswith("/openai/v1") or "/openai/v1/" in lower:
+            return "openai_v1"
+        if lower.endswith("/models") or ".services.ai.azure.com" in lower or ".models.ai.azure.com" in lower:
+            return "foundry_models"
+        return "azure_deployment"
+
     def _build_url(self, endpoint: str, deployment_or_model: str) -> str:
-        if self.api_style == "foundry_models":
-            return f"{endpoint}/models/chat/completions?api-version={self.api_version}"
-        if self.api_style == "openai_v1":
-            return f"{endpoint}/openai/v1/chat/completions"
-        return f"{endpoint}/openai/deployments/{deployment_or_model}/chat/completions?api-version={self.api_version}"
+        ep = endpoint.rstrip("/")
+        style = self._resolve_style(ep)
+        if style == "target_uri" or "/chat/completions" in ep.lower():
+            return ep
+        if style == "foundry_models":
+            base = ep[:-7] if ep.lower().endswith("/models") else ep
+            return f"{base}/models/chat/completions?api-version={self.api_version}"
+        if style == "openai_v1":
+            base = ep if ep.lower().endswith("/openai/v1") else f"{ep}/openai/v1"
+            return f"{base}/chat/completions"
+        return f"{ep}/openai/deployments/{deployment_or_model}/chat/completions?api-version={self.api_version}"
 
     def generate(
         self,
@@ -101,12 +125,13 @@ class AzureOpenAIProvider:
             "Content-Type": "application/json",
             "api-key": api_key,
         }
+        style = self._resolve_style(endpoint)
         payload: Dict[str, Any] = {
             "messages": request.messages,
             "temperature": request.temperature,
             "max_tokens": request.max_output_tokens,
         }
-        if self.api_style in {"foundry_models", "openai_v1"}:
+        if style in {"foundry_models", "openai_v1"} or ("/models/chat/completions" in url.lower()):
             payload["model"] = deployment
         if request.tools:
             payload["tools"] = [{"type": "function", "function": t} for t in request.tools]
