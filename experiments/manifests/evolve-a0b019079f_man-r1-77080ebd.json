@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-77080ebd",
+  "round": 1,
+  "parent_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "patch_hash": "031be0cfa65483e03b7cf2f2370bd038752181bc61a3ee5baf2bf3bd3904ed9a",
+  "root_cause": "Unvalidated malformed tool outputs propagate corrupted payloads into solver answers",
+  "failure_category": "malformed_tool_output_unvalidated",
+  "rationale": "Activate OutputSchemaGuardPlugin to validate tool outputs against JSON schema and trigger strict_json re-invocation.",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [
+    "evolve-data-02",
+    "evolve-research-04",
+    "evolve-tool-04"
+  ],
+  "likely_regressions": [
+    "May add 1 recovery call when tools emit malformed JSON"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 1,
+    "expected_cost_multiplier": 1.05
+  },
+  "rejection_rule": "Reject if verified_success gain < +0.05, CI95_low <= 0, any task/family regresses, or latency/cost caps breach.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "validate_tool_output_schema": true
+  },
+  "created_utc": "2026-12-14T23:12:08Z"
+}

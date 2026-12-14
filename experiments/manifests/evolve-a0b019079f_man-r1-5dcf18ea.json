@@ -1,0 +1,31 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-5dcf18ea",
+  "round": 1,
+  "parent_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "patch_hash": "482b2f04e26eee7514c8a5b0a1360f7d27ffa10be136f487ff3a2f55f7d19892",
+  "root_cause": "Premature success declaration after failed or partial tool execution without final-state verification",
+  "failure_category": "premature_success_unverified_state",
+  "rationale": "Enable explicit verify_state check before declaring completion after mutating/test tools.",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [
+    "evolve-code-03",
+    "evolve-tool-02"
+  ],
+  "likely_regressions": [
+    "Slight latency increase (+1 verification call on state-changing tasks)"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 1,
+    "expected_cost_multiplier": 1.1
+  },
+  "rejection_rule": "Reject if verified_success gain < +0.05, CI95_low <= 0, any task/family regresses, or latency/cost caps breach.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "verify_final_state": true,
+    "max_steps": 5
+  },
+  "created_utc": "2026-12-14T23:12:08Z"
+}

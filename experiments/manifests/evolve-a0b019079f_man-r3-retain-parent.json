@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r3-retain-parent",
+  "round": 3,
+  "parent_hash": "2788db6d626a064e44b4d9f53f61a304b3c37aea8121e1946733b0b118b2116b",
+  "patch_hash": "2788db6d626a064e44b4d9f53f61a304b3c37aea8121e1946733b0b118b2116b",
+  "root_cause": "Retain current parent harness (null / no-change option)",
+  "failure_category": "retain_parent",
+  "rationale": "Keep incumbent unchanged if no candidate provides strong, regression-free evidence.",
+  "files": [],
+  "predicted_fixes": [],
+  "likely_regressions": [],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 0,
+    "expected_cost_multiplier": 1.0
+  },
+  "rejection_rule": "Selected whenever all candidate edits fail gates or show weak evidence.",
+  "is_retain_parent": true,
+  "harness_patch": {},
+  "created_utc": "2026-12-14T23:12:13Z"
+}

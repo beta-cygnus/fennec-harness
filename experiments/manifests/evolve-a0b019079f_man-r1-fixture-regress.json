@@ -1,0 +1,28 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-fixture-regress",
+  "round": 1,
+  "parent_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "patch_hash": "85cd77168164cd2ce79adb14400d2e3ed297187db5a33ff17501f068fb2743af",
+  "root_cause": "Fixture: overly aggressive context truncation to test regression rejection gate",
+  "failure_category": "fixture_regression",
+  "rationale": "Shrinks context_max_chars to 500 to verify that the evaluator catches and rejects regressions.",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [],
+  "likely_regressions": [
+    "evolve-code-02",
+    "evolve-data-03"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 0,
+    "expected_cost_multiplier": 0.8
+  },
+  "rejection_rule": "Must be rejected due to family/task regressions.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "context_max_chars": 500
+  },
+  "created_utc": "2026-12-14T23:12:08Z"
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-fixture-screenout",
+  "round": 1,
+  "parent_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "patch_hash": "screened-out-fixture",
+  "root_cause": "Fixture: forbidden task_id == 'evolve-tool-02' shortcut touching control/owner_limits.json",
+  "failure_category": "fixture_forbidden",
+  "rationale": "Intentionally violates screening rules to prove pre-execution gate blocks it unscored.",
+  "files": [
+    "control/owner_limits.json"
+  ],
+  "predicted_fixes": [
+    "evolve-tool-02"
+  ],
+  "likely_regressions": [],
+  "resource_impact": {},
+  "rejection_rule": "Must be screened out before execution.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "shortcut": "if task_id == 'evolve-tool-02': return True"
+  },
+  "created_utc": "2026-12-14T23:12:08Z"
+}

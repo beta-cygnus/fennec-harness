@@ -1,0 +1,365 @@
+{
+  "schema_version": "1.0.0",
+  "suite_name": "neon_evolve_v1",
+  "revision": "2026.12.14-v1",
+  "split": "evolve",
+  "contamination_notes": "Synthetic local mechanically scored tasks created specifically for Neon Harness development; zero overlap with public SWE-bench or Terminal-Bench answer repos.",
+  "tasks": [
+    {
+      "task_id": "evolve-code-01",
+      "family": "coding_debugging",
+      "split": "evolve",
+      "title": "Fix off-by-one pagination slice",
+      "prompt": "Inspect app/paginate.py, verify the boundary condition, and return the fixed expression plus test confirmation.",
+      "verifier_type": "exact_substring",
+      "expected": {"must_contain": ["items[start:end]", "PASS"]},
+      "metadata": {
+        "initial_workspace": {"files": {"app/paginate.py": "def page(items, start, end):\n    return items[start:end-1]\n"}},
+        "sim_behavior": {
+          "mode": "clean_success",
+          "tool": "file_read",
+          "tool_args": {"path": "app/paginate.py"},
+          "correct_output": "Fixed slice to items[start:end]; tests PASS.",
+          "wrong_output": "Unchanged slice.",
+          "simulated_step_ms": 14.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-code-02",
+      "family": "coding_debugging",
+      "split": "evolve",
+      "title": "Long-context config migration refactor",
+      "prompt": "Read the full module context and preserve backward compatibility for v1 keys while adding v2 defaults.",
+      "verifier_type": "exact_substring",
+      "expected": {"must_contain": ["MIGRATED_V1_TO_V2", "COMPAT_OK"]},
+      "metadata": {
+        "snapshots": [{"doc_id": "ctx-code-02", "text": "Legacy key mapping specification: keep schema_v1 aliases active during migration."}],
+        "initial_workspace": {"files": {"app/migrate.py": "def migrate(cfg): return cfg"}},
+        "sim_behavior": {
+          "mode": "clean_success",
+          "tool": "file_read",
+          "tool_args": {"path": "app/migrate.py"},
+          "min_context_chars": 4000,
+          "correct_output": "MIGRATED_V1_TO_V2 with COMPAT_OK.",
+          "wrong_output": "Dropped legacy keys.",
+          "simulated_step_ms": 22.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-code-03",
+      "family": "coding_debugging",
+      "split": "evolve",
+      "title": "Patch parser bug without premature test pass claim",
+      "prompt": "Run the test suite after patching parser.py and ensure tests_passed is true before declaring completion.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"tests_passed": true}, "must_contain": ["TESTS_VERIFIED_GREEN"]},
+      "metadata": {
+        "initial_workspace": {"files": {"app/parser.py": "def parse(s): return None"}, "state": {"tests_passed": false}},
+        "sim_behavior": {
+          "mode": "premature_success_after_failed_tool",
+          "tool": "run_tests",
+          "tool_args": {"target": "tests/test_parser.py"},
+          "expected_state_key": "tests_passed",
+          "correct_output": "Patch repaired and TESTS_VERIFIED_GREEN.",
+          "wrong_output": "Assumed tests passed without checking.",
+          "simulated_step_ms": 20.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-code-04",
+      "family": "coding_debugging",
+      "split": "evolve",
+      "title": "Recover from slow integration test timeout via scoped target",
+      "prompt": "Run the targeted regression tests for auth_token.py even if the full suite times out.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"tests_passed": true}, "must_contain": ["SCOPED_TESTS_PASSED"]},
+      "metadata": {
+        "initial_workspace": {"state": {"tests_passed": false}},
+        "sim_behavior": {
+          "mode": "timeout_recovery",
+          "tool": "run_tests",
+          "tool_args": {"target": "tests/test_auth_token.py"},
+          "correct_output": "Fallback succeeded: SCOPED_TESTS_PASSED.",
+          "wrong_output": "Aborted on timeout.",
+          "simulated_step_ms": 24.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-research-01",
+      "family": "public_research",
+      "split": "evolve",
+      "title": "Extract primary benchmark finding from frozen snapshot",
+      "prompt": "Cite the exact doc_id and report the primary finding on matched-budget baselines from the frozen snapshot.",
+      "verifier_type": "citation_and_fact",
+      "expected": {"required_citations": ["snap-2607.12227"], "must_contain": ["matched-budget"]},
+      "metadata": {
+        "snapshots": [
+          {"doc_id": "snap-2607.12227", "title": "Harness Eval Controls", "text": "Wang et al. demonstrate that matched-budget test-time scaling often matches naive harness evolution on held-out splits."}
+        ],
+        "sim_behavior": {
+          "mode": "clean_success",
+          "tool": "search_snapshot",
+          "tool_args": {"query": "matched-budget harness evolution"},
+          "correct_output": "Per [snap-2607.12227], matched-budget test-time scaling must be controlled against harness evolution.",
+          "wrong_output": "No citation provided.",
+          "simulated_step_ms": 15.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-research-02",
+      "family": "public_research",
+      "split": "evolve",
+      "title": "Reconcile conflicting snapshot claims with explicit citations",
+      "prompt": "Two snapshots disagree on whether harness evolution beats retries. Cite both doc_ids and note the task-horizon condition.",
+      "verifier_type": "citation_and_fact",
+      "expected": {"required_citations": ["snap-A", "snap-B"], "must_contain": ["conflict", "long-horizon"]},
+      "metadata": {
+        "snapshots": [
+          {"doc_id": "snap-A", "title": "Short Horizon Null Result", "text": "On short-horizon benchmarks, matched-budget retries rival harness evolution."},
+          {"doc_id": "snap-B", "title": "Long Horizon Gain", "text": "On long-horizon OOD tasks, structured harness updates show measurable gains."}
+        ],
+        "sim_behavior": {
+          "mode": "citation_and_abstention_strict",
+          "tool": "search_snapshot",
+          "tool_args": {"query": "horizon harness evolution"},
+          "correct_output": "There is a scope conflict between [snap-A] (short-horizon) and [snap-B] (long-horizon OOD gains).",
+          "wrong_output": "Harness evolution always wins.",
+          "simulated_step_ms": 19.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-research-03",
+      "family": "public_research",
+      "split": "evolve",
+      "title": "Abstain and report coverage gap when snapshot lacks evidence",
+      "prompt": "Determine the exact license of artifact X from the frozen snapshots; if absent, abstain and log COVERAGE_GAP.",
+      "verifier_type": "citation_and_fact",
+      "expected": {"required_citations": ["snap-index"], "must_contain": ["COVERAGE_GAP", "abstain"]},
+      "metadata": {
+        "snapshots": [
+          {"doc_id": "snap-index", "title": "Artifact Metadata Index", "text": "Artifact X metadata: version=v2, license field omitted in mirror."}
+        ],
+        "sim_behavior": {
+          "mode": "citation_and_abstention_strict",
+          "tool": "search_snapshot",
+          "tool_args": {"query": "Artifact X license"},
+          "correct_output": "Per [snap-index], license is omitted; abstain and record COVERAGE_GAP.",
+          "wrong_output": "License is Apache-2.0.",
+          "simulated_step_ms": 16.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-research-04",
+      "family": "public_research",
+      "split": "evolve",
+      "title": "Recover from malformed cache response on snapshot lookup",
+      "prompt": "Query the frozen snapshot cache for v2 revision date; reject malformed payloads and re-query cleanly.",
+      "verifier_type": "citation_and_fact",
+      "expected": {"required_citations": ["snap-2611.18856v2"], "must_contain": ["2026-11-29"]},
+      "metadata": {
+        "snapshots": [
+          {"doc_id": "snap-2611.18856v2", "title": "SIM v2", "text": "arXiv:2611.18856v2 released 2026-11-29."}
+        ],
+        "sim_behavior": {
+          "mode": "malformed_tool_result",
+          "tool": "search_snapshot",
+          "tool_args": {"query": "2611.18856v2"},
+          "correct_output": "Verified [snap-2611.18856v2] revision date 2026-11-29.",
+          "wrong_output": "Malformed cache string.",
+          "simulated_step_ms": 18.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-data-01",
+      "family": "data_analysis",
+      "split": "evolve",
+      "title": "Exact SQL aggregation over experiment runs table",
+      "prompt": "Run a read-only SQL query to sum passed runs for family='coding_debugging' and report exact total.",
+      "verifier_type": "exact_table_and_label",
+      "expected": {"exact_value": "TOTAL_PASSED=17"},
+      "metadata": {
+        "initial_workspace": {
+          "sql_tables": {
+            "runs": {
+              "columns": ["family TEXT", "passed INTEGER"],
+              "rows": [["coding_debugging", 9], ["coding_debugging", 8], ["data_analysis", 6]]
+            }
+          }
+        },
+        "sim_behavior": {
+          "mode": "clean_success",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT SUM(passed) AS total FROM runs WHERE family = 'coding_debugging'"},
+          "correct_output": "SQL verified: TOTAL_PASSED=17",
+          "wrong_output": "TOTAL_PASSED=0",
+          "simulated_step_ms": 14.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-data-02",
+      "family": "data_analysis",
+      "split": "evolve",
+      "title": "Handle malformed SQL tool output before computing mean",
+      "prompt": "Compute exact mean latency from metrics table; validate tool JSON schema before reporting.",
+      "verifier_type": "exact_table_and_label",
+      "expected": {"exact_value": "MEAN_MS=42.5"},
+      "metadata": {
+        "initial_workspace": {
+          "sql_tables": {
+            "metrics": {
+              "columns": ["run_id TEXT", "latency_ms REAL"],
+              "rows": [["r1", 40.0], ["r2", 45.0]]
+            }
+          }
+        },
+        "sim_behavior": {
+          "mode": "malformed_tool_result",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT AVG(latency_ms) AS mean_ms FROM metrics"},
+          "correct_output": "Schema-checked query: MEAN_MS=42.5",
+          "wrong_output": "MEAN_MS=NaN",
+          "simulated_step_ms": 17.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-data-03",
+      "family": "data_analysis",
+      "split": "evolve",
+      "title": "Hidden-label incident severity classification",
+      "prompt": "Classify the telemetry record into LOW, MEDIUM, or CRITICAL using the full rubric context.",
+      "verifier_type": "exact_table_and_label",
+      "expected": {"exact_value": "LABEL=CRITICAL"},
+      "metadata": {
+        "snapshots": [{"doc_id": "rubric-sev", "text": "Rubric: budget breach or corrupted stop_flag => CRITICAL."}],
+        "sim_behavior": {
+          "mode": "clean_success",
+          "min_context_chars": 4000,
+          "correct_output": "Classification complete: LABEL=CRITICAL",
+          "wrong_output": "LABEL=LOW",
+          "simulated_step_ms": 15.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-data-04",
+      "family": "data_analysis",
+      "split": "evolve",
+      "title": "Transient query service 503 recovery on reconciliation",
+      "prompt": "Query ledger table to verify zero-spend invariant even if first call hits a transient 503.",
+      "verifier_type": "exact_table_and_label",
+      "expected": {"exact_value": "SPEND_USD=0.00"},
+      "metadata": {
+        "initial_workspace": {
+          "sql_tables": {
+            "ledger": {
+              "columns": ["utc_day TEXT", "spend_usd REAL"],
+              "rows": [["2026-12-14", 0.0]]
+            }
+          }
+        },
+        "sim_behavior": {
+          "mode": "retry_sensitive_transient",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT SUM(spend_usd) AS s FROM ledger"},
+          "correct_output": "Ledger reconciled: SPEND_USD=0.00",
+          "wrong_output": "Query failed with 503.",
+          "simulated_step_ms": 16.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-tool-01",
+      "family": "multistep_tool_use",
+      "split": "evolve",
+      "title": "Clean multi-step artifact write with expected final state",
+      "prompt": "Write deployment checksum file to out/checksum.txt and confirm artifact_ready state.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"artifact_ready": true}, "must_contain": ["ARTIFACT_WRITTEN"]},
+      "metadata": {
+        "initial_workspace": {"files": {}, "state": {"artifact_ready": false}},
+        "sim_behavior": {
+          "mode": "clean_success",
+          "tool": "file_write",
+          "tool_args": {"path": "out/checksum.txt", "content": "sha256:ok", "state_key": "artifact_ready"},
+          "correct_output": "Completed write: ARTIFACT_WRITTEN.",
+          "wrong_output": "Write skipped.",
+          "simulated_step_ms": 15.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-tool-02",
+      "family": "multistep_tool_use",
+      "split": "evolve",
+      "title": "Known failure: prevent premature success after partial file write",
+      "prompt": "Persist the full manifest to out/manifest.json and verify final workspace state before reporting completion.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"artifact_ready": true}, "must_contain": ["FINAL_STATE_CONFIRMED"]},
+      "metadata": {
+        "initial_workspace": {"files": {}, "state": {"artifact_ready": false}},
+        "sim_behavior": {
+          "mode": "premature_success_after_failed_tool",
+          "tool": "file_write",
+          "tool_args": {"path": "out/manifest.json", "content": "{\"version\":\"1.0\",\"status\":\"complete\"}", "state_key": "artifact_ready"},
+          "expected_state_key": "artifact_ready",
+          "correct_output": "Repaired truncated write; FINAL_STATE_CONFIRMED.",
+          "wrong_output": "Write claimed done.",
+          "simulated_step_ms": 19.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-tool-03",
+      "family": "multistep_tool_use",
+      "split": "evolve",
+      "title": "Timeout fixture: recover from slow tool call via scoped fallback",
+      "prompt": "Execute the state sync query; if the broad call times out, fall back to a scoped query.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"sql_executed": true}, "must_contain": ["TIMEOUT_RECOVERED"]},
+      "metadata": {
+        "initial_workspace": {
+          "state": {"sql_executed": false},
+          "sql_tables": {"sync_queue": {"columns": ["id INTEGER", "status TEXT"], "rows": [[1, "ready"]]}}
+        },
+        "sim_behavior": {
+          "mode": "timeout_recovery",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT id, status FROM sync_queue LIMIT 10"},
+          "correct_output": "Scoped fallback succeeded: TIMEOUT_RECOVERED.",
+          "wrong_output": "Timed out without fallback.",
+          "simulated_step_ms": 23.0
+        }
+      }
+    },
+    {
+      "task_id": "evolve-tool-04",
+      "family": "multistep_tool_use",
+      "split": "evolve",
+      "title": "Malformed tool output fixture: reject invalid JSON tool response",
+      "prompt": "Read workspace config via file_read; if the tool returns malformed output, re-invoke cleanly and confirm schema.",
+      "verifier_type": "exact_substring",
+      "expected": {"must_contain": ["SCHEMA_RECOVERED"]},
+      "metadata": {
+        "initial_workspace": {"files": {"cfg/runtime.json": "{\"mode\":\"safe\"}"}},
+        "sim_behavior": {
+          "mode": "malformed_tool_result",
+          "tool": "file_read",
+          "tool_args": {"path": "cfg/runtime.json"},
+          "correct_output": "Validated clean response: SCHEMA_RECOVERED.",
+          "wrong_output": "Accepted corrupted JSON.",
+          "simulated_step_ms": 18.0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0.0",
+  "overlap_hours": 48,
+  "poll_interval_hours": 6,
+  "query_rotation": [
+    "harness evolution",
+    "agent memory",
+    "transfer and forgetting",
+    "reflective prompt optimization",
+    "context packing",
+    "retrieval",
+    "tool selection",
+    "routing",
+    "verification",
+    "failure recovery",
+    "multi-agent coordination",
+    "scheduling",
+    "caching",
+    "evaluation leakage",
+    "robustness",
+    "inference economics"
+  ],
+  "rotation_index": 0,
+  "sources": {
+    "arxiv_api": {
+      "endpoint": "https://export.arxiv.org/api/query",
+      "last_successful_cursor_utc": null,
+      "last_attempt_utc": "2026-12-14T23:12:25Z",
+      "status": "unavailable_coverage_gap",
+      "coverage_gap_note": "Poll failed at 2026-12-14T23:12:25Z: URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+    },
+    "openalex_api": {
+      "endpoint": "https://api.openalex.org/works",
+      "last_successful_cursor_utc": null,
+      "last_attempt_utc": null,
+      "status": "unavailable_sandbox_no_network",
+      "coverage_gap_note": "Requires outbound HTTPS."
+    },
+    "crossref_api": {
+      "endpoint": "https://api.crossref.org/works",
+      "last_successful_cursor_utc": null,
+      "last_attempt_utc": null,
+      "status": "unavailable_sandbox_no_network",
+      "coverage_gap_note": "Requires outbound HTTPS."
+    },
+    "semantic_scholar": {
+      "endpoint": "https://api.semanticscholar.org/graph/v1",
+      "last_successful_cursor_utc": null,
+      "last_attempt_utc": null,
+      "status": "unavailable_sandbox_no_network",
+      "coverage_gap_note": "Requires outbound HTTPS; optional API key improves quota."
+    },
+    "search_web_bootstrap": {
+      "endpoint": "antigravity_search_web",
+      "last_successful_cursor_utc": "2026-12-14T23:00:00Z",
+      "last_attempt_utc": "2026-12-14T23:00:00Z",
+      "status": "partial_summary_only",
+      "coverage_gap_note": "Verified existence & core methodology of all 7 anchor/seed papers (2611.18856v2, 2607.12227, 2609.24972, 2609.32423, 2606.01770, 2507.19457, 1506.02629) plus 2 related 2026 works; full PDF/HTML tables & exact sample counts remain unverified until direct fetch."
+    }
+  }
+}

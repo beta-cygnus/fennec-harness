@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-ctrl-retry",
+  "round": 1,
+  "parent_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "patch_hash": "aa1061e666f03d94298251c2cb41a71714f7f193ce3668fcafea545fde044714",
+  "root_cause": "Matched-budget plain retry baseline (Wang et al. 2607.12227 control)",
+  "failure_category": "control_plain_retry",
+  "rationale": "Plain single tool-error retry without final-state verification (control comparison at equal budget).",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [
+    "evolve-code-03",
+    "evolve-data-04",
+    "evolve-tool-02"
+  ],
+  "likely_regressions": [
+    "Extra retry tool calls without catching silent partial failures"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 1,
+    "expected_cost_multiplier": 1.1
+  },
+  "rejection_rule": "Reject if outperformed by targeted harness fix or fails practical gain / CI floor.",
+  "is_retain_parent": false,
+  "is_control_baseline": true,
+  "harness_patch": {
+    "retries_on_tool_error": 1
+  },
+  "created_utc": "2026-12-14T23:11:03Z"
+}

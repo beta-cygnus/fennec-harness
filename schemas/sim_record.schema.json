@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neon-harness.local/schemas/sim_record.schema.json",
+  "title": "SelfImprovementMemoryRecord",
+  "schema_version": "1.0.0",
+  "description": "Minimum SIM record shape anchored to Yu et al., arXiv:2611.18856v2 Section 3 & Appendix D plus operational provenance fields.",
+  "type": "object",
+  "required": ["problem_id", "diagnosis", "aliases", "opened_round", "source_run", "attempts"],
+  "properties": {
+    "problem_id": {"type": "string"},
+    "diagnosis": {"type": "string"},
+    "aliases": {"type": "array", "items": {"type": "string"}},
+    "opened_round": {"type": "integer", "minimum": 0},
+    "source_run": {"type": "string"},
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "round", "parent_hash", "patch_hash", "rationale",
+          "predicted_ids", "fixed_ids", "missed_ids", "regressed_ids",
+          "passed", "total", "domain", "benchmark_revision",
+          "policy_version", "config_hash", "cost", "latency",
+          "evidence_uri", "timestamp_utc"
+        ],
+        "properties": {
+          "round": {"type": "integer", "minimum": 0},
+          "parent_hash": {"type": "string"},
+          "patch_hash": {"type": "string"},
+          "rationale": {"type": "string"},
+          "predicted_ids": {"type": "array", "items": {"type": "string"}},
+          "fixed_ids": {"type": "array", "items": {"type": "string"}},
+          "missed_ids": {"type": "array", "items": {"type": "string"}},
+          "regressed_ids": {"type": "array", "items": {"type": "string"}},
+          "passed": {"type": "integer", "minimum": 0},
+          "total": {"type": "integer", "minimum": 1},
+          "domain": {"type": "string"},
+          "benchmark_revision": {"type": "string"},
+          "policy_version": {"type": "string"},
+          "config_hash": {"type": "string"},
+          "cost": {"type": "number", "minimum": 0},
+          "latency": {"type": "number", "minimum": 0},
+          "evidence_uri": {"type": "string"},
+          "timestamp_utc": {"type": "string"}
+        }
+      }
+    }
+  }
+}

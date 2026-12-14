@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neon-harness.local/schemas/change_manifest.schema.json",
+  "title": "ChangeManifest",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version", "manifest_id", "round", "parent_hash", "patch_hash",
+    "root_cause", "rationale", "files", "predicted_fixes",
+    "likely_regressions", "resource_impact", "rejection_rule",
+    "is_retain_parent", "created_utc"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "manifest_id": {"type": "string"},
+    "round": {"type": "integer", "minimum": 0},
+    "parent_hash": {"type": "string"},
+    "patch_hash": {"type": "string"},
+    "root_cause": {"type": "string"},
+    "rationale": {"type": "string"},
+    "files": {"type": "array", "items": {"type": "string"}},
+    "predicted_fixes": {"type": "array", "items": {"type": "string"}},
+    "likely_regressions": {"type": "array", "items": {"type": "string"}},
+    "resource_impact": {"type": "object"},
+    "rejection_rule": {"type": "string"},
+    "is_retain_parent": {"type": "boolean"},
+    "harness_patch": {"type": "object"},
+    "created_utc": {"type": "string"}
+  }
+}

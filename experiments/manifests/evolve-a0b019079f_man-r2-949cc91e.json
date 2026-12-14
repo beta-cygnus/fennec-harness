@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r2-949cc91e",
+  "round": 2,
+  "parent_hash": "031be0cfa65483e03b7cf2f2370bd038752181bc61a3ee5baf2bf3bd3904ed9a",
+  "patch_hash": "6915c72bbb59cb922bfaac77a12a4552b9c17c087c6fc2ca3c51014861d94262",
+  "root_cause": "Tool timeouts abort rollouts instead of falling back to bounded scoped execution",
+  "failure_category": "tool_timeout_unhandled",
+  "rationale": "Activate TimeoutFallbackPlugin to intercept timeouts and steer solver to a bounded scoped fallback.",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [
+    "evolve-code-04",
+    "evolve-tool-03"
+  ],
+  "likely_regressions": [
+    "Bounded retry latency on timed-out calls"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 1,
+    "expected_cost_multiplier": 1.05
+  },
+  "rejection_rule": "Reject if verified_success gain < +0.05, CI95_low <= 0, any task/family regresses, or latency/cost caps breach.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "handle_timeout_gracefully": true
+  },
+  "created_utc": "2026-12-14T23:12:10Z"
+}

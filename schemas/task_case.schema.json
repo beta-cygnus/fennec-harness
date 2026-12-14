@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neon-harness.local/schemas/task_case.schema.json",
+  "title": "TaskCase",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "required": ["task_id", "family", "split", "title", "prompt", "verifier_type", "expected", "metadata"],
+  "properties": {
+    "task_id": {"type": "string"},
+    "family": {"type": "string", "enum": ["coding_debugging", "public_research", "data_analysis", "multistep_tool_use"]},
+    "split": {"type": "string", "enum": ["evolve", "validation_sealed", "confirmation_sealed"]},
+    "title": {"type": "string"},
+    "prompt": {"type": "string"},
+    "verifier_type": {"type": "string"},
+    "expected": {"type": "object"},
+    "metadata": {"type": "object"}
+  }
+}

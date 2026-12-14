@@ -1,0 +1,306 @@
+{
+  "schema_version": "1.0.0",
+  "evaluation_mode": "functional_check_simulation_only",
+  "max_parallel_workers_cap": 4,
+  "recommended_batch_workers_5pct_rule": 4,
+  "scaling_measurements": [
+    {
+      "workers": 1,
+      "T1_seconds": 1.0623,
+      "assumed_p_batch": 0.85,
+      "ideal_speedup_S_n": 1.0,
+      "ideal_ceiling": 6.667,
+      "measured_T_n_seconds": 1.0623,
+      "estimated_overhead_H_n_seconds": 0.0,
+      "predicted_T_n_seconds": 1.0623,
+      "observed_speedup": 1.0,
+      "within_5pct_of_best": false,
+      "throughput_rollouts_per_sec": 15.061
+    },
+    {
+      "workers": 2,
+      "T1_seconds": 1.0623,
+      "assumed_p_batch": 0.85,
+      "ideal_speedup_S_n": 1.739,
+      "ideal_ceiling": 6.667,
+      "measured_T_n_seconds": 0.4706,
+      "estimated_overhead_H_n_seconds": 0.0,
+      "predicted_T_n_seconds": 0.6108,
+      "observed_speedup": 2.257,
+      "within_5pct_of_best": false,
+      "throughput_rollouts_per_sec": 33.998
+    },
+    {
+      "workers": 4,
+      "T1_seconds": 1.0623,
+      "assumed_p_batch": 0.85,
+      "ideal_speedup_S_n": 2.759,
+      "ideal_ceiling": 6.667,
+      "measured_T_n_seconds": 0.3068,
+      "estimated_overhead_H_n_seconds": 0.0,
+      "predicted_T_n_seconds": 0.3851,
+      "observed_speedup": 3.463,
+      "within_5pct_of_best": true,
+      "throughput_rollouts_per_sec": 52.143
+    }
+  ],
+  "stage_bottleneck_ranking": [
+    {
+      "stage": "model_calls",
+      "fraction_f": 0.68,
+      "achievable_k": 2.0,
+      "expected_monthly_tasks": 1000,
+      "impl_effort": "medium",
+      "max_savings_per_batch_seconds": 0.3612,
+      "projected_monthly_seconds_saved": 22.57
+    },
+    {
+      "stage": "tools_and_sandboxes",
+      "fraction_f": 0.18,
+      "achievable_k": 1.8,
+      "expected_monthly_tasks": 1000,
+      "impl_effort": "low",
+      "max_savings_per_batch_seconds": 0.085,
+      "projected_monthly_seconds_saved": 5.31
+    },
+    {
+      "stage": "retrieval_and_context",
+      "fraction_f": 0.08,
+      "achievable_k": 3.0,
+      "expected_monthly_tasks": 1000,
+      "impl_effort": "low",
+      "max_savings_per_batch_seconds": 0.0567,
+      "projected_monthly_seconds_saved": 3.54
+    },
+    {
+      "stage": "verification_and_integration",
+      "fraction_f": 0.06,
+      "achievable_k": 1.5,
+      "expected_monthly_tasks": 1000,
+      "impl_effort": "low",
+      "max_savings_per_batch_seconds": 0.0212,
+      "projected_monthly_seconds_saved": 1.33
+    }
+  ],
+  "routing_table": [
+    {
+      "task_family": "coding_debugging",
+      "single_task_parallel_fraction_p": 0.45,
+      "single_task_recommended_workers": 1,
+      "batch_shard_recommended_workers": 4,
+      "escalation_rule": "Start solo on low uncertainty; escalate to independent review or parallel branch only on failed verifier check.",
+      "dependency_graph": {
+        "nodes": [
+          "intake_parse",
+          "context_retrieve",
+          "model_plan",
+          "patch_write",
+          "run_tests",
+          "verify_state",
+          "integrate"
+        ],
+        "edges": [
+          [
+            "intake_parse",
+            "context_retrieve"
+          ],
+          [
+            "context_retrieve",
+            "model_plan"
+          ],
+          [
+            "model_plan",
+            "patch_write"
+          ],
+          [
+            "patch_write",
+            "run_tests"
+          ],
+          [
+            "run_tests",
+            "verify_state"
+          ],
+          [
+            "verify_state",
+            "integrate"
+          ]
+        ],
+        "serial_stages": [
+          "intake_parse",
+          "patch_write",
+          "integrate"
+        ],
+        "parallelizable_stages": [
+          "context_retrieve",
+          "model_plan",
+          "run_tests",
+          "verify_state"
+        ],
+        "estimated_parallel_fraction_single_task": 0.45,
+        "estimated_parallel_fraction_batch_shards": 0.85
+      }
+    },
+    {
+      "task_family": "public_research",
+      "single_task_parallel_fraction_p": 0.72,
+      "single_task_recommended_workers": 2,
+      "batch_shard_recommended_workers": 4,
+      "escalation_rule": "Start solo on low uncertainty; escalate to independent review or parallel branch only on failed verifier check.",
+      "dependency_graph": {
+        "nodes": [
+          "intake_parse",
+          "multi_source_retrieve",
+          "snapshot_audit",
+          "synthesis_model",
+          "citation_verify",
+          "integrate"
+        ],
+        "edges": [
+          [
+            "intake_parse",
+            "multi_source_retrieve"
+          ],
+          [
+            "multi_source_retrieve",
+            "snapshot_audit"
+          ],
+          [
+            "snapshot_audit",
+            "synthesis_model"
+          ],
+          [
+            "synthesis_model",
+            "citation_verify"
+          ],
+          [
+            "citation_verify",
+            "integrate"
+          ]
+        ],
+        "serial_stages": [
+          "intake_parse",
+          "synthesis_model",
+          "integrate"
+        ],
+        "parallelizable_stages": [
+          "multi_source_retrieve",
+          "snapshot_audit",
+          "citation_verify"
+        ],
+        "estimated_parallel_fraction_single_task": 0.72,
+        "estimated_parallel_fraction_batch_shards": 0.9
+      }
+    },
+    {
+      "task_family": "data_analysis",
+      "single_task_parallel_fraction_p": 0.55,
+      "single_task_recommended_workers": 1,
+      "batch_shard_recommended_workers": 4,
+      "escalation_rule": "Start solo on low uncertainty; escalate to independent review or parallel branch only on failed verifier check.",
+      "dependency_graph": {
+        "nodes": [
+          "intake_parse",
+          "schema_inspect",
+          "sql_queries",
+          "model_analysis",
+          "exact_verify",
+          "integrate"
+        ],
+        "edges": [
+          [
+            "intake_parse",
+            "schema_inspect"
+          ],
+          [
+            "schema_inspect",
+            "sql_queries"
+          ],
+          [
+            "sql_queries",
+            "model_analysis"
+          ],
+          [
+            "model_analysis",
+            "exact_verify"
+          ],
+          [
+            "exact_verify",
+            "integrate"
+          ]
+        ],
+        "serial_stages": [
+          "intake_parse",
+          "model_analysis",
+          "integrate"
+        ],
+        "parallelizable_stages": [
+          "schema_inspect",
+          "sql_queries",
+          "exact_verify"
+        ],
+        "estimated_parallel_fraction_single_task": 0.55,
+        "estimated_parallel_fraction_batch_shards": 0.88
+      }
+    },
+    {
+      "task_family": "multistep_tool_use",
+      "single_task_parallel_fraction_p": 0.2,
+      "single_task_recommended_workers": 1,
+      "batch_shard_recommended_workers": 4,
+      "escalation_rule": "Start solo on low uncertainty; escalate to independent review or parallel branch only on failed verifier check.",
+      "dependency_graph": {
+        "nodes": [
+          "intake_parse",
+          "tool_step_1",
+          "schema_guard",
+          "tool_step_2",
+          "verify_state",
+          "integrate"
+        ],
+        "edges": [
+          [
+            "intake_parse",
+            "tool_step_1"
+          ],
+          [
+            "tool_step_1",
+            "schema_guard"
+          ],
+          [
+            "schema_guard",
+            "tool_step_2"
+          ],
+          [
+            "tool_step_2",
+            "verify_state"
+          ],
+          [
+            "verify_state",
+            "integrate"
+          ]
+        ],
+        "serial_stages": [
+          "intake_parse",
+          "tool_step_1",
+          "tool_step_2",
+          "verify_state",
+          "integrate"
+        ],
+        "parallelizable_stages": [
+          "schema_guard"
+        ],
+        "estimated_parallel_fraction_single_task": 0.2,
+        "estimated_parallel_fraction_batch_shards": 0.85
+      }
+    }
+  ],
+  "routing_baseline_comparison": {
+    "always_solo_batch_seconds": 1.0623,
+    "fixed_max_team_workers": 4,
+    "fixed_max_team_batch_seconds": 0.3068,
+    "adaptive_router_batch_workers": 4,
+    "adaptive_router_batch_seconds": 0.3068,
+    "adaptive_single_task_policy": "Solo (n=1) for tightly coupled coding/tool/data tasks; n=2 independent source audit for multi-doc research."
+  },
+  "timestamp_utc": "2026-12-14T23:12:08Z"
+}

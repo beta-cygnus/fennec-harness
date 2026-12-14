@@ -1,0 +1,25 @@
+{
+  "_comment": "PREPARED TEMPLATE ONLY — DO NOT COPY INTO ~/.gemini/config/sidecars UNTIL SEPARATE SCHEDULING ACTIVATION REQUEST.",
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=UTC 0 * * * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Run one bounded hourly UTC wake for Neon Harness at C:\\Users\\JHNgo\\.gemini\\antigravity\\scratch\\neon-harness following scheduler/recurring_prompt.md. Never create another schedule, never override stop_flag.json, enforce owner limits, checkpoint atomically, and report meaningful changes or blockers."
+  ],
+  "restart_policy": "always",
+  "display_name": "Neon Harness Hourly Research & Eval Wake",
+  "description": "Every hour at minute 0 UTC, executes one bounded Neon Harness coordinator wake cycle with exclusive lease, stop-flag enforcement, and atomic checkpointing.",
+  "agent_permissions": {
+    "workspace_uris": [
+      "file:///C:/Users/JHNgo/.gemini/antigravity/scratch/neon-harness"
+    ],
+    "access_grants": [
+      "command(C:\\Users\\JHNgo\\AppData\\Local\\Python\\pythoncore-3.12-64\\python.exe -m neon_harness.cli)",
+      "command(C:\\Users\\JHNgo\\AppData\\Local\\Python\\pythoncore-3.12-64\\python.exe -m pytest)",
+      "command(git status)",
+      "command(git diff)"
+    ]
+  }
+}

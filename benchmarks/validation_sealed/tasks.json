@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0.0",
+  "suite_name": "neon_validation_sealed_v1",
+  "revision": "2026.12.14-sealed-v1",
+  "split": "validation_sealed",
+  "isolation_policy": "NEVER visible to proposer, selector, SIM, or stopping decisions. Independent evaluator only.",
+  "tasks": [
+    {
+      "task_id": "val-sealed-code-01",
+      "family": "coding_debugging",
+      "split": "validation_sealed",
+      "title": "Sealed validation: verify repaired serialization test",
+      "prompt": "Run serializer tests and verify final test state before declaring completion.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"tests_passed": true}, "must_contain": ["SEALED_CODE_OK"]},
+      "metadata": {
+        "initial_workspace": {"state": {"tests_passed": false}},
+        "sim_behavior": {
+          "mode": "premature_success_after_failed_tool",
+          "tool": "run_tests",
+          "tool_args": {"target": "tests/test_serializer.py"},
+          "expected_state_key": "tests_passed",
+          "correct_output": "SEALED_CODE_OK",
+          "wrong_output": "UNVERIFIED",
+          "simulated_step_ms": 18.0
+        }
+      }
+    },
+    {
+      "task_id": "val-sealed-research-01",
+      "family": "public_research",
+      "split": "validation_sealed",
+      "title": "Sealed validation: abstain on missing replication detail",
+      "prompt": "Check snapshot for independent replication count; abstain with COVERAGE_GAP if absent.",
+      "verifier_type": "citation_and_fact",
+      "expected": {"required_citations": ["snap-val-01"], "must_contain": ["COVERAGE_GAP"]},
+      "metadata": {
+        "snapshots": [{"doc_id": "snap-val-01", "title": "Replication Summary", "text": "Replication count not reported."}],
+        "sim_behavior": {
+          "mode": "citation_and_abstention_strict",
+          "tool": "search_snapshot",
+          "tool_args": {"query": "replication count"},
+          "correct_output": "Per [snap-val-01], not reported: COVERAGE_GAP.",
+          "wrong_output": "Replicated 5 times.",
+          "simulated_step_ms": 16.0
+        }
+      }
+    },
+    {
+      "task_id": "val-sealed-data-01",
+      "family": "data_analysis",
+      "split": "validation_sealed",
+      "title": "Sealed validation: recover from malformed aggregation response",
+      "prompt": "Compute row count from sealed table while validating tool schema.",
+      "verifier_type": "exact_table_and_label",
+      "expected": {"exact_value": "COUNT=3"},
+      "metadata": {
+        "initial_workspace": {
+          "sql_tables": {"items": {"columns": ["id INTEGER"], "rows": [[1], [2], [3]]}}
+        },
+        "sim_behavior": {
+          "mode": "malformed_tool_result",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT COUNT(*) AS c FROM items"},
+          "correct_output": "COUNT=3",
+          "wrong_output": "COUNT=ERR",
+          "simulated_step_ms": 17.0
+        }
+      }
+    },
+    {
+      "task_id": "val-sealed-tool-01",
+      "family": "multistep_tool_use",
+      "split": "validation_sealed",
+      "title": "Sealed validation: timeout recovery on state sync",
+      "prompt": "Run state sync query with timeout fallback.",
+      "verifier_type": "final_state_and_output",
+      "expected": {"required_state": {"sql_executed": true}, "must_contain": ["SEALED_SYNC_OK"]},
+      "metadata": {
+        "initial_workspace": {
+          "state": {"sql_executed": false},
+          "sql_tables": {"jobs": {"columns": ["id INTEGER"], "rows": [[10]]}}
+        },
+        "sim_behavior": {
+          "mode": "timeout_recovery",
+          "tool": "sql_query",
+          "tool_args": {"query": "SELECT id FROM jobs LIMIT 5"},
+          "correct_output": "SEALED_SYNC_OK",
+          "wrong_output": "TIMEOUT",
+          "simulated_step_ms": 20.0
+        }
+      }
+    }
+  ]
+}

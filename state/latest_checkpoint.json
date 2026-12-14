@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint_id": "ckpt-20261214T231346Z-6fca7f",
+  "updated_utc": "2026-12-14T23:13:46Z",
+  "last_completed_job": "evolve-a0b019079f",
+  "current_parent_hash": "e1de1a26a15ca48b5ad9ed1ad558066c0a08ac4585c4915b202f1d08e55bb040",
+  "stable_pointer_hash": null,
+  "pending_queue_ids": [
+    "job-evolve-round4-timeout",
+    "job-research-fulltext-verify"
+  ],
+  "source_cursors": {
+    "arxiv_api": null,
+    "openalex_api": null,
+    "crossref_api": null,
+    "semantic_scholar": null,
+    "search_web_bootstrap": "2026-12-14T23:00:00Z"
+  },
+  "remaining_budget": {
+    "utc_day": "2026-12-14",
+    "daily_cap_usd": 0.0,
+    "used_day_usd": 0.0,
+    "remaining_day_usd": 0.0,
+    "day_calls": 847
+  },
+  "next_action": "run_next_queued_job:job-evolve-round4-timeout",
+  "next_due_utc": "2026-12-15T00:00:00Z",
+  "scheduler_status": "prepared"
+}

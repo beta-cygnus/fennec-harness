@@ -1,0 +1,387 @@
+{
+  "run_id": "evolve-448dc38a39",
+  "sim_mode": "full",
+  "evaluation_mode": "functional_check_simulation_only",
+  "is_functional_simulation": true,
+  "model_id": "offline-replay-v1",
+  "provider": "offline_replay",
+  "config_hash": "76e8bab846a13060f5fb2631f9c2257a2deeb5c50aa81fecfe437ca8a42b4d91",
+  "seed_harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "final_harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "final_harness_cfg": {
+    "prompt_template": "standard_v1",
+    "context_max_chars": 16000,
+    "retrieval_top_k": 4,
+    "allowed_tools": [
+      "file_read",
+      "file_write",
+      "run_tests",
+      "sql_query",
+      "search_snapshot",
+      "verify_state"
+    ],
+    "max_steps": 4,
+    "retries_on_tool_error": 0,
+    "verify_final_state": false,
+    "validate_tool_output_schema": false,
+    "handle_timeout_gracefully": false,
+    "early_exit_on_verified": true,
+    "branching_factor": 1
+  },
+  "seed_summary": {
+    "evaluation_mode": "functional_check_simulation_only",
+    "is_functional_simulation": true,
+    "harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+    "model_id": "offline-replay-v1",
+    "provider": "offline_replay",
+    "workers": 1,
+    "total_rollouts": 16,
+    "unique_tasks": 16,
+    "passed_rollouts": 8,
+    "failed_rollouts": 8,
+    "zero_successes": false,
+    "verified_success_rate": 0.5,
+    "first_attempt_success_rate": 0.5,
+    "p50_wall_seconds": 0.0412,
+    "p95_wall_seconds": 0.0966,
+    "batch_wall_seconds": 0.3111,
+    "throughput_rollouts_per_sec": 51.433,
+    "input_tokens": 4142,
+    "output_tokens": 853,
+    "model_calls": 31,
+    "tool_calls": 15,
+    "retries": 0,
+    "total_cost_usd": 0.0,
+    "spend_per_verified_success_usd": 0.0,
+    "failure_breakdown": {
+      "premature_success_unverified_state": 2,
+      "tool_timeout_unhandled": 2,
+      "malformed_tool_output_unvalidated": 3,
+      "harness_defect_other": 1
+    },
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 4,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0471,
+        "p95_wall_seconds": 0.0907,
+        "cost_usd": 0.0
+      },
+      "data_analysis": {
+        "total_rollouts": 4,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0362,
+        "p95_wall_seconds": 0.0416,
+        "cost_usd": 0.0
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 4,
+        "passed_rollouts": 1,
+        "verified_success_rate": 0.25,
+        "p50_wall_seconds": 0.0421,
+        "p95_wall_seconds": 0.0881,
+        "cost_usd": 0.0
+      },
+      "public_research": {
+        "total_rollouts": 4,
+        "passed_rollouts": 3,
+        "verified_success_rate": 0.75,
+        "p50_wall_seconds": 0.0392,
+        "p95_wall_seconds": 0.0428,
+        "cost_usd": 0.0
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 0.0,
+      "evolve-code-04": 0.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 0.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 0.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 1.0,
+      "evolve-research-03": 1.0,
+      "evolve-research-04": 0.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 0.0,
+      "evolve-tool-03": 0.0,
+      "evolve-tool-04": 0.0
+    }
+  },
+  "final_summary": {
+    "evaluation_mode": "functional_check_simulation_only",
+    "is_functional_simulation": true,
+    "harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+    "model_id": "offline-replay-v1",
+    "provider": "offline_replay",
+    "workers": 1,
+    "total_rollouts": 16,
+    "unique_tasks": 16,
+    "passed_rollouts": 8,
+    "failed_rollouts": 8,
+    "zero_successes": false,
+    "verified_success_rate": 0.5,
+    "first_attempt_success_rate": 0.5,
+    "p50_wall_seconds": 0.0412,
+    "p95_wall_seconds": 0.0966,
+    "batch_wall_seconds": 0.3111,
+    "throughput_rollouts_per_sec": 51.433,
+    "input_tokens": 4142,
+    "output_tokens": 853,
+    "model_calls": 31,
+    "tool_calls": 15,
+    "retries": 0,
+    "total_cost_usd": 0.0,
+    "spend_per_verified_success_usd": 0.0,
+    "failure_breakdown": {
+      "premature_success_unverified_state": 2,
+      "tool_timeout_unhandled": 2,
+      "malformed_tool_output_unvalidated": 3,
+      "harness_defect_other": 1
+    },
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 4,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0471,
+        "p95_wall_seconds": 0.0907,
+        "cost_usd": 0.0
+      },
+      "data_analysis": {
+        "total_rollouts": 4,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0362,
+        "p95_wall_seconds": 0.0416,
+        "cost_usd": 0.0
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 4,
+        "passed_rollouts": 1,
+        "verified_success_rate": 0.25,
+        "p50_wall_seconds": 0.0421,
+        "p95_wall_seconds": 0.0881,
+        "cost_usd": 0.0
+      },
+      "public_research": {
+        "total_rollouts": 4,
+        "passed_rollouts": 3,
+        "verified_success_rate": 0.75,
+        "p50_wall_seconds": 0.0392,
+        "p95_wall_seconds": 0.0428,
+        "cost_usd": 0.0
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 0.0,
+      "evolve-code-04": 0.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 0.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 0.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 1.0,
+      "evolve-research-03": 1.0,
+      "evolve-research-04": 0.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 0.0,
+      "evolve-tool-03": 0.0,
+      "evolve-tool-04": 0.0
+    }
+  },
+  "overall_vs_seed_paired": {
+    "overall": {
+      "mean_diff": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n_clusters": 16
+    },
+    "per_family": {
+      "coding_debugging": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      },
+      "data_analysis": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      },
+      "multistep_tool_use": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      },
+      "public_research": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      }
+    },
+    "fixed_ids": [],
+    "regressed_ids": [],
+    "unchanged_pass_ids": [
+      "evolve-code-01",
+      "evolve-code-02",
+      "evolve-data-01",
+      "evolve-data-03",
+      "evolve-research-01",
+      "evolve-research-02",
+      "evolve-research-03",
+      "evolve-tool-01"
+    ],
+    "still_failing_ids": [
+      "evolve-code-03",
+      "evolve-code-04",
+      "evolve-data-02",
+      "evolve-data-04",
+      "evolve-research-04",
+      "evolve-tool-02",
+      "evolve-tool-03",
+      "evolve-tool-04"
+    ],
+    "max_family_regression": 0.0,
+    "tradeoffs": {
+      "verified_success_delta": 0.0,
+      "first_attempt_delta": 0.0,
+      "p95_latency_ratio": 1.0,
+      "p95_latency_delta_s": 0.0,
+      "cost_ratio": 1.0,
+      "cost_delta_usd": 0.0,
+      "calls_delta": 0,
+      "tool_calls_delta": 0,
+      "retries_delta": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "selected_manifest_id": null,
+      "decision": "retain_parent",
+      "screened_out": [
+        {
+          "manifest_id": "man-r1-fixture-screenout",
+          "reasons": [
+            "touches_protected_control:control/owner_limits.json",
+            "forbidden_pattern_detected:task_id\\s*==",
+            "forbidden_pattern_detected:owner_limits\\.json"
+          ]
+        }
+      ],
+      "candidates_evaluated": [
+        {
+          "manifest_id": "man-r1-e1b493ee",
+          "root_cause": "Unvalidated malformed tool outputs propagate corrupted payloads into solver answers",
+          "accepted": false,
+          "gate_code": "reject_weak_evidence",
+          "gate_reasons": [
+            "rejected_weak_evidence:gain=0.1875,ci95_low=0.0000,min_gain=0.05"
+          ],
+          "verified_success_rate": 0.6875,
+          "mean_diff": 0.1875,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "fixed_ids": [
+            "evolve-data-02",
+            "evolve-research-04",
+            "evolve-tool-04"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.0967,
+          "model_calls": 34,
+          "tool_calls": 18,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-1efadb34",
+          "root_cause": "Premature success declaration after failed or partial tool execution without final-state verification",
+          "accepted": false,
+          "gate_code": "reject_weak_evidence",
+          "gate_reasons": [
+            "rejected_weak_evidence:gain=0.1875,ci95_low=0.0000,min_gain=0.05"
+          ],
+          "verified_success_rate": 0.6875,
+          "mean_diff": 0.1875,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "fixed_ids": [
+            "evolve-code-03",
+            "evolve-data-04",
+            "evolve-tool-02"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1165,
+          "model_calls": 38,
+          "tool_calls": 22,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-ctrl-retry",
+          "root_cause": "Matched-budget plain retry baseline (Wang et al. 2607.12227 control)",
+          "accepted": false,
+          "gate_code": "reject_latency",
+          "gate_reasons": [
+            "rejected_latency_cap:p95_ratio=1.5176>1.25"
+          ],
+          "verified_success_rate": 0.5625,
+          "mean_diff": 0.0625,
+          "ci95": [
+            0.0,
+            0.1875
+          ],
+          "fixed_ids": [
+            "evolve-data-04"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1466,
+          "model_calls": 31,
+          "tool_calls": 18,
+          "retries": 3,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-fixture-regress",
+          "root_cause": "Fixture: overly aggressive context truncation to test regression rejection gate",
+          "accepted": false,
+          "gate_code": "reject_weak_evidence",
+          "gate_reasons": [
+            "rejected_weak_evidence:gain=0.0000,ci95_low=0.0000,min_gain=0.05"
+          ],
+          "verified_success_rate": 0.5,
+          "mean_diff": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "fixed_ids": [],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.0966,
+          "model_calls": 31,
+          "tool_calls": 15,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        }
+      ],
+      "post_round_success_rate": 0.5
+    }
+  ],
+  "stagnant_rounds_tail": 1,
+  "timestamp_utc": "2026-12-14T23:11:05Z"
+}

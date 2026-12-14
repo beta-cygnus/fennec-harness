@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neon-harness.local/schemas/checkpoint.schema.json",
+  "title": "RecoveryCheckpoint",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "required": [
+    "schema_version", "checkpoint_id", "updated_utc", "last_completed_job",
+    "current_parent_hash", "stable_pointer_hash", "pending_queue_ids",
+    "source_cursors", "remaining_budget", "next_action", "next_due_utc",
+    "scheduler_status"
+  ],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "checkpoint_id": {"type": "string"},
+    "updated_utc": {"type": "string"},
+    "last_completed_job": {"type": ["string", "null"]},
+    "current_parent_hash": {"type": "string"},
+    "stable_pointer_hash": {"type": ["string", "null"]},
+    "pending_queue_ids": {"type": "array", "items": {"type": "string"}},
+    "source_cursors": {"type": "object"},
+    "remaining_budget": {"type": "object"},
+    "next_action": {"type": "string"},
+    "next_due_utc": {"type": "string"},
+    "scheduler_status": {"type": "string", "enum": ["prepared", "paused", "enabled_unverified", "verified", "blocked"]}
+  }
+}

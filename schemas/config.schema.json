@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://neon-harness.local/schemas/config.schema.json",
+  "title": "NeonHarnessConfig",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "required": ["schema_version", "config_version", "project", "roles", "budgets", "schedule", "experiment", "harness_defaults", "task_family_overrides", "providers"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "config_version": {"type": "string"},
+    "project": {
+      "type": "object",
+      "required": ["name", "task_mix", "host", "preferred_coordinator", "priority", "release_mode"],
+      "properties": {
+        "name": {"type": "string"},
+        "task_mix": {"type": "string"},
+        "host": {"type": "string"},
+        "preferred_coordinator": {"type": "string"},
+        "priority": {"type": "string", "enum": ["balanced", "quality", "cost", "latency"]},
+        "release_mode": {"type": "string", "enum": ["local_experimental_only", "local_canary", "authorized_release"]}
+      }
+    },
+    "budgets": {
+      "type": "object",
+      "required": ["new_spend_usd_per_utc_day", "max_fraction_of_daily_spend_per_run", "max_parallel_workers", "max_delegation_depth"],
+      "properties": {
+        "new_spend_usd_per_utc_day": {"type": "number", "minimum": 0},
+        "max_fraction_of_daily_spend_per_run": {"type": "number", "minimum": 0, "maximum": 1},
+        "max_parallel_workers": {"type": "integer", "minimum": 1},
+        "max_delegation_depth": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

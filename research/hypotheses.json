@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0.0",
+  "updated_utc": "2026-12-14T23:02:00Z",
+  "ranking_criteria": [
+    "reach_across_tasks",
+    "plausible_impact",
+    "evidence_strength",
+    "information_gained",
+    "cost",
+    "risk"
+  ],
+  "exploration_allocation_fraction": 0.15,
+  "hypotheses": [
+    {
+      "rank": 1,
+      "hypothesis_id": "H1-final-state-and-tool-validation",
+      "title": "Final-state verification + malformed tool output schema guard vs plain retry at matched budget",
+      "source_inspiration": ["arXiv:2611.18856v2", "arXiv:2607.12227"],
+      "mechanism": "When a tool fails or returns malformed output, verifying final state and validating tool schemas prevents silent premature success declarations and supplies actionable recovery feedback inside the same step/call budget.",
+      "baseline": "Seed harness (verify_final_state=false, validate_tool_output_schema=false) and matched-budget plain retry (retries_on_tool_error=1).",
+      "predicted_fixes": ["evolve-tool-02", "evolve-tool-04", "evolve-code-03", "evolve-data-02"],
+      "disconfirming_result": "Final-state check + schema guard fails to beat matched-budget plain retry by >= +0.05 verified success, or increases p95 latency > 1.25x / causes any family regression.",
+      "cheapest_useful_test": "Paired 16-task offline evolve functional check (2 rollouts/task, matched max_calls), followed by real Gemini 4 Neon paired dev batch once API key is authorized.",
+      "estimated_cost_usd": 0.0,
+      "risk": "low",
+      "allocation_bucket": "exploitation",
+      "status": "scheduled_first_experiment"
+    },
+    {
+      "rank": 2,
+      "hypothesis_id": "H2-graceful-timeout-checkpoint-recovery",
+      "title": "Bounded timeout fallback & partial-state recovery vs blind retry",
+      "source_inspiration": ["arXiv:2609.24972", "arXiv:2607.12227"],
+      "mechanism": "Explicit timeout interception with degraded/scoped fallback prevents full rollout abort and recovers tasks that hit single-call timeout limits.",
+      "baseline": "Incumbent harness without timeout recovery.",
+      "predicted_fixes": ["evolve-tool-03", "evolve-code-04"],
+      "disconfirming_result": "No improvement on timeout cases or regresses wall time beyond budget.",
+      "cheapest_useful_test": "Paired 16-task evolve comparison (round 2 of SIM loop).",
+      "estimated_cost_usd": 0.0,
+      "risk": "low",
+      "allocation_bucket": "exploitation",
+      "status": "queued"
+    },
+    {
+      "rank": 3,
+      "hypothesis_id": "H3-sim-four-arm-transfer-ablation",
+      "title": "Yu et al. four-arm CRSI transfer test (Cold Start vs Harness-Only vs Diagnoses-Only vs Full SIM)",
+      "source_inspiration": ["arXiv:2611.18856v2"],
+      "mechanism": "Full SIM with rationale + predicted vs observed outcomes prevents repeating falsified fixes and accelerates adaptation when switching task family distribution or policy model.",
+      "baseline": "Cold start (H0, empty), Harness-only (HS, empty), Diagnoses-only (HS, M_problem).",
+      "predicted_fixes": ["Cross-family and cross-model transfer gain > 0 with higher retention"],
+      "disconfirming_result": "Full SIM fails to outperform Diagnoses-Only or Harness-Only under identical search budget.",
+      "cheapest_useful_test": "Offline functional 4-arm smoke test now; real cross-distribution & cross-model transfer once live provider is authorized.",
+      "estimated_cost_usd": 0.0,
+      "risk": "medium",
+      "allocation_bucket": "exploitation",
+      "status": "ready_to_pilot"
+    },
+    {
+      "rank": 4,
+      "hypothesis_id": "H4-plugin-atomized-edits-vs-monolithic",
+      "title": "PluginRSI modular verification plugins vs monolithic prompt/code edits",
+      "source_inspiration": ["arXiv:2609.32423"],
+      "mechanism": "Factoring reusable guards (schema validator, citation checker, final-state verifier) into composable YAML+Python plugins reduces regression coupling and improves cross-model portability.",
+      "baseline": "Monolithic harness config edits.",
+      "predicted_fixes": ["Lower regression rate across families when transferring across providers"],
+      "disconfirming_result": "Plugin indirection increases latency/complexity without reducing regressions.",
+      "cheapest_useful_test": "Evaluate modular plugin composition on evolve suite and cross-provider replay.",
+      "estimated_cost_usd": 0.0,
+      "risk": "low",
+      "allocation_bucket": "exploration",
+      "status": "queued"
+    },
+    {
+      "rank": 5,
+      "hypothesis_id": "H5-gepa-pareto-prompt-reflection",
+      "title": "GEPA-style reflective prompt evolution over execution traces on research & data tasks",
+      "source_inspiration": ["arXiv:2507.19457"],
+      "mechanism": "Natural-language reflection over failure traces with Pareto selection across accuracy/cost/latency surfaces prompt-level improvements with far fewer rollouts than scalar search.",
+      "baseline": "Fixed standard_v1 prompt template at matched rollout budget.",
+      "predicted_fixes": ["evolve-research-02", "evolve-research-03", "evolve-data-03"],
+      "disconfirming_result": "Prompt reflection overfits evolve tasks or fails to generalize on sealed validation split.",
+      "cheapest_useful_test": "Requires live LLM proposer/solver (Gemini 4 Neon) to test true natural-language reflection.",
+      "estimated_cost_usd": 0.0,
+      "risk": "medium",
+      "allocation_bucket": "exploration",
+      "status": "blocked_pending_live_llm"
+    }
+  ]
+}

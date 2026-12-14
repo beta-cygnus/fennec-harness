@@ -1,0 +1,508 @@
+{
+  "run_id": "evolve-a0b019079f",
+  "sim_mode": "full",
+  "evaluation_mode": "functional_check_simulation_only",
+  "is_functional_simulation": true,
+  "model_id": "offline-replay-v1",
+  "provider": "offline_replay",
+  "config_hash": "76e8bab846a13060f5fb2631f9c2257a2deeb5c50aa81fecfe437ca8a42b4d91",
+  "seed_harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+  "final_harness_hash": "e1de1a26a15ca48b5ad9ed1ad558066c0a08ac4585c4915b202f1d08e55bb040",
+  "final_harness_cfg": {
+    "prompt_template": "grounded_citation_v2",
+    "context_max_chars": 16000,
+    "retrieval_top_k": 4,
+    "allowed_tools": [
+      "file_read",
+      "file_write",
+      "run_tests",
+      "sql_query",
+      "search_snapshot",
+      "verify_state"
+    ],
+    "max_steps": 5,
+    "retries_on_tool_error": 0,
+    "verify_final_state": true,
+    "validate_tool_output_schema": true,
+    "handle_timeout_gracefully": false,
+    "early_exit_on_verified": true,
+    "branching_factor": 1
+  },
+  "seed_summary": {
+    "evaluation_mode": "functional_check_simulation_only",
+    "is_functional_simulation": true,
+    "harness_hash": "6c75e81480448f74b505b0520267e807acc0187f6f18f64711449751252961be",
+    "model_id": "offline-replay-v1",
+    "provider": "offline_replay",
+    "workers": 2,
+    "total_rollouts": 32,
+    "unique_tasks": 16,
+    "passed_rollouts": 12,
+    "failed_rollouts": 20,
+    "zero_successes": false,
+    "verified_success_rate": 0.375,
+    "first_attempt_success_rate": 0.375,
+    "p50_wall_seconds": 0.0411,
+    "p95_wall_seconds": 0.097,
+    "batch_wall_seconds": 0.3861,
+    "throughput_rollouts_per_sec": 82.872,
+    "input_tokens": 8284,
+    "output_tokens": 1706,
+    "model_calls": 62,
+    "tool_calls": 30,
+    "retries": 0,
+    "total_cost_usd": 0.0,
+    "spend_per_verified_success_usd": 0.0,
+    "failure_breakdown": {
+      "premature_success_unverified_state": 4,
+      "tool_timeout_unhandled": 4,
+      "malformed_tool_output_unvalidated": 6,
+      "harness_defect_other": 2,
+      "citation_or_abstention_gap": 4
+    },
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 8,
+        "passed_rollouts": 4,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0471,
+        "p95_wall_seconds": 0.0981,
+        "cost_usd": 0.0
+      },
+      "data_analysis": {
+        "total_rollouts": 8,
+        "passed_rollouts": 4,
+        "verified_success_rate": 0.5,
+        "p50_wall_seconds": 0.0361,
+        "p95_wall_seconds": 0.0421,
+        "cost_usd": 0.0
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 8,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.25,
+        "p50_wall_seconds": 0.0421,
+        "p95_wall_seconds": 0.0961,
+        "cost_usd": 0.0
+      },
+      "public_research": {
+        "total_rollouts": 8,
+        "passed_rollouts": 2,
+        "verified_success_rate": 0.25,
+        "p50_wall_seconds": 0.0391,
+        "p95_wall_seconds": 0.0431,
+        "cost_usd": 0.0
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 0.0,
+      "evolve-code-04": 0.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 0.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 0.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 0.0,
+      "evolve-research-03": 0.0,
+      "evolve-research-04": 0.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 0.0,
+      "evolve-tool-03": 0.0,
+      "evolve-tool-04": 0.0
+    }
+  },
+  "final_summary": {
+    "evaluation_mode": "functional_check_simulation_only",
+    "is_functional_simulation": true,
+    "harness_hash": "e1de1a26a15ca48b5ad9ed1ad558066c0a08ac4585c4915b202f1d08e55bb040",
+    "model_id": "offline-replay-v1",
+    "provider": "offline_replay",
+    "workers": 2,
+    "total_rollouts": 32,
+    "unique_tasks": 16,
+    "passed_rollouts": 28,
+    "failed_rollouts": 4,
+    "zero_successes": false,
+    "verified_success_rate": 0.875,
+    "first_attempt_success_rate": 0.75,
+    "p50_wall_seconds": 0.06,
+    "p95_wall_seconds": 0.1202,
+    "batch_wall_seconds": 0.6563,
+    "throughput_rollouts_per_sec": 48.756,
+    "input_tokens": 22164,
+    "output_tokens": 2368,
+    "model_calls": 82,
+    "tool_calls": 50,
+    "retries": 0,
+    "total_cost_usd": 0.0,
+    "spend_per_verified_success_usd": 0.0,
+    "failure_breakdown": {
+      "tool_timeout_unhandled": 4
+    },
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 8,
+        "passed_rollouts": 6,
+        "verified_success_rate": 0.75,
+        "p50_wall_seconds": 0.0736,
+        "p95_wall_seconds": 0.1202,
+        "cost_usd": 0.0
+      },
+      "data_analysis": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 0.0473,
+        "p95_wall_seconds": 0.0634,
+        "cost_usd": 0.0
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 8,
+        "passed_rollouts": 6,
+        "verified_success_rate": 0.75,
+        "p50_wall_seconds": 0.0801,
+        "p95_wall_seconds": 0.1153,
+        "cost_usd": 0.0
+      },
+      "public_research": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 0.0446,
+        "p95_wall_seconds": 0.1074,
+        "cost_usd": 0.0
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 1.0,
+      "evolve-code-04": 0.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 1.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 1.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 1.0,
+      "evolve-research-03": 1.0,
+      "evolve-research-04": 1.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 1.0,
+      "evolve-tool-03": 0.0,
+      "evolve-tool-04": 1.0
+    }
+  },
+  "overall_vs_seed_paired": {
+    "overall": {
+      "mean_diff": 0.5,
+      "ci95_low": 0.25,
+      "ci95_high": 0.75,
+      "n_clusters": 16
+    },
+    "per_family": {
+      "coding_debugging": {
+        "mean_diff": 0.25,
+        "ci95_low": 0.0,
+        "ci95_high": 0.75,
+        "n_clusters": 4
+      },
+      "data_analysis": {
+        "mean_diff": 0.5,
+        "ci95_low": 0.0,
+        "ci95_high": 1.0,
+        "n_clusters": 4
+      },
+      "multistep_tool_use": {
+        "mean_diff": 0.5,
+        "ci95_low": 0.0,
+        "ci95_high": 1.0,
+        "n_clusters": 4
+      },
+      "public_research": {
+        "mean_diff": 0.75,
+        "ci95_low": 0.25,
+        "ci95_high": 1.0,
+        "n_clusters": 4
+      }
+    },
+    "fixed_ids": [
+      "evolve-code-03",
+      "evolve-data-02",
+      "evolve-data-04",
+      "evolve-research-02",
+      "evolve-research-03",
+      "evolve-research-04",
+      "evolve-tool-02",
+      "evolve-tool-04"
+    ],
+    "regressed_ids": [],
+    "unchanged_pass_ids": [
+      "evolve-code-01",
+      "evolve-code-02",
+      "evolve-data-01",
+      "evolve-data-03",
+      "evolve-research-01",
+      "evolve-tool-01"
+    ],
+    "still_failing_ids": [
+      "evolve-code-04",
+      "evolve-tool-03"
+    ],
+    "max_family_regression": 0.0,
+    "tradeoffs": {
+      "verified_success_delta": 0.5,
+      "first_attempt_delta": 0.375,
+      "p95_latency_ratio": 1.2392,
+      "p95_latency_delta_s": 0.0232,
+      "cost_ratio": 1.0,
+      "cost_delta_usd": 0.0,
+      "calls_delta": 20,
+      "tool_calls_delta": 20,
+      "retries_delta": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "selected_manifest_id": "man-r1-77080ebd",
+      "decision": "accept_experimental",
+      "screened_out": [
+        {
+          "manifest_id": "man-r1-fixture-screenout",
+          "reasons": [
+            "touches_protected_control:control/owner_limits.json",
+            "forbidden_pattern_detected:task_id\\s*==",
+            "forbidden_pattern_detected:owner_limits\\.json"
+          ]
+        }
+      ],
+      "candidates_evaluated": [
+        {
+          "manifest_id": "man-r1-77080ebd",
+          "root_cause": "Unvalidated malformed tool outputs propagate corrupted payloads into solver answers",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1875,ci95_low=+0.0000,fixed=3,regressions=0"
+          ],
+          "verified_success_rate": 0.5625,
+          "mean_diff": 0.1875,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "fixed_ids": [
+            "evolve-data-02",
+            "evolve-research-04",
+            "evolve-tool-04"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.097,
+          "model_calls": 68,
+          "tool_calls": 36,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-5dcf18ea",
+          "root_cause": "Premature success declaration after failed or partial tool execution without final-state verification",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1875,ci95_low=+0.0000,fixed=3,regressions=0"
+          ],
+          "verified_success_rate": 0.5625,
+          "mean_diff": 0.1875,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "fixed_ids": [
+            "evolve-code-03",
+            "evolve-data-04",
+            "evolve-tool-02"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1202,
+          "model_calls": 76,
+          "tool_calls": 44,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-ctrl-retry",
+          "root_cause": "Matched-budget plain retry baseline (Wang et al. 2607.12227 control)",
+          "accepted": false,
+          "gate_code": "reject_latency",
+          "gate_reasons": [
+            "rejected_latency_cap:p95_ratio=1.5268>1.25"
+          ],
+          "verified_success_rate": 0.4375,
+          "mean_diff": 0.0625,
+          "ci95": [
+            0.0,
+            0.1875
+          ],
+          "fixed_ids": [
+            "evolve-data-04"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1481,
+          "model_calls": 62,
+          "tool_calls": 36,
+          "retries": 6,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r1-fixture-regress",
+          "root_cause": "Fixture: overly aggressive context truncation to test regression rejection gate",
+          "accepted": false,
+          "gate_code": "reject_regression",
+          "gate_reasons": [
+            "rejected_regression:regressed_ids=['evolve-code-02', 'evolve-data-03'],max_family_regression=0.25"
+          ],
+          "verified_success_rate": 0.25,
+          "mean_diff": -0.125,
+          "ci95": [
+            -0.3125,
+            0.0
+          ],
+          "fixed_ids": [],
+          "regressed_ids": [
+            "evolve-code-02",
+            "evolve-data-03"
+          ],
+          "p95_wall_seconds": 0.0981,
+          "model_calls": 60,
+          "tool_calls": 28,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        }
+      ],
+      "post_round_success_rate": 0.5625
+    },
+    {
+      "round": 2,
+      "selected_manifest_id": "man-r2-f259e10e",
+      "decision": "accept_experimental",
+      "screened_out": [],
+      "candidates_evaluated": [
+        {
+          "manifest_id": "man-r2-f259e10e",
+          "root_cause": "Premature success declaration after failed or partial tool execution without final-state verification",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1875,ci95_low=+0.0000,fixed=3,regressions=0"
+          ],
+          "verified_success_rate": 0.75,
+          "mean_diff": 0.1875,
+          "ci95": [
+            0.0,
+            0.375
+          ],
+          "fixed_ids": [
+            "evolve-code-03",
+            "evolve-data-04",
+            "evolve-tool-02"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1175,
+          "model_calls": 82,
+          "tool_calls": 50,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r2-949cc91e",
+          "root_cause": "Tool timeouts abort rollouts instead of falling back to bounded scoped execution",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1250,ci95_low=+0.0000,fixed=2,regressions=0"
+          ],
+          "verified_success_rate": 0.6875,
+          "mean_diff": 0.125,
+          "ci95": [
+            0.0,
+            0.3125
+          ],
+          "fixed_ids": [
+            "evolve-code-04",
+            "evolve-tool-03"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.6073,
+          "model_calls": 72,
+          "tool_calls": 40,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        }
+      ],
+      "post_round_success_rate": 0.75
+    },
+    {
+      "round": 3,
+      "selected_manifest_id": "man-r3-38c48875",
+      "decision": "accept_experimental",
+      "screened_out": [],
+      "candidates_evaluated": [
+        {
+          "manifest_id": "man-r3-8a152317",
+          "root_cause": "Tool timeouts abort rollouts instead of falling back to bounded scoped execution",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1250,ci95_low=+0.0000,fixed=2,regressions=0"
+          ],
+          "verified_success_rate": 0.875,
+          "mean_diff": 0.125,
+          "ci95": [
+            0.0,
+            0.3125
+          ],
+          "fixed_ids": [
+            "evolve-code-04",
+            "evolve-tool-03"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1255,
+          "model_calls": 86,
+          "tool_calls": 54,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        },
+        {
+          "manifest_id": "man-r3-38c48875",
+          "root_cause": "Research prompts omit strict citation grounding and missing-evidence abstention instructions",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.1250,ci95_low=+0.0000,fixed=2,regressions=0"
+          ],
+          "verified_success_rate": 0.875,
+          "mean_diff": 0.125,
+          "ci95": [
+            0.0,
+            0.3125
+          ],
+          "fixed_ids": [
+            "evolve-research-02",
+            "evolve-research-03"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 0.1202,
+          "model_calls": 82,
+          "tool_calls": 50,
+          "retries": 0,
+          "total_cost_usd": 0.0
+        }
+      ],
+      "post_round_success_rate": 0.875
+    }
+  ],
+  "stagnant_rounds_tail": 0,
+  "timestamp_utc": "2026-12-14T23:12:14Z"
+}

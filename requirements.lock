@@ -1,0 +1,9 @@
+# Dependency lock snapshot (generated 2026-12-14 UTC on Windows x86_64 CPython 3.12.10)
+# Core runtime requires zero third-party packages (Python >= 3.11 stdlib only).
+# Verified local optional/test dependencies:
+PyYAML==6.0.1
+pytest==8.2.2
+iniconfig==2.3.0
+packaging==26.2
+pluggy==1.6.0
+colorama==0.4.6
