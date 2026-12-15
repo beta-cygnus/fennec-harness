@@ -1,0 +1,46 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p1-272144",
+  "round": 3,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "4dbe9da2af2d3942de82a1626fbe9ee84d3ccae1e56a3c8c0f0df4348758f423",
+  "root_cause": "The harness currently has no retrieval and no dataset-specific disambiguation, so it over-relies on shallow lexical cues. This hurts borderline ordinal sentiment tasks like amazon5, where neutral/3-star mixes with complaints, and also ambiguity-heavy intent/sentiment datasets like financial_phrasebank and go_emotions where explicit positive/negative words can be misleading.",
+  "rationale": "Add lightweight retrieval with class-balanced exemplars and contrastive ordering so the model sees nearby label boundaries instead of only the raw query. A small top_k is enough to provide calibration without overfitting, and dataset rubrics can clarify the most failure-prone boundaries: amazon5 star-adjacent distinctions, financial_phrasebank neutral vs directional finance news, and go_emotions neutral vs weak emotion/attitude labels. This is a minimal, generalizable patch that should improve boundary sensitivity across several affected datasets while keeping the global prompt unchanged.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005"
+  ],
+  "likely_regressions": [
+    "May slightly reduce performance on datasets already near ceiling if retrieved examples are too influential.",
+    "Could confuse very short inputs if retrieval surfaces overly similar but mislabeled boundary cases."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "dataset_rubrics": {
+      "amazon5": "Use 3_star for mixed/average products with notable flaws and benefits; 2_star for clearly disappointing or mostly negative but not catastrophic; 1_star for extreme failure, unusable, or deceptive products. Do not map every complaint to 1_star.",
+      "financial_phrasebank": "Predict neutral when the sentence reports news, facts, or company actions without clear market evaluation. Use positive/negative only when the text clearly conveys favorable/unfavorable financial impact or performance, not merely because a number is mentioned.",
+      "go_emotions": "Use neutral when the text primarily states or describes without expressing a clear emotion toward a target. Do not infer admiration/disapproval/disgust from slang, praise, criticism, or vivid wording unless the speaker explicitly expresses that emotion."
+    }
+  },
+  "created_utc": "2026-12-15T06:07:27Z"
+}

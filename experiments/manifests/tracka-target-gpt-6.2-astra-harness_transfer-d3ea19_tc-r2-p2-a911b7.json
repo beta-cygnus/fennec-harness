@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p2-a911b7",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "14dbd3dcbc717571b7986389fb20845d160473ea7b5b1699572f266b2adcb3aa",
+  "root_cause": "The current no-memory harness lacks a conservative decision prior for noisy social-text and hate-speech inputs, so it over-predicts expressive or hateful labels from profanity, sarcasm, or quoted language. This also hurts go_emotions neutral cases and tweeteval_hate non-hate cases, where surface toxicity is mistaken for the target label.",
+  "rationale": "A different minimal patch is to keep retrieval off but add a global classification rule that emphasizes the label boundary: choose neutral/non-hate unless the text clearly encodes the target affect or hate target. This directly addresses the observed over-triggering on emotionally charged but non-committal text, and it avoids introducing dataset-specific retrieval dependencies.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004"
+  ],
+  "likely_regressions": [
+    "May under-detect true hate or true emotion in borderline cases if the conservatism is too strong.",
+    "Won't materially improve amazon5 or financial_phrasebank because those failures are more about star/polarity boundary nuance than toxicity-style over-triggering."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. First determine whether the text clearly expresses the target label; if not, prefer the neutral/non-hate or middle/ambiguous class when available. Read the input text and choose the single best label from the allowed label list. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "go_emotions": "Prefer neutral when the speaker mainly describes, quotes, or comments without clearly expressing an emotion. Only choose an emotion label when the affect is explicit and central.",
+      "tweeteval_hate": "Label hate only when the text clearly targets a protected group or identity with hateful abuse; profanity, insults, or anger alone should remain non-hate."
+    }
+  },
+  "created_utc": "2026-12-15T06:04:34Z"
+}

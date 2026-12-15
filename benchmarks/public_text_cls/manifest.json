@@ -1,0 +1,178 @@
+{
+  "schema_version": "1.0.0",
+  "seed": 20261214,
+  "datasets": {
+    "symptom2disease": {
+      "status": "ok",
+      "role": "source",
+      "hf_repo": "gretelai/symptom_to_diagnosis",
+      "hf_config": "default",
+      "hf_split": "train",
+      "full_split_rows": 853,
+      "num_classes_total": 22,
+      "num_classes_in_evolve": 8,
+      "num_classes_in_held_out": 9,
+      "counts": {
+        "train_memory": 120,
+        "evolve": 12,
+        "held_out": 12
+      }
+    },
+    "ledgar_legal": {
+      "status": "ok",
+      "role": "source",
+      "hf_repo": "coastalcph/lex_glue",
+      "hf_config": "ledgar",
+      "hf_split": "validation",
+      "full_split_rows": 10000,
+      "num_classes_total": 100,
+      "num_classes_in_evolve": 10,
+      "num_classes_in_held_out": 12,
+      "counts": {
+        "train_memory": 120,
+        "evolve": 12,
+        "held_out": 12
+      }
+    },
+    "qnli_source": {
+      "status": "ok",
+      "role": "source",
+      "hf_repo": "SetFit/qnli",
+      "hf_config": "default",
+      "hf_split": "validation",
+      "full_split_rows": 5463,
+      "num_classes_total": 2,
+      "num_classes_in_evolve": 2,
+      "num_classes_in_held_out": 2,
+      "counts": {
+        "train_memory": 120,
+        "evolve": 12,
+        "held_out": 12
+      }
+    },
+    "ag_news": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "fancyzhx/ag_news",
+      "hf_config": "default",
+      "hf_split": "test",
+      "full_split_rows": 7600,
+      "num_classes_total": 4,
+      "num_classes_in_evolve": 4,
+      "num_classes_in_held_out": 4,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "go_emotions": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "google-research-datasets/go_emotions",
+      "hf_config": "simplified",
+      "hf_split": "test",
+      "full_split_rows": 5427,
+      "num_classes_total": 28,
+      "num_classes_in_evolve": 3,
+      "num_classes_in_held_out": 4,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "banking77": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "PolyAI/banking77",
+      "hf_config": "default",
+      "hf_split": "test",
+      "full_split_rows": 3080,
+      "num_classes_total": 77,
+      "num_classes_in_evolve": 6,
+      "num_classes_in_held_out": 6,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "financial_phrasebank": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "FinanceInc/auditor_sentiment",
+      "hf_config": "default",
+      "hf_split": "test",
+      "full_split_rows": 969,
+      "num_classes_total": 3,
+      "num_classes_in_evolve": 2,
+      "num_classes_in_held_out": 2,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "tweeteval_hate": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "cardiffnlp/tweet_eval",
+      "hf_config": "hate",
+      "hf_split": "test",
+      "full_split_rows": 2970,
+      "num_classes_total": 2,
+      "num_classes_in_evolve": 2,
+      "num_classes_in_held_out": 2,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "scitail": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "allenai/scitail",
+      "hf_config": "snli_format",
+      "hf_split": "test",
+      "full_split_rows": 2126,
+      "num_classes_total": 2,
+      "num_classes_in_evolve": 2,
+      "num_classes_in_held_out": 2,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    },
+    "amazon5": {
+      "status": "ok",
+      "role": "target",
+      "hf_repo": "SetFit/amazon_reviews_multi_en",
+      "hf_config": "default",
+      "hf_split": "test",
+      "full_split_rows": 5000,
+      "num_classes_total": 5,
+      "num_classes_in_evolve": 3,
+      "num_classes_in_held_out": 4,
+      "counts": {
+        "train_memory": 100,
+        "evolve": 6,
+        "held_out": 6
+      }
+    }
+  },
+  "source_train_memory_sha256": "fcf772a12ead939a",
+  "source_train_memory_count": 360,
+  "source_evolve_sha256": "1da2b5baef8851b7",
+  "source_evolve_count": 36,
+  "source_held_out_sha256": "f54b500733fe4d7a",
+  "source_held_out_count": 36,
+  "target_train_memory_sha256": "9546d5777a46661f",
+  "target_train_memory_count": 700,
+  "target_evolve_sha256": "2d7edd2b7e7601bf",
+  "target_evolve_count": 42,
+  "target_held_out_sha256": "e0303e617dede6b4",
+  "target_held_out_count": 42
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p1-3c083e",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "d854c7ea3602492510a141764c2fbdb5a3de51c0f5ab3d58e8a035d349578bd5",
+  "root_cause": "The harness has no retrieval or dataset-specific boundary guidance, so it overuses generic sentiment/emotion cues and fails on ambiguous, mixed, or neutral-leaning examples. This is most visible in amazon5 and go_emotions, where noisy negative words trigger overly negative or expressive labels, and in financial_phrasebank where factual/news-like mentions are misread as polarity-bearing.",
+  "rationale": "A minimal, general patch is to add concise dataset rubrics for the affected datasets and enable a small amount of contrastive retrieval to surface closer label boundaries without hardcoding any examples. This should help the model distinguish neutral vs. sentiment-bearing financial text, neutral vs. emotional social text, and the mid-star boundary in amazon5. Keeping top_k low and using class balancing avoids overfitting to retrieved neighbors.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005"
+  ],
+  "likely_regressions": [
+    "Slight slowdown and possible confusion on datasets that already perform well if retrieval distracts from direct classification.",
+    "A small risk of over-preferring neutral on strongly opinionated finance or emotion examples when boundary rubrics are too conservative."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "contrastive_ordering": true,
+    "dataset_rubrics": {
+      "amazon5": "Use star labels by overall review sentiment. 3_star = mixed or moderate; clear defects with some positives usually remain 3_star, while strong but not extreme negativity is 2_star.",
+      "financial_phrasebank": "Treat purely descriptive or factual company/news statements as neutral unless the sentence itself asserts clear gain/loss, improvement/deterioration, or market reaction.",
+      "go_emotions": "Prefer neutral when the text mostly describes or quotes without the writer expressing a feeling. Use an emotion label only when the stance or affect is clearly expressed by the speaker.",
+      "tweeteval_hate": "Hate requires explicit abusive, demeaning, or identity-targeted hateful language toward a protected group; generic profanity, insults, or aggression alone are not enough."
+    }
+  },
+  "created_utc": "2026-12-15T06:04:34Z"
+}

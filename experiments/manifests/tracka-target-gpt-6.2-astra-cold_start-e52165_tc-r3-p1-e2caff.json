@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p1-e2caff",
+  "round": 3,
+  "parent_hash": "4d83503ff95fcf47b100351cc51bfa64f16c18f36b8ad9f6f30b93ef17bdf215",
+  "patch_hash": "2ce01d24dce57c481d1f354276e01da0b8307c09e5dd3734f5c428fa99bbc138",
+  "root_cause": "The current harness has no retrieval, so it relies entirely on broad global instructions and misses dataset-specific boundary cases. The strongest evidence is systematic confusion on amazon5 and go_emotions, where many errors hinge on fine-grained label boundaries (mixed sentiment vs. negative, explicit self-emotion vs. quoted/third-person/weak expression).",
+  "rationale": "Add lightweight retrieval to surface a few prior solved examples and keep the classifier anchored to dataset-specific patterns without overfitting. Use a small top_k with class balancing and contrastive ordering so the model sees competing labels in ambiguous cases. This is likely to improve the underperforming sentiment/emotion datasets while leaving already-strong datasets mostly unchanged.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-001",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005"
+  ],
+  "likely_regressions": [
+    "Possible slight slowdown or noise on already-strong datasets like ag_news, scitail, and financial_phrasebank",
+    "Some retrieval may surface near-miss examples that encourage over-specific labels in borderline cases"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 6,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T06:02:32Z"
+}

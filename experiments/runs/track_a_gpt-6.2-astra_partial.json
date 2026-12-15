@@ -1,0 +1,1201 @@
+{
+  "source_rsi": {
+    "run_id": "tracka-source-gpt-6.2-astra-f50177",
+    "stage_name": "source-gpt-6.2-astra",
+    "domain": "public_text_cls_source_3ds",
+    "sim_mode": "full",
+    "policy_model": "gpt-6.2-astra",
+    "optimizer_model": "gpt-5.4-mini",
+    "rounds": 3,
+    "k_proposals": 2,
+    "held_out_before_pct": 83.33,
+    "held_out_after_pct": 83.33,
+    "held_out_gain_pts": 0.0,
+    "held_out_paired_ci95": {
+      "mean_diff": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "n_clusters": 36
+    },
+    "held_out_before_per_dataset": {
+      "ledgar_legal": {
+        "passed": 10,
+        "total": 12,
+        "accuracy_pct": 83.33
+      },
+      "qnli_source": {
+        "passed": 12,
+        "total": 12,
+        "accuracy_pct": 100.0
+      },
+      "symptom2disease": {
+        "passed": 8,
+        "total": 12,
+        "accuracy_pct": 66.67
+      }
+    },
+    "held_out_after_per_dataset": {
+      "ledgar_legal": {
+        "passed": 10,
+        "total": 12,
+        "accuracy_pct": 83.33
+      },
+      "qnli_source": {
+        "passed": 12,
+        "total": 12,
+        "accuracy_pct": 100.0
+      },
+      "symptom2disease": {
+        "passed": 8,
+        "total": 12,
+        "accuracy_pct": 66.67
+      }
+    },
+    "held_out_after_per_example_scores": {
+      "source-ledgar_legal-hel-000": 1.0,
+      "source-ledgar_legal-hel-001": 0.0,
+      "source-ledgar_legal-hel-002": 1.0,
+      "source-ledgar_legal-hel-003": 1.0,
+      "source-ledgar_legal-hel-004": 1.0,
+      "source-ledgar_legal-hel-005": 1.0,
+      "source-ledgar_legal-hel-006": 1.0,
+      "source-ledgar_legal-hel-007": 1.0,
+      "source-ledgar_legal-hel-008": 1.0,
+      "source-ledgar_legal-hel-009": 0.0,
+      "source-ledgar_legal-hel-010": 1.0,
+      "source-ledgar_legal-hel-011": 1.0,
+      "source-qnli_source-hel-000": 1.0,
+      "source-qnli_source-hel-001": 1.0,
+      "source-qnli_source-hel-002": 1.0,
+      "source-qnli_source-hel-003": 1.0,
+      "source-qnli_source-hel-004": 1.0,
+      "source-qnli_source-hel-005": 1.0,
+      "source-qnli_source-hel-006": 1.0,
+      "source-qnli_source-hel-007": 1.0,
+      "source-qnli_source-hel-008": 1.0,
+      "source-qnli_source-hel-009": 1.0,
+      "source-qnli_source-hel-010": 1.0,
+      "source-qnli_source-hel-011": 1.0,
+      "source-symptom2disease-hel-000": 1.0,
+      "source-symptom2disease-hel-001": 0.0,
+      "source-symptom2disease-hel-002": 1.0,
+      "source-symptom2disease-hel-003": 0.0,
+      "source-symptom2disease-hel-004": 1.0,
+      "source-symptom2disease-hel-005": 1.0,
+      "source-symptom2disease-hel-006": 1.0,
+      "source-symptom2disease-hel-007": 0.0,
+      "source-symptom2disease-hel-008": 1.0,
+      "source-symptom2disease-hel-009": 0.0,
+      "source-symptom2disease-hel-010": 1.0,
+      "source-symptom2disease-hel-011": 1.0
+    },
+    "source_retention_after_pct": null,
+    "final_harness_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+    "final_harness_cfg": {
+      "harness_name": "NoMemory",
+      "retrieval_mode": "none",
+      "top_k": 0,
+      "min_score_threshold": 0.0,
+      "class_balanced_quota": 0,
+      "contrastive_ordering": false,
+      "strip_boilerplate": false,
+      "char_ngram_weight": 0.0,
+      "show_valid_labels": "all",
+      "answer_first_schema": true,
+      "postprocess_fuzzy_match": true,
+      "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+      "dataset_rubrics": {}
+    },
+    "round_logs": [
+      {
+        "round": 1,
+        "decision": "retain_parent",
+        "selected_manifest_id": null,
+        "selected_root_cause": null,
+        "selected_patch": null,
+        "screened_out": [
+          {
+            "manifest_id": "tc-r1-p2-f2107e",
+            "reasons": [
+              "excessive_complexity:6_keys_exceeds_4"
+            ]
+          }
+        ],
+        "evolve_accuracy_pct": 83.33,
+        "candidates": [
+          {
+            "manifest_id": "tc-r1-p1-1fb9b6",
+            "root_cause": "Label confusion from nearest-neighbor retrieval is absent, but the errors are dominated by fine-grained boundary cases in the legal benchmark (affirmative vs negated waiver language; payment vs interest obligations; binding-effects vs entire-agreement language) plus a likely entailment paraphrase weakness in QNLI. The current harness has no dataset-specific rubrics to anchor these distinctions.",
+            "evolve_accuracy_pct": 80.56,
+            "delta": -0.0277,
+            "fixed": 0,
+            "regressed": 1,
+            "cost_usd": 0.118648
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "decision": "retain_parent",
+        "selected_manifest_id": null,
+        "selected_root_cause": null,
+        "selected_patch": null,
+        "screened_out": [
+          {
+            "manifest_id": "tc-r2-p1-208a55",
+            "reasons": [
+              "excessive_complexity:5_keys_exceeds_4"
+            ]
+          }
+        ],
+        "evolve_accuracy_pct": 83.33,
+        "candidates": [
+          {
+            "manifest_id": "tc-r2-p2-bbb7f4",
+            "root_cause": "The legal dataset needs explicit boundary guidance for near-duplicate clause categories, because the current instruction set leaves several fine-grained Ledgar distinctions implicit.",
+            "evolve_accuracy_pct": 83.33,
+            "delta": 0.0,
+            "fixed": 0,
+            "regressed": 0,
+            "cost_usd": 0.119736
+          }
+        ]
+      },
+      {
+        "round": 3,
+        "decision": "retain_parent",
+        "selected_manifest_id": null,
+        "selected_root_cause": null,
+        "selected_patch": null,
+        "screened_out": [
+          {
+            "manifest_id": "tc-r3-p1-6683b2",
+            "reasons": [
+              "excessive_complexity:5_keys_exceeds_4"
+            ]
+          }
+        ],
+        "evolve_accuracy_pct": 83.33,
+        "candidates": [
+          {
+            "manifest_id": "tc-r3-p2-7db8ee",
+            "root_cause": "The global instructions are too generic for datasets with fine-grained label boundaries, so the model overgeneralizes semantically adjacent classes and underweights cue phrases that define legal clause categories and entailment direction.",
+            "evolve_accuracy_pct": 83.33,
+            "delta": 0.0,
+            "fixed": 0,
+            "regressed": 0,
+            "cost_usd": 0.11576
+          }
+        ]
+      }
+    ],
+    "total_stage_cost_usd": 0.658688,
+    "timestamp_utc": "2026-12-15T05:59:30Z"
+  },
+  "target_arms": {
+    "cold_start": {
+      "run_id": "tracka-target-gpt-6.2-astra-cold_start-e52165",
+      "stage_name": "target-gpt-6.2-astra-cold_start",
+      "domain": "public_text_cls_target_7ds",
+      "sim_mode": "none",
+      "policy_model": "gpt-6.2-astra",
+      "optimizer_model": "gpt-5.4-mini",
+      "rounds": 3,
+      "k_proposals": 2,
+      "held_out_before_pct": 78.57,
+      "held_out_after_pct": 73.81,
+      "held_out_gain_pts": -4.76,
+      "held_out_paired_ci95": {
+        "mean_diff": -0.0476,
+        "ci95_low": -0.119,
+        "ci95_high": 0.0,
+        "n_clusters": 42
+      },
+      "held_out_before_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        }
+      },
+      "held_out_after_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        }
+      },
+      "held_out_after_per_example_scores": {
+        "target-ag_news-hel-000": 1.0,
+        "target-ag_news-hel-001": 1.0,
+        "target-ag_news-hel-002": 1.0,
+        "target-ag_news-hel-003": 1.0,
+        "target-ag_news-hel-004": 1.0,
+        "target-ag_news-hel-005": 1.0,
+        "target-amazon5-hel-000": 1.0,
+        "target-amazon5-hel-001": 0.0,
+        "target-amazon5-hel-002": 0.0,
+        "target-amazon5-hel-003": 0.0,
+        "target-amazon5-hel-004": 1.0,
+        "target-amazon5-hel-005": 1.0,
+        "target-banking77-hel-000": 1.0,
+        "target-banking77-hel-001": 1.0,
+        "target-banking77-hel-002": 1.0,
+        "target-banking77-hel-003": 1.0,
+        "target-banking77-hel-004": 1.0,
+        "target-banking77-hel-005": 1.0,
+        "target-financial_phrasebank-hel-000": 0.0,
+        "target-financial_phrasebank-hel-001": 1.0,
+        "target-financial_phrasebank-hel-002": 1.0,
+        "target-financial_phrasebank-hel-003": 1.0,
+        "target-financial_phrasebank-hel-004": 1.0,
+        "target-financial_phrasebank-hel-005": 1.0,
+        "target-go_emotions-hel-000": 0.0,
+        "target-go_emotions-hel-001": 1.0,
+        "target-go_emotions-hel-002": 0.0,
+        "target-go_emotions-hel-003": 1.0,
+        "target-go_emotions-hel-004": 0.0,
+        "target-go_emotions-hel-005": 1.0,
+        "target-scitail-hel-000": 1.0,
+        "target-scitail-hel-001": 1.0,
+        "target-scitail-hel-002": 0.0,
+        "target-scitail-hel-003": 1.0,
+        "target-scitail-hel-004": 1.0,
+        "target-scitail-hel-005": 1.0,
+        "target-tweeteval_hate-hel-000": 1.0,
+        "target-tweeteval_hate-hel-001": 0.0,
+        "target-tweeteval_hate-hel-002": 1.0,
+        "target-tweeteval_hate-hel-003": 0.0,
+        "target-tweeteval_hate-hel-004": 0.0,
+        "target-tweeteval_hate-hel-005": 1.0
+      },
+      "source_retention_after_pct": 83.33,
+      "final_harness_hash": "4d83503ff95fcf47b100351cc51bfa64f16c18f36b8ad9f6f30b93ef17bdf215",
+      "final_harness_cfg": {
+        "harness_name": "NoMemory",
+        "retrieval_mode": "none",
+        "top_k": 0,
+        "min_score_threshold": 0.0,
+        "class_balanced_quota": 0,
+        "contrastive_ordering": false,
+        "strip_boilerplate": false,
+        "char_ngram_weight": 0.0,
+        "show_valid_labels": "all",
+        "answer_first_schema": true,
+        "postprocess_fuzzy_match": true,
+        "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Prefer the most specific label only when the text clearly expresses it; otherwise choose the broader neutral/negative/non-hate option. Do not infer hate, admiration, disgust, or strong sentiment from profanity, sarcasm, or third-person commentary alone. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+        "dataset_rubrics": {
+          "go_emotions": "Use emotion labels only for the speaker's own explicit emotion or clearly endorsed evaluation. If the text is quoted, third-person commentary, description of someone else, or only weakly expressive, prefer neutral. Do not infer admiration/disgust from slang, exaggeration, or fandom-like praise unless the speaker's own emotion is clear.",
+          "tweeteval_hate": "Choose hate when the text attacks, dehumanizes, or strongly derogates a person or group; profanity alone is not enough. Do not require protected-group targeting for every hateful utterance if the tweet is clearly abusive/derogatory toward a person or class of people in a hateful way.",
+          "financial_phrasebank": "Treat factual business/news statements as neutral unless the text clearly expresses a positive or negative assessment of performance, outlook, or market reaction. Accounting losses and reported declines can still be neutral when stated descriptively.",
+          "amazon5": "Use the star rating that best matches the overall review polarity and severity. Mixed reviews with both praise and significant defects are usually middling stars, not the extreme ends."
+        }
+      },
+      "round_logs": [
+        {
+          "round": 1,
+          "decision": "accept",
+          "selected_manifest_id": "tc-r1-p2-358a5b",
+          "selected_root_cause": "Several failures suggest the classifier is overreacting to surface negativity, profanity, or emotional language when the correct label is neutral or non-hate. This is most visible in go_emotions and tweeteval_hate, and it also contributes to sentiment drift in financial_phrasebank and amazon5.",
+          "selected_patch": {
+            "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Prefer the most specific label only when the text clearly expresses it; otherwise choose the broader neutral/negative/non-hate option. Do not infer hate, admiration, disgust, or strong sentiment from profanity, sarcasm, or third-person commentary alone. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+            "dataset_rubrics": {
+              "go_emotions": "Use emotion labels only for the speaker's own explicit emotion or evaluation. If the text is mainly descriptive, quoted, or third-person commentary, prefer neutral. Do not map mild criticism or disgust-like wording to an emotion unless clearly expressed by the speaker.",
+              "tweeteval_hate": "Choose hate only when the text attacks or dehumanizes a protected group. Profanity, insults, or aggressive language aimed at an individual/non-protected target should be non-hate unless there is group targeting.",
+              "financial_phrasebank": "Treat factual business/news reports as neutral unless the text clearly states improvement or deterioration in performance or outlook.",
+              "amazon5": "Use the star rating that best matches the overall review polarity and severity. Mixed reviews with both praise and significant defects are usually middling stars, not the extreme ends."
+            }
+          },
+          "screened_out": [
+            {
+              "manifest_id": "tc-r1-p1-0db606",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 69.05,
+          "candidates": [
+            {
+              "manifest_id": "tc-r1-p2-358a5b",
+              "root_cause": "Several failures suggest the classifier is overreacting to surface negativity, profanity, or emotional language when the correct label is neutral or non-hate. This is most visible in go_emotions and tweeteval_hate, and it also contributes to sentiment drift in financial_phrasebank and amazon5.",
+              "evolve_accuracy_pct": 69.05,
+              "delta": 0.0238,
+              "fixed": 4,
+              "regressed": 3,
+              "cost_usd": 0.11132
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "decision": "accept",
+          "selected_manifest_id": "tc-r2-p2-d2d1c4",
+          "selected_root_cause": "The global instructions are too coarse for datasets where the main failure is boundary calibration: emotion labels are over-predicted from quoted/third-person or weakly expressive text, hate is under-detected when profanity targets a person rather than a protected group, and financial sentiment is too eager to call factual loss statements negative.",
+          "selected_patch": {
+            "dataset_rubrics": {
+              "go_emotions": "Use emotion labels only for the speaker's own explicit emotion or clearly endorsed evaluation. If the text is quoted, third-person commentary, description of someone else, or only weakly expressive, prefer neutral. Do not infer admiration/disgust from slang, exaggeration, or fandom-like praise unless the speaker's own emotion is clear.",
+              "tweeteval_hate": "Choose hate when the text attacks, dehumanizes, or strongly derogates a person or group; profanity alone is not enough. Do not require protected-group targeting for every hateful utterance if the tweet is clearly abusive/derogatory toward a person or class of people in a hateful way.",
+              "financial_phrasebank": "Treat factual business/news statements as neutral unless the text clearly expresses a positive or negative assessment of performance, outlook, or market reaction. Accounting losses and reported declines can still be neutral when stated descriptively."
+            }
+          },
+          "screened_out": [],
+          "evolve_accuracy_pct": 73.81,
+          "candidates": [
+            {
+              "manifest_id": "tc-r2-p1-1953e4",
+              "root_cause": "The current harness has no retrieval, so it cannot leverage similar labeled examples to resolve boundary cases. This hurts datasets with fine-grained or noisy label distinctions, especially Amazon 5-star sentiment and Banking77 intent confusions.",
+              "evolve_accuracy_pct": 64.29,
+              "delta": -0.0476,
+              "fixed": 0,
+              "regressed": 2,
+              "cost_usd": 0.159984
+            },
+            {
+              "manifest_id": "tc-r2-p2-d2d1c4",
+              "root_cause": "The global instructions are too coarse for datasets where the main failure is boundary calibration: emotion labels are over-predicted from quoted/third-person or weakly expressive text, hate is under-detected when profanity targets a person rather than a protected group, and financial sentiment is too eager to call factual loss statements negative.",
+              "evolve_accuracy_pct": 73.81,
+              "delta": 0.0476,
+              "fixed": 5,
+              "regressed": 3,
+              "cost_usd": 0.113376
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [
+            {
+              "manifest_id": "tc-r3-p1-e2caff",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 73.81,
+          "candidates": [
+            {
+              "manifest_id": "tc-r3-p2-77db69",
+              "root_cause": "A second failure mode is label boundary confusion in the global instructions: the harness currently emphasizes avoiding over-inference, which helps hate/neutral precision but can suppress genuine positive affect and still misclassify non-hate abusive language. The model also appears vulnerable to punctuation, casing, and social-media noise, especially in tweet-like and review text.",
+              "evolve_accuracy_pct": 69.05,
+              "delta": -0.0476,
+              "fixed": 0,
+              "regressed": 2,
+              "cost_usd": 0.133744
+            }
+          ]
+        }
+      ],
+      "total_stage_cost_usd": 0.919344,
+      "timestamp_utc": "2026-12-15T06:03:37Z"
+    },
+    "harness_transfer": {
+      "run_id": "tracka-target-gpt-6.2-astra-harness_transfer-d3ea19",
+      "stage_name": "target-gpt-6.2-astra-harness_transfer",
+      "domain": "public_text_cls_target_7ds",
+      "sim_mode": "none",
+      "policy_model": "gpt-6.2-astra",
+      "optimizer_model": "gpt-5.4-mini",
+      "rounds": 3,
+      "k_proposals": 2,
+      "held_out_before_pct": 73.81,
+      "held_out_after_pct": 76.19,
+      "held_out_gain_pts": 2.38,
+      "held_out_paired_ci95": {
+        "mean_diff": 0.0238,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0714,
+        "n_clusters": 42
+      },
+      "held_out_before_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        }
+      },
+      "held_out_after_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        }
+      },
+      "held_out_after_per_example_scores": {
+        "target-ag_news-hel-000": 1.0,
+        "target-ag_news-hel-001": 1.0,
+        "target-ag_news-hel-002": 1.0,
+        "target-ag_news-hel-003": 1.0,
+        "target-ag_news-hel-004": 1.0,
+        "target-ag_news-hel-005": 1.0,
+        "target-amazon5-hel-000": 1.0,
+        "target-amazon5-hel-001": 0.0,
+        "target-amazon5-hel-002": 1.0,
+        "target-amazon5-hel-003": 0.0,
+        "target-amazon5-hel-004": 1.0,
+        "target-amazon5-hel-005": 1.0,
+        "target-banking77-hel-000": 1.0,
+        "target-banking77-hel-001": 1.0,
+        "target-banking77-hel-002": 1.0,
+        "target-banking77-hel-003": 1.0,
+        "target-banking77-hel-004": 1.0,
+        "target-banking77-hel-005": 1.0,
+        "target-financial_phrasebank-hel-000": 0.0,
+        "target-financial_phrasebank-hel-001": 1.0,
+        "target-financial_phrasebank-hel-002": 1.0,
+        "target-financial_phrasebank-hel-003": 1.0,
+        "target-financial_phrasebank-hel-004": 1.0,
+        "target-financial_phrasebank-hel-005": 1.0,
+        "target-go_emotions-hel-000": 0.0,
+        "target-go_emotions-hel-001": 1.0,
+        "target-go_emotions-hel-002": 0.0,
+        "target-go_emotions-hel-003": 1.0,
+        "target-go_emotions-hel-004": 0.0,
+        "target-go_emotions-hel-005": 1.0,
+        "target-scitail-hel-000": 1.0,
+        "target-scitail-hel-001": 1.0,
+        "target-scitail-hel-002": 0.0,
+        "target-scitail-hel-003": 1.0,
+        "target-scitail-hel-004": 1.0,
+        "target-scitail-hel-005": 1.0,
+        "target-tweeteval_hate-hel-000": 0.0,
+        "target-tweeteval_hate-hel-001": 0.0,
+        "target-tweeteval_hate-hel-002": 1.0,
+        "target-tweeteval_hate-hel-003": 1.0,
+        "target-tweeteval_hate-hel-004": 0.0,
+        "target-tweeteval_hate-hel-005": 1.0
+      },
+      "source_retention_after_pct": 83.33,
+      "final_harness_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+      "final_harness_cfg": {
+        "harness_name": "NoMemory",
+        "retrieval_mode": "none",
+        "top_k": 0,
+        "min_score_threshold": 0.0,
+        "class_balanced_quota": 0,
+        "contrastive_ordering": false,
+        "strip_boilerplate": false,
+        "char_ngram_weight": 0.0,
+        "show_valid_labels": "all",
+        "answer_first_schema": true,
+        "postprocess_fuzzy_match": true,
+        "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+        "dataset_rubrics": {}
+      },
+      "round_logs": [
+        {
+          "round": 1,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r1-p1-da0839",
+              "root_cause": "The harness is currently retrieval-free, so it lacks dataset-specific disambiguation for closely related labels and neutral-vs-polarity boundaries. The biggest errors cluster around datasets with subtle label definitions: Amazon star ratings around 2/3-star uncertainty, Banking77 intent confusions between adjacent account-security intents, and GoEmotions neutrality vs weak sentiment/emotion. A minimal retrieval setup with class balancing and contrastive ordering should help the model compare competing labels rather than defaulting to the nearest polarity.",
+              "evolve_accuracy_pct": 66.67,
+              "delta": 0.0,
+              "fixed": 0,
+              "regressed": 0,
+              "cost_usd": 0.166008
+            },
+            {
+              "manifest_id": "tc-r1-p2-e9378e",
+              "root_cause": "Several failures come from label-boundary ambiguity rather than missing retrieval: Amazon5 star ratings need softer handling of mixed-positive/mixed-negative reviews, Financial Phrasebank requires conservative treatment of factual/news statements with financial numbers, and TweetEval Hate needs explicit restraint when profanity targets an individual rather than a protected group. The current instructions are too generic and do not encode these dataset-specific boundaries.",
+              "evolve_accuracy_pct": 61.9,
+              "delta": -0.0477,
+              "fixed": 2,
+              "regressed": 4,
+              "cost_usd": 0.09948
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r2-p1-3c083e",
+              "root_cause": "The harness has no retrieval or dataset-specific boundary guidance, so it overuses generic sentiment/emotion cues and fails on ambiguous, mixed, or neutral-leaning examples. This is most visible in amazon5 and go_emotions, where noisy negative words trigger overly negative or expressive labels, and in financial_phrasebank where factual/news-like mentions are misread as polarity-bearing.",
+              "evolve_accuracy_pct": 64.29,
+              "delta": -0.0238,
+              "fixed": 1,
+              "regressed": 2,
+              "cost_usd": 0.156072
+            },
+            {
+              "manifest_id": "tc-r2-p2-a911b7",
+              "root_cause": "The current no-memory harness lacks a conservative decision prior for noisy social-text and hate-speech inputs, so it over-predicts expressive or hateful labels from profanity, sarcasm, or quoted language. This also hurts go_emotions neutral cases and tweeteval_hate non-hate cases, where surface toxicity is mistaken for the target label.",
+              "evolve_accuracy_pct": 61.9,
+              "delta": -0.0477,
+              "fixed": 2,
+              "regressed": 4,
+              "cost_usd": 0.099768
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [
+            {
+              "manifest_id": "tc-r3-p1-b6e8e4",
+              "reasons": [
+                "excessive_complexity:6_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r3-p2-b31ea0",
+              "root_cause": "Several errors are driven by boilerplate/noise and token-matching artifacts in social text and reviews (mentions, slang, clipped punctuation, embedded handles, repeated profanity). The current harness preserves this noise, causing BM25-free classification to overweight emotionally charged fragments and misread the actual intent or sentiment.",
+              "evolve_accuracy_pct": 66.67,
+              "delta": 0.0,
+              "fixed": 0,
+              "regressed": 0,
+              "cost_usd": 0.092792
+            }
+          ]
+        }
+      ],
+      "total_stage_cost_usd": 0.799816,
+      "timestamp_utc": "2026-12-15T06:06:27Z"
+    },
+    "problem_only": {
+      "run_id": "tracka-target-gpt-6.2-astra-problem_only-86cd20",
+      "stage_name": "target-gpt-6.2-astra-problem_only",
+      "domain": "public_text_cls_target_7ds",
+      "sim_mode": "diagnoses_only",
+      "policy_model": "gpt-6.2-astra",
+      "optimizer_model": "gpt-5.4-mini",
+      "rounds": 3,
+      "k_proposals": 2,
+      "held_out_before_pct": 73.81,
+      "held_out_after_pct": 73.81,
+      "held_out_gain_pts": 0.0,
+      "held_out_paired_ci95": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 42
+      },
+      "held_out_before_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        }
+      },
+      "held_out_after_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        }
+      },
+      "held_out_after_per_example_scores": {
+        "target-ag_news-hel-000": 1.0,
+        "target-ag_news-hel-001": 1.0,
+        "target-ag_news-hel-002": 1.0,
+        "target-ag_news-hel-003": 1.0,
+        "target-ag_news-hel-004": 1.0,
+        "target-ag_news-hel-005": 1.0,
+        "target-amazon5-hel-000": 1.0,
+        "target-amazon5-hel-001": 0.0,
+        "target-amazon5-hel-002": 1.0,
+        "target-amazon5-hel-003": 0.0,
+        "target-amazon5-hel-004": 1.0,
+        "target-amazon5-hel-005": 1.0,
+        "target-banking77-hel-000": 1.0,
+        "target-banking77-hel-001": 1.0,
+        "target-banking77-hel-002": 1.0,
+        "target-banking77-hel-003": 1.0,
+        "target-banking77-hel-004": 1.0,
+        "target-banking77-hel-005": 1.0,
+        "target-financial_phrasebank-hel-000": 0.0,
+        "target-financial_phrasebank-hel-001": 1.0,
+        "target-financial_phrasebank-hel-002": 1.0,
+        "target-financial_phrasebank-hel-003": 1.0,
+        "target-financial_phrasebank-hel-004": 1.0,
+        "target-financial_phrasebank-hel-005": 1.0,
+        "target-go_emotions-hel-000": 0.0,
+        "target-go_emotions-hel-001": 1.0,
+        "target-go_emotions-hel-002": 0.0,
+        "target-go_emotions-hel-003": 1.0,
+        "target-go_emotions-hel-004": 0.0,
+        "target-go_emotions-hel-005": 1.0,
+        "target-scitail-hel-000": 1.0,
+        "target-scitail-hel-001": 1.0,
+        "target-scitail-hel-002": 0.0,
+        "target-scitail-hel-003": 1.0,
+        "target-scitail-hel-004": 1.0,
+        "target-scitail-hel-005": 1.0,
+        "target-tweeteval_hate-hel-000": 0.0,
+        "target-tweeteval_hate-hel-001": 0.0,
+        "target-tweeteval_hate-hel-002": 1.0,
+        "target-tweeteval_hate-hel-003": 0.0,
+        "target-tweeteval_hate-hel-004": 0.0,
+        "target-tweeteval_hate-hel-005": 1.0
+      },
+      "source_retention_after_pct": 83.33,
+      "final_harness_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+      "final_harness_cfg": {
+        "harness_name": "NoMemory",
+        "retrieval_mode": "none",
+        "top_k": 0,
+        "min_score_threshold": 0.0,
+        "class_balanced_quota": 0,
+        "contrastive_ordering": false,
+        "strip_boilerplate": false,
+        "char_ngram_weight": 0.0,
+        "show_valid_labels": "all",
+        "answer_first_schema": true,
+        "postprocess_fuzzy_match": true,
+        "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+        "dataset_rubrics": {}
+      },
+      "round_logs": [
+        {
+          "round": 1,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [
+            {
+              "manifest_id": "tc-r1-p2-fb45d6",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r1-p1-b2b0f9",
+              "root_cause": "The harness is over-relying on surface sentiment and profanity cues, which hurts borderline class boundaries: neutral vs sentiment in financial_phrasebank and go_emotions, and non-hate vs hate in tweet text with quoted abuse. With no retrieval, it lacks dataset-specific label boundary reminders that would reduce overconfident flips on ambiguous or report-like wording.",
+              "evolve_accuracy_pct": 59.52,
+              "delta": -0.0715,
+              "fixed": 3,
+              "regressed": 6,
+              "cost_usd": 0.092616
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [
+            {
+              "manifest_id": "tc-r2-p1-edc508",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r2-p2-dbe70d",
+              "root_cause": "The classifier lacks explicit label-boundary instructions for datasets with known ambiguity: sentiment datasets need neutral-vs-positive/negative calibration, GoEmotions needs neutral vs weak affect vs admiration/disapproval separation, and TweetEval hate needs offensive language separated from actual hate targeting.",
+              "evolve_accuracy_pct": 66.67,
+              "delta": 0.0,
+              "fixed": 2,
+              "regressed": 2,
+              "cost_usd": 0.10108
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [
+            {
+              "manifest_id": "tc-r3-p1-272144",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 66.67,
+          "candidates": [
+            {
+              "manifest_id": "tc-r3-p2-402d0a",
+              "root_cause": "The current harness likely over-predicts aggressive or obviously polarized labels because it lacks explicit boundary rules against false positives. This is visible in banking77 where a payment-not-recognised message was confused with compromised_card, in tweeteval_hate where slang and profanity triggered hate, and in go_emotions where neutral content was mapped to emotion labels based on tone alone.",
+              "evolve_accuracy_pct": 64.29,
+              "delta": -0.0238,
+              "fixed": 3,
+              "regressed": 4,
+              "cost_usd": 0.110968
+            }
+          ]
+        }
+      ],
+      "total_stage_cost_usd": 0.48988,
+      "timestamp_utc": "2026-12-15T06:08:32Z"
+    },
+    "full_sim": {
+      "run_id": "tracka-target-gpt-6.2-astra-full_sim-9d112e",
+      "stage_name": "target-gpt-6.2-astra-full_sim",
+      "domain": "public_text_cls_target_7ds",
+      "sim_mode": "full",
+      "policy_model": "gpt-6.2-astra",
+      "optimizer_model": "gpt-5.4-mini",
+      "rounds": 3,
+      "k_proposals": 2,
+      "held_out_before_pct": 73.81,
+      "held_out_after_pct": 76.19,
+      "held_out_gain_pts": 2.38,
+      "held_out_paired_ci95": {
+        "mean_diff": 0.0238,
+        "ci95_low": -0.1196,
+        "ci95_high": 0.1667,
+        "n_clusters": 42
+      },
+      "held_out_before_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "tweeteval_hate": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        }
+      },
+      "held_out_after_per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "banking77": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 3,
+          "total": 6,
+          "accuracy_pct": 50.0
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        }
+      },
+      "held_out_after_per_example_scores": {
+        "target-ag_news-hel-000": 1.0,
+        "target-ag_news-hel-001": 1.0,
+        "target-ag_news-hel-002": 1.0,
+        "target-ag_news-hel-003": 1.0,
+        "target-ag_news-hel-004": 1.0,
+        "target-ag_news-hel-005": 1.0,
+        "target-amazon5-hel-000": 1.0,
+        "target-amazon5-hel-001": 0.0,
+        "target-amazon5-hel-002": 1.0,
+        "target-amazon5-hel-003": 0.0,
+        "target-amazon5-hel-004": 1.0,
+        "target-amazon5-hel-005": 1.0,
+        "target-banking77-hel-000": 1.0,
+        "target-banking77-hel-001": 1.0,
+        "target-banking77-hel-002": 1.0,
+        "target-banking77-hel-003": 1.0,
+        "target-banking77-hel-004": 1.0,
+        "target-banking77-hel-005": 1.0,
+        "target-financial_phrasebank-hel-000": 0.0,
+        "target-financial_phrasebank-hel-001": 1.0,
+        "target-financial_phrasebank-hel-002": 1.0,
+        "target-financial_phrasebank-hel-003": 1.0,
+        "target-financial_phrasebank-hel-004": 1.0,
+        "target-financial_phrasebank-hel-005": 1.0,
+        "target-go_emotions-hel-000": 1.0,
+        "target-go_emotions-hel-001": 0.0,
+        "target-go_emotions-hel-002": 0.0,
+        "target-go_emotions-hel-003": 1.0,
+        "target-go_emotions-hel-004": 1.0,
+        "target-go_emotions-hel-005": 0.0,
+        "target-scitail-hel-000": 1.0,
+        "target-scitail-hel-001": 1.0,
+        "target-scitail-hel-002": 1.0,
+        "target-scitail-hel-003": 1.0,
+        "target-scitail-hel-004": 1.0,
+        "target-scitail-hel-005": 1.0,
+        "target-tweeteval_hate-hel-000": 0.0,
+        "target-tweeteval_hate-hel-001": 0.0,
+        "target-tweeteval_hate-hel-002": 0.0,
+        "target-tweeteval_hate-hel-003": 1.0,
+        "target-tweeteval_hate-hel-004": 1.0,
+        "target-tweeteval_hate-hel-005": 0.0
+      },
+      "source_retention_after_pct": 83.33,
+      "final_harness_hash": "3a43cbea1d47e4f147adf579e03ce34b97fdff3733c2363c37777c3b7eed5e1f",
+      "final_harness_cfg": {
+        "harness_name": "NoMemory",
+        "retrieval_mode": "none",
+        "top_k": 0,
+        "min_score_threshold": 0.0,
+        "class_balanced_quota": 0,
+        "contrastive_ordering": false,
+        "strip_boilerplate": false,
+        "char_ngram_weight": 0.0,
+        "show_valid_labels": "all",
+        "answer_first_schema": true,
+        "postprocess_fuzzy_match": true,
+        "system_instructions": "You are an accurate text classifier. Prefer the least-specific label that is directly supported by the text. Treat neutral reporting, commentary, quotations, profanity, sarcasm, and insults about others as non-emotion/non-hate unless the speaker's own stance or a protected-group target is explicit. Do not infer emotion, admiration, disgust, confusion, or hate from mere intensity, slang, or reported speech. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+        "dataset_rubrics": {
+          "financial_phrasebank": "Neutral = factual/business reporting without clear positive or negative evaluation; only classify positive/negative when the text itself clearly expresses approval or loss/gain as the stance of the report.",
+          "go_emotions": "Choose an emotion only when the speaker's own feeling is explicit; descriptive evaluation of someone/something else, jokes, slang, or vague vibe language should stay neutral unless the affect is unmistakable.",
+          "tweeteval_hate": "Hate only when a protected group is directly targeted with derogatory or exclusionary language. Profanity, harassment, or insults aimed at a person or unnamed individual are non-hate unless group-targeted discrimination is explicit.",
+          "amazon5": "Use the full 1-5 star scale; 3_star is mixed/middling or mild disappointment, 2_star is clearly negative but not utterly unusable, and 1_star is severe failure or near-total dissatisfaction.",
+          "banking77": "Prefer the more specific fraud intent only when the user describes unauthorized card/payment activity; if they ask whether the account itself was hacked or broadly compromised, use the compromised-card/account-security style intent rather than card_payment_not_recognised."
+        }
+      },
+      "round_logs": [
+        {
+          "round": 1,
+          "decision": "accept",
+          "selected_manifest_id": "tc-r1-p2-7becd0",
+          "selected_root_cause": "The classifier lacks explicit cross-dataset rubric rules for common boundary errors, especially neutrality vs weak sentiment/emotion and non-hate vs hate with quoted/profane content.",
+          "selected_patch": {
+            "system_instructions": "You are an accurate text classifier. Prefer the least-specific label that is directly supported by the text. Distinguish explicit sentiment/intent from neutral reporting; do not infer emotion, hate, or fraud intent from profanity, sarcasm, or reported speech alone. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+            "dataset_rubrics": {
+              "financial_phrasebank": "Neutral = factual/business reporting without clear positive or negative evaluation; only classify positive/negative when the text itself clearly expresses approval or loss/gain as the stance of the report.",
+              "go_emotions": "Choose emotion labels only when the speaker's affect is explicit; otherwise use neutral for commentary, description, or weakly suggestive text. Do not map criticism or disgust-like wording to emotion unless it is clearly directed as the speaker's feeling.",
+              "tweeteval_hate": "Hate only for explicit hateful abuse targeting a protected group; profanity, insults, or aggressive language toward an individual/non-protected target are non-hate unless group-targeted discrimination is explicit.",
+              "amazon5": "Use the full 1-5 star scale; 3_star is mixed/middling or mild disappointment, 2_star is clearly negative but not utterly unusable, and 1_star is severe failure or near-total dissatisfaction.",
+              "banking77": "Prefer the more specific fraud intent only when the user describes unauthorized card/payment activity; if they ask whether the account itself was hacked or broadly compromised, use the compromised-card/account-security style intent rather than card_payment_not_recognised."
+            }
+          },
+          "screened_out": [
+            {
+              "manifest_id": "tc-r1-p1-42923f",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 69.05,
+          "candidates": [
+            {
+              "manifest_id": "tc-r1-p2-7becd0",
+              "root_cause": "The classifier lacks explicit cross-dataset rubric rules for common boundary errors, especially neutrality vs weak sentiment/emotion and non-hate vs hate with quoted/profane content.",
+              "evolve_accuracy_pct": 69.05,
+              "delta": 0.0238,
+              "fixed": 5,
+              "regressed": 4,
+              "cost_usd": 0.10804
+            }
+          ]
+        },
+        {
+          "round": 2,
+          "decision": "accept",
+          "selected_manifest_id": "tc-r2-p2-3f6c18",
+          "selected_root_cause": "The model is over-applying negative/disgust/confusion labels to neutral or mildly opinionated text, especially when profanity, slang, or figurative language appears, indicating the global instructions need sharper boundary constraints for neutral reporting and indirect language.",
+          "selected_patch": {
+            "system_instructions": "You are an accurate text classifier. Prefer the least-specific label that is directly supported by the text. Treat neutral reporting, commentary, quotations, profanity, sarcasm, and insults about others as non-emotion/non-hate unless the speaker's own stance or a protected-group target is explicit. Do not infer emotion, admiration, disgust, confusion, or hate from mere intensity, slang, or reported speech. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+            "dataset_rubrics": {
+              "go_emotions": "Choose an emotion only when the speaker's own feeling is explicit; descriptive evaluation of someone/something else, jokes, slang, or vague vibe language should stay neutral unless the affect is unmistakable.",
+              "tweeteval_hate": "Hate only when a protected group is directly targeted with derogatory or exclusionary language. Profanity, harassment, or insults aimed at a person or unnamed individual are non-hate unless group-targeted discrimination is explicit."
+            }
+          },
+          "screened_out": [
+            {
+              "manifest_id": "tc-r2-p1-926844",
+              "reasons": [
+                "excessive_complexity:5_keys_exceeds_4"
+              ]
+            }
+          ],
+          "evolve_accuracy_pct": 73.81,
+          "candidates": [
+            {
+              "manifest_id": "tc-r2-p2-3f6c18",
+              "root_cause": "The model is over-applying negative/disgust/confusion labels to neutral or mildly opinionated text, especially when profanity, slang, or figurative language appears, indicating the global instructions need sharper boundary constraints for neutral reporting and indirect language.",
+              "evolve_accuracy_pct": 73.81,
+              "delta": 0.0476,
+              "fixed": 2,
+              "regressed": 0,
+              "cost_usd": 0.1176
+            }
+          ]
+        },
+        {
+          "round": 3,
+          "decision": "retain_parent",
+          "selected_manifest_id": null,
+          "selected_root_cause": null,
+          "selected_patch": null,
+          "screened_out": [],
+          "evolve_accuracy_pct": 73.81,
+          "candidates": [
+            {
+              "manifest_id": "tc-r3-p1-b1bfd8",
+              "root_cause": "The remaining errors are not primarily retrieval failures; they reflect missing task-specific decision rubrics for the hardest boundary cases: Amazon reviews that are mildly negative but still mixed/usable, and hate-speech examples where profanity and slurs target an explicit person or group. The current global instructions already cover neutrality, but Amazon5 needs a clearer mid-scale boundary and tweeteval_hate needs a sharper rule for direct slur-based targeting.",
+              "evolve_accuracy_pct": 73.81,
+              "delta": 0.0,
+              "fixed": 3,
+              "regressed": 3,
+              "cost_usd": 0.118128
+            },
+            {
+              "manifest_id": "tc-r3-p2-271944",
+              "root_cause": "The current retrieval-free setup relies entirely on global instructions, which is too coarse for ambiguous sentiment/emotion labels where surface intensity is misleading. The model needs a small amount of retrieval help to surface similar boundary examples and competing labels, especially for Amazon5 and go_emotions where the errors involve mixed sentiment versus negative, and descriptive or quoted affect versus genuine emotion.",
+              "evolve_accuracy_pct": 71.43,
+              "delta": -0.0238,
+              "fixed": 1,
+              "regressed": 2,
+              "cost_usd": 0.176008
+            }
+          ]
+        }
+      ],
+      "total_stage_cost_usd": 0.755992,
+      "timestamp_utc": "2026-12-15T06:11:00Z"
+    }
+  }
+}

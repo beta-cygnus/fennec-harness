@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p2-fb45d6",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "070ccfc14b6882b7b6d9e76a1a558146bdbc01af21f8da46e6511946d2b1690b",
+  "root_cause": "The main failure mode appears to be poor class calibration from zero retrieval support, especially on ordinal/star-rating and close-label distinctions. The model is guessing between adjacent labels without any exemplar grounding, leading to 3-star vs 2-star/1-star confusion in amazon5 and some ambiguity-driven misclassifications elsewhere.",
+  "rationale": "Enable lightweight retrieval with a small, balanced, contrastive context so the classifier can compare adjacent labels instead of making isolated guesses. A modest top_k and class-balanced quota should provide helpful analogical support while limiting noise. This is a general harness change that can improve ordinal sentiment datasets and also help borderline labels in other tasks.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-002",
+    "target-tweeteval_hate-evo-000"
+  ],
+  "likely_regressions": [
+    "May introduce retrieval noise for datasets with short texts or highly idiosyncratic labels, potentially affecting go_emotions and banking77.",
+    "Could slightly slow inference and may overfit to retrieved exemplars when the nearest neighbors are misleading."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T06:06:32Z"
+}

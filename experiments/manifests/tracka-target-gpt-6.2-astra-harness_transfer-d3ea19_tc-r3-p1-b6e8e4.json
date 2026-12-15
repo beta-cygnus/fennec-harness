@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p1-b6e8e4",
+  "round": 3,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "fd37971c4184311e43a1b9b119d6443def4a4876c2d57fca6f2434a2e4f8083a",
+  "root_cause": "The harness has no retrieval or dataset-specific disambiguation, so it over-relies on surface sentiment/keyword cues. This especially hurts nuanced labels where neutral text contains evaluative language, or where a negative clue is present but the true class is mid-scale/other (e.g., Amazon star ratings, Financial Phrasebank neutrality, GoEmotions neutral vs emotion, and banking fraud subtype distinctions).",
+  "rationale": "A light retrieval setup can supply a few similar labeled examples and counterexamples without hardcoding any items. Adding a small class quota and contrastive ordering helps the model compare nearby labels rather than defaulting to the most salient sentiment class. Dataset rubrics can sharpen boundary rules for the known failure-prone datasets while remaining general.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [],
+  "likely_regressions": [
+    "A small amount of retrieval may occasionally surface misleading near-neighbors for very short inputs.",
+    "Dataset-specific rubrics may slightly reduce flexibility on edge cases if labels are unusually coarse or annotation style varies."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35,
+    "dataset_rubrics": {
+      "amazon5": "Map star ratings by overall product satisfaction, not isolated positive/negative phrases. 3_star is mixed or moderately negative with some positive/neutral content; 2_star is clearly negative but not the worst; 1_star is severe failure or strong dissatisfaction.",
+      "financial_phrasebank": "Treat neutral as factual reporting without a clear company-performance sentiment, even if the sentence mentions losses, warnings, or announcements. Positive/negative require an explicit favorable or unfavorable assessment of business performance or outlook.",
+      "go_emotions": "Prefer neutral when the text is merely descriptive, observational, or ambiguous. Use admiration only for explicit praise or respect; use disapproval/disgust only when the speaker clearly expresses that emotion toward a target.",
+      "banking77": "Choose the most specific intent. Distinguish compromised_card as suspected fraud/hacked card or account security compromise, and card_payment_not_recognised for a single unfamiliar card payment without broader account compromise.",
+      "tweeteval_hate": "Classify hate only when the text attacks a protected group or targets identity-based characteristics. General profanity, insults, or hostility toward an individual without protected-group targeting is non-hate."
+    }
+  },
+  "created_utc": "2026-12-15T06:05:24Z"
+}

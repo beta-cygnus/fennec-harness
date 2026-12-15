@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p2-3f6c18",
+  "round": 2,
+  "parent_hash": "f230668788ccab8efebb001eed15361779083f744179abd88ee5eaa096465ac6",
+  "patch_hash": "3a43cbea1d47e4f147adf579e03ce34b97fdff3733c2363c37777c3b7eed5e1f",
+  "root_cause": "The model is over-applying negative/disgust/confusion labels to neutral or mildly opinionated text, especially when profanity, slang, or figurative language appears, indicating the global instructions need sharper boundary constraints for neutral reporting and indirect language.",
+  "rationale": "The prior rubric set already improved the broad neutrality boundary, but the new mistakes show that the model still treats colloquial intensity and evaluative adjectives as direct emotion/hate signals. Tightening the global rules to emphasize explicit speaker stance, and to treat profanity or criticism as non-emotion unless clearly self-expressed, should reduce these systematic overpredictions across go_emotions, financial_phrasebank, and hate.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-001",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-001",
+    "target-tweeteval_hate-evo-002",
+    "target-tweeteval_hate-evo-003"
+  ],
+  "likely_regressions": [
+    "May slightly reduce recall on genuinely implicit emotion or hate where the cue is mostly pragmatic rather than explicit; could make some strongly implied sentiment look neutral."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. Prefer the least-specific label that is directly supported by the text. Treat neutral reporting, commentary, quotations, profanity, sarcasm, and insults about others as non-emotion/non-hate unless the speaker's own stance or a protected-group target is explicit. Do not infer emotion, admiration, disgust, confusion, or hate from mere intensity, slang, or reported speech. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "go_emotions": "Choose an emotion only when the speaker's own feeling is explicit; descriptive evaluation of someone/something else, jokes, slang, or vague vibe language should stay neutral unless the affect is unmistakable.",
+      "tweeteval_hate": "Hate only when a protected group is directly targeted with derogatory or exclusionary language. Profanity, harassment, or insults aimed at a person or unnamed individual are non-hate unless group-targeted discrimination is explicit."
+    }
+  },
+  "created_utc": "2026-12-15T06:09:03Z"
+}

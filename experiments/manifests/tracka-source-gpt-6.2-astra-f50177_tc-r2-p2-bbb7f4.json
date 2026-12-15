@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p2-bbb7f4",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "c2af781f75c1a2dfe9af3ef69b4d6aec0d7adae5a05c0dc56318718cfb6fe612",
+  "root_cause": "The legal dataset needs explicit boundary guidance for near-duplicate clause categories, because the current instruction set leaves several fine-grained Ledgar distinctions implicit.",
+  "rationale": "Two of the observed errors are classic boundary confusions: waiver vs no waiver, and binding effects vs entire agreements. Adding a concise dataset-specific rubric should improve consistency for Ledgar without affecting the other datasets much. This is a minimal, generalizable fix that targets annotation-style distinctions rather than memorizing examples.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009",
+    "source-ledgar_legal-evo-001"
+  ],
+  "likely_regressions": [
+    "If rubric wording is too narrow, it may over-bias decisions toward formal clause keywords",
+    "Small risk of harming other legal labels that rely on nuanced context rather than surface markers"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "ledgar_legal": "Pay special attention to legal clause boundaries: distinguish affirmative payment/interest obligations from general payment labels; distinguish Waivers from No Waivers based on whether the text grants or denies waiver/course-of-dealing effects; distinguish Binding Effects from Entire Agreements when the clause is about the agreement's overall integration versus who is bound by it."
+    },
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. For legal clauses, use fine-grained contract language boundaries: prefer the label that matches the clause's specific legal function, especially for waivers, integration/entire-agreement clauses, and payment vs interest obligations. Return strictly valid JSON: {\"label\": \"<exact_label>\"}."
+  },
+  "created_utc": "2026-12-15T05:58:28Z"
+}

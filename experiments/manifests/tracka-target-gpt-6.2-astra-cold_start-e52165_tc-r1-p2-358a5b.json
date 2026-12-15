@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p2-358a5b",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "ef7693d039ee8c1f69cb7b4f2d2cda5e6d6a90c55c3830563f800fcebbbbb0b3",
+  "root_cause": "Several failures suggest the classifier is overreacting to surface negativity, profanity, or emotional language when the correct label is neutral or non-hate. This is most visible in go_emotions and tweeteval_hate, and it also contributes to sentiment drift in financial_phrasebank and amazon5.",
+  "rationale": "A concise global rule plus dataset-specific rubrics can directly encode decision boundaries: reserve strong emotion labels for explicit self-expression, treat third-person commentary and descriptive negativity as neutral unless the speaker is clearly endorsing the emotion, and distinguish hate from profanity by requiring protected-group targeting. This is a minimal, interpretation-focused patch that avoids changing retrieval behavior and should reduce systematic overlabeling.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-004"
+  ],
+  "likely_regressions": [
+    "May slightly reduce recall for genuinely strong emotion or sentiment examples if the model becomes too conservative.",
+    "Could underperform on datasets where labels depend on implicit attitude rather than explicit wording."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Prefer the most specific label only when the text clearly expresses it; otherwise choose the broader neutral/negative/non-hate option. Do not infer hate, admiration, disgust, or strong sentiment from profanity, sarcasm, or third-person commentary alone. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "go_emotions": "Use emotion labels only for the speaker's own explicit emotion or evaluation. If the text is mainly descriptive, quoted, or third-person commentary, prefer neutral. Do not map mild criticism or disgust-like wording to an emotion unless clearly expressed by the speaker.",
+      "tweeteval_hate": "Choose hate only when the text attacks or dehumanizes a protected group. Profanity, insults, or aggressive language aimed at an individual/non-protected target should be non-hate unless there is group targeting.",
+      "financial_phrasebank": "Treat factual business/news reports as neutral unless the text clearly states improvement or deterioration in performance or outlook.",
+      "amazon5": "Use the star rating that best matches the overall review polarity and severity. Mixed reviews with both praise and significant defects are usually middling stars, not the extreme ends."
+    }
+  },
+  "created_utc": "2026-12-15T06:01:18Z"
+}

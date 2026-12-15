@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p2-dbe70d",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "7be4a9f0f797cc0af85ebaaff421c70785632f32d7d1c7cb366d4acc9a2d0012",
+  "root_cause": "The classifier lacks explicit label-boundary instructions for datasets with known ambiguity: sentiment datasets need neutral-vs-positive/negative calibration, GoEmotions needs neutral vs weak affect vs admiration/disapproval separation, and TweetEval hate needs offensive language separated from actual hate targeting.",
+  "rationale": "A concise global instruction plus dataset rubrics can correct systematic boundary errors without changing retrieval behavior. This is a minimal patch aimed at calibration rather than evidence lookup, which is useful when mistakes come from label semantics more than missing context.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [],
+  "likely_regressions": [
+    "May slightly hurt datasets that already have crisp labels if the rubrics over-emphasize ambiguity.",
+    "Could undercall true hate in cases with strong profanity but subtle targeting.",
+    "May not help cases where lexical retrieval examples are the main missing signal."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. Use the label definitions carefully, especially for neutral/ambiguous cases. Prefer the least-committal label only when the text is genuinely mixed or lacks a clear sentiment/stance. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "amazon5": "Classify overall review polarity; 3_star is mixed or moderately negative/positive, 1_star is clearly very negative, 5_star is clearly very positive.",
+      "financial_phrasebank": "Neutral includes factual/business news without clear positive or negative market sentiment; do not infer positivity from mentions of improvements, announcements, or profits unless explicit.",
+      "go_emotions": "Neutral when text mainly states facts or preferences without a clear emotion; do not confuse admiration with generic praise, and do not map mild criticism or sarcasm to strong negative emotion unless explicit.",
+      "tweeteval_hate": "Hate requires hateful or demeaning targeting of a protected group or identity; profanity, insults, or toxicity alone are not enough if no protected-target hate is present."
+    }
+  },
+  "created_utc": "2026-12-15T06:06:58Z"
+}

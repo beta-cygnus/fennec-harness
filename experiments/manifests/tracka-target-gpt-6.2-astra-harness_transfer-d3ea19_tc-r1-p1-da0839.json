@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p1-da0839",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "61f865b8d93a67bb81633dfefed6bce77a3d1c4884508ac6e9ab2dc03cb08817",
+  "root_cause": "The harness is currently retrieval-free, so it lacks dataset-specific disambiguation for closely related labels and neutral-vs-polarity boundaries. The biggest errors cluster around datasets with subtle label definitions: Amazon star ratings around 2/3-star uncertainty, Banking77 intent confusions between adjacent account-security intents, and GoEmotions neutrality vs weak sentiment/emotion. A minimal retrieval setup with class balancing and contrastive ordering should help the model compare competing labels rather than defaulting to the nearest polarity.",
+  "rationale": "Add lightweight example retrieval to expose a few relevant labeled neighbors at inference time, while preventing a single dominant class from crowding out others. Class-balanced quota and contrastive ordering are general-purpose fixes for confusion among adjacent labels in multi-class text classification. This is likely to improve the underperforming Amazon5 and GoEmotions cases without changing the core schema or requiring dataset-specific memorization.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-banking77-evo-005",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005"
+  ],
+  "likely_regressions": [
+    "Possible small slowdown from retrieval",
+    "Could slightly hurt already-strong datasets if retrieved neighbors are misleading",
+    "May not fully resolve hate-speech false positives because those errors are driven by noisy profanity cues"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_word",
+    "top_k": 6,
+    "class_balanced_quota": 2,
+    "contrastive_ordering": true
+  },
+  "created_utc": "2026-12-15T06:03:42Z"
+}

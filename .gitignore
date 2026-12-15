@@ -10,3 +10,6 @@ state/*.db-wal
 state/leases/
 *.tmp
 .env
+benchmarks/public_text_cls/_parquet_cache/
+research/fulltext/*.html
+state/track_a_arms/

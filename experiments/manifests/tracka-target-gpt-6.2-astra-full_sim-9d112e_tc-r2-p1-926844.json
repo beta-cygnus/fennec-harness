@@ -1,0 +1,42 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p1-926844",
+  "round": 2,
+  "parent_hash": "f230668788ccab8efebb001eed15361779083f744179abd88ee5eaa096465ac6",
+  "patch_hash": "93ba759589efbf62d3902d61705ff2bdacc48641e6ad641a3ff24f5e286f9a8a",
+  "root_cause": "The remaining errors are dominated by weak calibration on ambiguous sentiment/emotion and profanity-heavy hate examples, while the existing rules already explain the neutral-vs-explicit boundary but not the model's tendency to over- or under-shoot on borderline cases.",
+  "rationale": "The failure pattern spans both false negatives on explicit hate and false positives on neutral/weakly suggestive emotion, which suggests the classifier needs better access to near-neighbor examples and class competition handling rather than another purely verbal rubric tweak. A small retrieval-based patch can surface similar borderline cases and reduce defaulting to the wrong coarse label without hardcoding dataset-specific examples.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-001",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-001",
+    "target-tweeteval_hate-evo-002",
+    "target-tweeteval_hate-evo-003"
+  ],
+  "likely_regressions": [
+    "Possible slight slowdown or noise from retrieval; may still miss cases where the decisive cue is subtle rather than lexically similar."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 6,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T06:09:03Z"
+}

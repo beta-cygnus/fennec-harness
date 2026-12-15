@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p1-1fb9b6",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "6346e540f68af5f50f6631f251ae14590dc74ecd612ab79b8e48b674c776f699",
+  "root_cause": "Label confusion from nearest-neighbor retrieval is absent, but the errors are dominated by fine-grained boundary cases in the legal benchmark (affirmative vs negated waiver language; payment vs interest obligations; binding-effects vs entire-agreement language) plus a likely entailment paraphrase weakness in QNLI. The current harness has no dataset-specific rubrics to anchor these distinctions.",
+  "rationale": "Add concise per-dataset disambiguation rules so the classifier resolves common legal-label confusions directly from the text instead of relying on generic semantics. For ledgar_legal, explicitly separate Waivers from No Waivers, Interests from Payments, and Binding Effects from Entire Agreements. Also add a QNLI rubric that instructs the model to treat paraphrases and restatements as entailment even when wording is indirect. This is a minimal, general patch that targets the observed failure modes without changing retrieval behavior.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-001",
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009",
+    "source-qnli_source-evo-010"
+  ],
+  "likely_regressions": [
+    "Could slightly over-bias borderline ledgar_legal cases toward the rubric-defined label when the text is ambiguous.",
+    "May increase false entailments on QNLI if the sentence only topically relates but does not truly support the question."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "ledgar_legal": "Disambiguate close labels: Payments = obligation to pay principal/fees/amounts; Interests = clauses about interest or interest-bearing amounts/rates; Waivers = language that a right/defense/default may be waived, excused, or not enforced by failure to insist; No Waivers = explicit anti-waiver language stating delay/failure to enforce does not waive rights; Binding Effects = parties, successors, assigns, affiliates, or documents are legally binding/effective on them; Entire Agreements = merger/supersession clause stating the agreement replaces prior understandings."
+    },
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Use dataset rubrics when provided to resolve close legal categories. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "answer_first_schema": true
+  },
+  "created_utc": "2026-12-15T05:58:05Z"
+}

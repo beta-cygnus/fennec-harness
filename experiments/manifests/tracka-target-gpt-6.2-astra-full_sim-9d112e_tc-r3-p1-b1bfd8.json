@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p1-b1bfd8",
+  "round": 3,
+  "parent_hash": "3a43cbea1d47e4f147adf579e03ce34b97fdff3733c2363c37777c3b7eed5e1f",
+  "patch_hash": "3bb072e2105fb36c611cbec8324af0ab1c831f7d4cf418d38d06978dabce158b",
+  "root_cause": "The remaining errors are not primarily retrieval failures; they reflect missing task-specific decision rubrics for the hardest boundary cases: Amazon reviews that are mildly negative but still mixed/usable, and hate-speech examples where profanity and slurs target an explicit person or group. The current global instructions already cover neutrality, but Amazon5 needs a clearer mid-scale boundary and tweeteval_hate needs a sharper rule for direct slur-based targeting.",
+  "rationale": "Add concise dataset rubrics to calibrate the two datasets with the largest residual confusion. For Amazon5, the model is collapsing mixed reviews into 1-2 stars when there is a clear positive or neutral component plus one strong complaint; a rubric that treats mixed satisfaction with a serious flaw as 3_star and reserves 1_star for near-total failure should address the observed 2/3-star and 1/2-star confusions. For tweeteval_hate, the current rubric over-emphasizes protected-group targeting and under-captures explicit slur/name-calling directed at a person or implied target; adding that slur-based derogation counts as hate even when the target is an individual or unspecified woman/man in the context should recover the missed hate cases without broadening to all profanity.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-tweeteval_hate-evo-001",
+    "target-tweeteval_hate-evo-002",
+    "target-tweeteval_hate-evo-003"
+  ],
+  "likely_regressions": [
+    "Some borderline 2_star reviews with mostly negative tone may shift to 3_star.",
+    "Some profane but non-hate insults may be overcalled as hate if the target is not carefully distinguished."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "amazon5": "Use 3_star for mixed or middling reviews with both a clear positive/acceptable aspect and a significant defect; use 2_star for clearly negative, disappointing, or partially failing products; use 1_star only for severe failure, unusable items, or near-total dissatisfaction.",
+      "tweeteval_hate": "Hate includes direct derogatory or exclusionary slurs aimed at a person or group; explicit slur/name-calling toward a person counts as hate even if the target is not a protected group, while ordinary profanity or criticism without a derogatory target remains non-hate."
+    }
+  },
+  "created_utc": "2026-12-15T06:09:30Z"
+}

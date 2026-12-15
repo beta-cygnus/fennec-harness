@@ -1,0 +1,36 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p1-6683b2",
+  "round": 3,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "ae38d512a47b40cd7b307777a7b2cb168ed5c0bea7e75d91b051b5f3e671e8e7",
+  "root_cause": "No retrieval means the harness lacks task-specific label boundary cues, so the model confuses closely related legal categories (e.g., payment vs interest, waiver vs no waiver, binding effects vs entire agreements) and misses lexical entailment cues in QNLI-style items.",
+  "rationale": "Add lightweight retrieval to surface a few high-similarity examples and competing labels, while keeping the patch minimal. For ledgar_legal especially, a small class-balanced, contrastive retrieval setup should expose discriminative phrasings like interest-bearing payment obligations, waiver/no-waiver language, and merger vs binding-effect clauses. This is generalizable across similar text-classification benchmarks and should also help the QNLI source items by exposing entailment vs non-entailment patterns.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-001",
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009",
+    "source-qnli_source-evo-010"
+  ],
+  "likely_regressions": [
+    "Slight slowdown from retrieval",
+    "Possible minor noise on symptom2disease if retrieved examples are less semantically aligned"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 2,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T05:58:50Z"
+}

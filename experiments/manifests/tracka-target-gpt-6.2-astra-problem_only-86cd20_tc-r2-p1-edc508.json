@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p1-edc508",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "070ccfc14b6882b7b6d9e76a1a558146bdbc01af21f8da46e6511946d2b1690b",
+  "root_cause": "The harness has no retrieval or dataset-specific disambiguation, so it overfits to surface polarity and profanity cues. This hurts moderate/ambiguous sentiment tasks (Amazon5, Financial Phrasebank, GoEmotions) and causes false hate calls when offensive language is quoted or used in non-hate contexts.",
+  "rationale": "Adding lightweight retrieval can supply task-appropriate label examples and boundary cues without hardcoding any instance IDs. A small top-k with class balancing and contrastive ordering should reduce majority-label drift and make ambiguous cases less likely to default to extreme sentiment or hate labels. Keeping boilerplate stripping off avoids changing meaning for domains like finance and emotions.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [],
+  "likely_regressions": [
+    "May slightly reduce performance on already-strong retrieval-light datasets if retrieved examples occasionally anchor to the wrong class.",
+    "Could add noise on very short inputs where lexical overlap is sparse."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T06:06:58Z"
+}

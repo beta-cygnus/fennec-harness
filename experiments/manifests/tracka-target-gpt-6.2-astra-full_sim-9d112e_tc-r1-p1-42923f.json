@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p1-42923f",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "070ccfc14b6882b7b6d9e76a1a558146bdbc01af21f8da46e6511946d2b1690b",
+  "root_cause": "The harness is effectively zero-shot with no retrieval, so it lacks dataset-specific label-boundary guidance for close sentiment/hate classes and tends to collapse nuanced cases into adjacent labels.",
+  "rationale": "The failures cluster in datasets with fine-grained or counterintuitive boundaries: amazon5 confuses 2/3-star gradations, banking77 confuses similar fraud intents, financial_phrasebank misses neutral-vs-polarity cues, and go_emotions overpredicts emotion labels on neutral text. A minimal retrieval-based patch with small, balanced, contrastive support should help by surfacing label definitions and nearby exemplars without hardcoding any examples.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-banking77-evo-005",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005"
+  ],
+  "likely_regressions": [
+    "Slight slowdown and occasional misfires when retrieved examples are noisy or when labels are highly imbalanced across datasets.",
+    "May introduce a small risk of overfitting to surface lexical overlap in scitail or ag_news if retrieval pulls overly similar but not semantically decisive neighbors."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T06:08:37Z"
+}

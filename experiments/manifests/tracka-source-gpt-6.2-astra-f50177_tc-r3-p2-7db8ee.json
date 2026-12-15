@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p2-7db8ee",
+  "round": 3,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "a92a5b1ba0b3111b25edbb1145ed970d6360f725c3141528b8bfd9034f227e33",
+  "root_cause": "The global instructions are too generic for datasets with fine-grained label boundaries, so the model overgeneralizes semantically adjacent classes and underweights cue phrases that define legal clause categories and entailment direction.",
+  "rationale": "Keep retrieval off, but add concise dataset rubrics that define the ambiguous boundaries most responsible for errors. This is a minimal, high-precision patch for the legal set: explicitly distinguish payment obligations from interest clauses, waiver-language from no-waiver boilerplate, and binding-effect clauses from entire-agreement/merger clauses. A short QNLI rubric can reinforce that the label depends on whether the sentence directly answers the question. This should improve label selection without changing the broader prompting style.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-001",
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009",
+    "source-qnli_source-evo-010"
+  ],
+  "likely_regressions": [
+    "May have limited effect on symptom2disease because its errors appear more semantic than rubric-boundary driven",
+    "Could slightly reduce performance if rubrics are interpreted too rigidly"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "ledgar_legal": "Use the most specific clause label. 'Interests' for clauses about interest, capitalized interest, or interest-bearing payment terms; 'Payments' only for generic payment obligations without focusing on interest. 'Waivers' when the text states waiver, forbearance, or loss of rights by failure to enforce; 'No Waivers' when it says failure to enforce does not waive rights. 'Binding Effects' for clauses stating the agreement binds parties/successors or has binding force; 'Entire Agreements' only for merger/integration language that supersedes prior agreements.",
+      "qnli_source": "Label entailment only if the sentence directly answers or supports the question; otherwise label not entailment. Prefer literal question-answer match over broad topical relatedness."
+    }
+  },
+  "created_utc": "2026-12-15T05:58:50Z"
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p2-402d0a",
+  "round": 3,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "3b157de40f526274fcebe887dfcba748ed00c87c522f9883e19c87b5991ddaa0",
+  "root_cause": "The current harness likely over-predicts aggressive or obviously polarized labels because it lacks explicit boundary rules against false positives. This is visible in banking77 where a payment-not-recognised message was confused with compromised_card, in tweeteval_hate where slang and profanity triggered hate, and in go_emotions where neutral content was mapped to emotion labels based on tone alone.",
+  "rationale": "A concise global instruction update can reduce systematic overlabeling by forcing the classifier to prefer the least-specific label when explicit evidence is absent and to distinguish identity-targeted hate from general profanity or hostility. This patch is minimal and does not depend on retrieval quality, so it can complement or stand alone when retrieval is absent. It should improve precision on the false-positive-heavy datasets while preserving existing strengths on easier classification tasks.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-banking77-evo-005",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004"
+  ],
+  "likely_regressions": [
+    "May underpredict true hate or emotion labels when the text is subtle and the rubric is too conservative.",
+    "Could slightly hurt datasets where strong lexical cues are usually sufficient and precision is already high."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Prefer the most specific label only when the text explicitly supports it; otherwise choose the neutral/least-committal applicable label. Do not infer hate, admiration, disgust, or strong sentiment from profanity, slang, vivid wording, or sarcasm alone. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "banking77": "Distinguish payment-not-recognised/card-payment-issues from compromise/hacked-account issues by the user's described problem. If the user only reports an unknown charge or purchase, prefer the payment-not-recognised family; if they explicitly suspect theft, hacking, or account takeover, prefer compromised-card/account-compromise labels.",
+      "tweeteval_hate": "Use hate only for targeted hateful or demeaning language toward a protected group or identity. General insults, profanity, or abusive tone without protected-target hostility are non-hate.",
+      "go_emotions": "Neutral is for descriptive, evaluative, or conversational text without a clear emotion from the speaker. Emotion labels require an explicit emotional stance, not just negative wording about someone or something."
+    }
+  },
+  "created_utc": "2026-12-15T06:07:27Z"
+}

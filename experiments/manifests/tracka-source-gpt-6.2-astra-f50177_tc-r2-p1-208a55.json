@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p1-208a55",
+  "round": 2,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "f86ee09d2acf50db6e9f4693076c38cda9023da0ca1efc93f18e63bf327ffdea",
+  "root_cause": "Label confusion is driven by weak class discrimination on lexically similar legal clauses, especially pairwise opposites like affirmative vs negative waiver language and payment vs interest obligations.",
+  "rationale": "The failures show the model is often landing on the semantically adjacent but wrong Ledgar label. A small retrieval layer with class balancing and contrastive ordering should surface more directly comparable examples from competing legal clause classes, improving boundary decisions without changing the global classifier behavior. This is especially suitable because the main weakness is in one dataset, while QNLI and symptom classification are already strong.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-001",
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009"
+  ],
+  "likely_regressions": [
+    "Slightly higher latency and more chance of irrelevant retrieved context on short, ambiguous clauses",
+    "Possible minor instability if retrieved examples are noisy for rare Ledgar labels"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 6,
+    "class_balanced_quota": 2,
+    "contrastive_ordering": true,
+    "char_ngram_weight": 0.35
+  },
+  "created_utc": "2026-12-15T05:58:28Z"
+}

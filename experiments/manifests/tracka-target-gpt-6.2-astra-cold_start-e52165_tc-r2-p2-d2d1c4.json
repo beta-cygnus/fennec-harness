@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r2-p2-d2d1c4",
+  "round": 2,
+  "parent_hash": "ef7693d039ee8c1f69cb7b4f2d2cda5e6d6a90c55c3830563f800fcebbbbb0b3",
+  "patch_hash": "4d83503ff95fcf47b100351cc51bfa64f16c18f36b8ad9f6f30b93ef17bdf215",
+  "root_cause": "The global instructions are too coarse for datasets where the main failure is boundary calibration: emotion labels are over-predicted from quoted/third-person or weakly expressive text, hate is under-detected when profanity targets a person rather than a protected group, and financial sentiment is too eager to call factual loss statements negative.",
+  "rationale": "Adding concise dataset rubrics should sharpen label boundaries without changing the core classifier behavior. The rubrics can explicitly prioritize neutral for descriptive/quoted content in GoEmotions, group-targeting for hate, and factual-report neutrality in Financial Phrasebank. This directly addresses the observed error patterns while remaining minimal and generalizable.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-001",
+    "target-tweeteval_hate-evo-002",
+    "target-tweeteval_hate-evo-003",
+    "target-financial_phrasebank-evo-002"
+  ],
+  "likely_regressions": [
+    "Could reduce sensitivity on genuinely expressive short texts if the neutrality guidance is applied too broadly, especially in GoEmotions and tweeteval_hate."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "go_emotions": "Use emotion labels only for the speaker's own explicit emotion or clearly endorsed evaluation. If the text is quoted, third-person commentary, description of someone else, or only weakly expressive, prefer neutral. Do not infer admiration/disgust from slang, exaggeration, or fandom-like praise unless the speaker's own emotion is clear.",
+      "tweeteval_hate": "Choose hate when the text attacks, dehumanizes, or strongly derogates a person or group; profanity alone is not enough. Do not require protected-group targeting for every hateful utterance if the tweet is clearly abusive/derogatory toward a person or class of people in a hateful way.",
+      "financial_phrasebank": "Treat factual business/news statements as neutral unless the text clearly expresses a positive or negative assessment of performance, outlook, or market reaction. Accounting losses and reported declines can still be neutral when stated descriptively."
+    }
+  },
+  "created_utc": "2026-12-15T06:01:43Z"
+}

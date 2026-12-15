@@ -138,11 +138,17 @@ class AzureOpenAIProvider:
                     msg_obj["name"] = m["name"]
             clean_messages.append(msg_obj)
 
+        is_modern_reasoning = any(
+            deployment.lower().startswith(pfx) for pfx in ("gpt-5", "gpt-6", "o1", "o3", "o4")
+        )
         payload: Dict[str, Any] = {
             "messages": clean_messages,
-            "temperature": request.temperature,
-            "max_tokens": request.max_output_tokens,
         }
+        if is_modern_reasoning:
+            payload["max_completion_tokens"] = request.max_output_tokens
+        else:
+            payload["max_tokens"] = request.max_output_tokens
+            payload["temperature"] = request.temperature
         if style in {"foundry_models", "openai_v1"} or ("/models/chat/completions" in url.lower()):
             payload["model"] = deployment
         if request.tools:
@@ -168,12 +174,16 @@ class AzureOpenAIProvider:
         except urllib.error.HTTPError as exc:
             err = redact_secrets(exc.read().decode("utf-8", errors="replace"))
             # Handle newer Azure OpenAI models (o-series / gpt-5*) requiring max_completion_tokens or default temperature
-            if exc.code == 400 and ("max_completion_tokens" in err or "temperature" in err):
+            if exc.code == 400 and any(k in err for k in ("max_completion_tokens", "temperature", "reasoning_effort", "response_format")):
                 retry_payload = dict(payload)
                 if "max_completion_tokens" in err and "max_tokens" in retry_payload:
                     retry_payload["max_completion_tokens"] = retry_payload.pop("max_tokens")
-                if "temperature" in err and "temperature" in retry_payload:
-                    retry_payload.pop("temperature")
+                if "temperature" in err:
+                    retry_payload.pop("temperature", None)
+                if "reasoning_effort" in err:
+                    retry_payload.pop("reasoning_effort", None)
+                if "response_format" in err:
+                    retry_payload.pop("response_format", None)
                 try:
                     raw = _post(retry_payload)
                 except urllib.error.HTTPError as exc2:

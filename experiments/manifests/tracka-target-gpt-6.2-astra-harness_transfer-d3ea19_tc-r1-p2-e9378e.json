@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p2-e9378e",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "788f9bbf7dabb78661ba094a12a75e2e274eee514a590a9884c6daa23cd96932",
+  "root_cause": "Several failures come from label-boundary ambiguity rather than missing retrieval: Amazon5 star ratings need softer handling of mixed-positive/mixed-negative reviews, Financial Phrasebank requires conservative treatment of factual/news statements with financial numbers, and TweetEval Hate needs explicit restraint when profanity targets an individual rather than a protected group. The current instructions are too generic and do not encode these dataset-specific boundaries.",
+  "rationale": "Keep the harness simple but add concise rubrics for the most error-prone datasets so the model can apply the right decision boundary. This is a minimal patch because it changes only global guidance plus a few dataset rubrics, and it should help with systematic misclassification of neutral or mixed-content examples without affecting retrieval behavior elsewhere.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004"
+  ],
+  "likely_regressions": [
+    "Could slightly reduce sensitivity to strong sentiment in Amazon5 if mixed-language cues are overcorrected",
+    "May introduce occasional false neutrals in financial_phrasebank if the text is descriptive but still opinionated",
+    "Additional rubrics might not help GoEmotions much because its errors span several emotions beyond a single boundary"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "system_instructions": "You are an accurate text classifier. Use the allowed label set only. Prefer the label that best matches the overall meaning, not isolated words. For ambiguous cases, follow the dataset rubric. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {
+      "amazon5": "Use star labels by overall satisfaction: 1-2 star for clearly negative or broken products, 3 star for mixed/neutral or mixed praise+complaint, 4-5 star for clearly positive. If both praise and complaint appear, prefer 3 star unless the complaint dominates.",
+      "financial_phrasebank": "Neutral for factual reporting or mixed statements without clear positive/negative market judgment. Positive/negative only when the sentence clearly expresses favorable/unfavorable outlook, performance, or impact.",
+      "tweeteval_hate": "Hate only when the text attacks or degrades a protected group or identity class. Mere profanity, insult, or hostile language aimed at an individual/non-protected target is non-hate unless group-directed."
+    }
+  },
+  "created_utc": "2026-12-15T06:03:42Z"
+}

@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p2-271944",
+  "round": 3,
+  "parent_hash": "3a43cbea1d47e4f147adf579e03ce34b97fdff3733c2363c37777c3b7eed5e1f",
+  "patch_hash": "e6dc0a5fc0e10bae8db73e0592be31c46bf411663207714188aa72d058ad4c04",
+  "root_cause": "The current retrieval-free setup relies entirely on global instructions, which is too coarse for ambiguous sentiment/emotion labels where surface intensity is misleading. The model needs a small amount of retrieval help to surface similar boundary examples and competing labels, especially for Amazon5 and go_emotions where the errors involve mixed sentiment versus negative, and descriptive or quoted affect versus genuine emotion.",
+  "rationale": "Enable lightweight retrieval with contrastive ordering so the classifier sees a few nearest label exemplars instead of only its prior. Using bm25_hybrid_char with modest character blending can help on colloquial, noisy review and tweet text; contrastive ordering plus a small top_k keeps the patch minimal while improving discrimination among close labels. This is most likely to help Amazon5 and go_emotions, where the failures are consistent with weak exemplars rather than missing rules alone.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-amazon5-evo-000",
+    "target-amazon5-evo-002",
+    "target-amazon5-evo-003",
+    "target-amazon5-evo-004",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-001",
+    "target-go_emotions-evo-004"
+  ],
+  "likely_regressions": [
+    "May slightly hurt already-correct datasets by introducing occasional retrieval noise.",
+    "Could overfit to lexical similarity on very short inputs if the retrieved examples are misleading."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "char_ngram_weight": 0.35,
+    "contrastive_ordering": true
+  },
+  "created_utc": "2026-12-15T06:09:30Z"
+}

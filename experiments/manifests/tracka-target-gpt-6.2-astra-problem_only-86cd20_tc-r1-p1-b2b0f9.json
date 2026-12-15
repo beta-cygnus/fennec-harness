@@ -1,0 +1,40 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p1-b2b0f9",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "328b9951c2d9d0d8f5d3faa89870b354713d7e63f4982df7e0326dde4cc7bdc4",
+  "root_cause": "The harness is over-relying on surface sentiment and profanity cues, which hurts borderline class boundaries: neutral vs sentiment in financial_phrasebank and go_emotions, and non-hate vs hate in tweet text with quoted abuse. With no retrieval, it lacks dataset-specific label boundary reminders that would reduce overconfident flips on ambiguous or report-like wording.",
+  "rationale": "Add concise dataset rubrics to anchor the most error-prone boundaries without changing retrieval behavior. This is a minimal, general patch that should help when texts contain mixed cues (e.g., negative facts that are still neutral, or offensive tokens used in quoting/reporting). It should especially improve go_emotions neutrality vs attitude labels, financial_phrasebank neutral vs polarity, and tweeteval_hate non-hate vs hate when slurs appear in context rather than as endorsement.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-financial_phrasebank-evo-000",
+    "target-financial_phrasebank-evo-002",
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-002",
+    "target-go_emotions-evo-003",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004"
+  ],
+  "likely_regressions": [
+    "Could slightly reduce sensitivity on genuinely negative or hateful examples that are subtle but should be labeled negative/hate.",
+    "May have little effect on amazon5 adjective-heavy reviews because those errors look more like rating calibration than boundary confusion."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "dataset_rubrics": {
+      "financial_phrasebank": "Use neutral for factual/news statements, reported outcomes, or descriptive finance text unless the author clearly expresses approval/disapproval. Do not infer sentiment from negative business facts alone.",
+      "go_emotions": "Use neutral when the text mainly states facts, descriptions, or vague reactions without a clear emotion target. Prefer the most specific explicit emotion only when the wording clearly conveys that emotion.",
+      "tweeteval_hate": "Use hate only for direct hateful or demeaning attacks on a protected group. If the text is merely quoting, reporting, or using offensive language without clear group-directed hatred, prefer non-hate."
+    }
+  },
+  "created_utc": "2026-12-15T06:06:32Z"
+}

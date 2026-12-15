@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r3-p2-77db69",
+  "round": 3,
+  "parent_hash": "4d83503ff95fcf47b100351cc51bfa64f16c18f36b8ad9f6f30b93ef17bdf215",
+  "patch_hash": "b96acd5f0071e4d222d2ca451f6da1fa9d92cdaeb1135ceab82337eef42ca2b8",
+  "root_cause": "A second failure mode is label boundary confusion in the global instructions: the harness currently emphasizes avoiding over-inference, which helps hate/neutral precision but can suppress genuine positive affect and still misclassify non-hate abusive language. The model also appears vulnerable to punctuation, casing, and social-media noise, especially in tweet-like and review text.",
+  "rationale": "Strengthen preprocessing and add a concise global rule set that separates explicit self-directed emotion from quoted/third-person commentary, and that treats visible abusive slurs/insults as hate only when they are clearly targeted or dehumanizing. Stripping boilerplate will help BM25 or future retrieval-like behavior on noisy social text, while the rule text can reduce false admiration/disgust and false hate on direct profanity without target semantics.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "target-go_emotions-evo-000",
+    "target-go_emotions-evo-001",
+    "target-go_emotions-evo-004",
+    "target-go_emotions-evo-005",
+    "target-tweeteval_hate-evo-000",
+    "target-tweeteval_hate-evo-004"
+  ],
+  "likely_regressions": [
+    "Could slightly reduce recall for subtle admiration/disgust in go_emotions if the text is genuinely expressive but indirect",
+    "May under-detect some aggressive hate cases that rely on slurs plus context rather than explicit dehumanization"
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "strip_boilerplate": true,
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Use dataset-specific label boundaries carefully. For emotion tasks, label only the speaker's own explicit or clearly endorsed emotion; quoted text, third-person description, and weak stylistic language should stay neutral unless the emotion is unmistakable. For hate tasks, label hate when the text clearly targets or derogates a person or group with abusive or demeaning language; profanity or insults alone are not enough if no clear hateful targeting is present. Prefer the most specific label only when the text clearly supports it; otherwise choose the broader neutral/negative/non-hate option. Return strictly valid JSON: {\"label\": \"<exact_label>\"}."
+  },
+  "created_utc": "2026-12-15T06:02:32Z"
+}

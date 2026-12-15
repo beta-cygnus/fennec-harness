@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "tc-r1-p2-f2107e",
+  "round": 1,
+  "parent_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+  "patch_hash": "0bbbbd26b4debc7160184d04d7f51045682f786b0ff754a82841ba466718249b",
+  "root_cause": "The model likely misses short lexical cues and negation-heavy legal phrasing because retrieval is disabled and the harness does not normalize noisy source text. Several failures are triggered by boilerplate-like contract language and polarity-sensitive wording, which can be improved with lightweight text preprocessing and a small retrieval set to expose nearby label exemplars.",
+  "rationale": "Enable a compact BM25 hybrid retrieval path with boilerplate stripping and a small, class-balanced, contrastively ordered context budget. Legal and NLI examples benefit from seeing a few competing labels, especially for negation/entailment boundaries. Strip URLs, mentions, and whitespace noise before retrieval, then use a modest character-gram blend to better capture formulaic legal clauses and paraphrase variants. Keep top_k small to reduce distraction and limit regression risk.",
+  "files": [
+    "src/neon_harness/text_cls_harness.py"
+  ],
+  "predicted_fixes": [
+    "source-ledgar_legal-evo-001",
+    "source-ledgar_legal-evo-005",
+    "source-ledgar_legal-evo-007",
+    "source-ledgar_legal-evo-009",
+    "source-qnli_source-evo-010"
+  ],
+  "likely_regressions": [
+    "Retrieval may occasionally surface semantically similar but label-confusing examples, slightly hurting the already-strong symptom2disease set.",
+    "BM25 settings can be brittle if the retrieved pool is sparse or noisy on some inputs."
+  ],
+  "resource_impact": {
+    "optimizer_model": "gpt-5.4-mini"
+  },
+  "rejection_rule": "Reject if evolve accuracy does not improve over parent or breaks simplicity/cost.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "class_balanced_quota": 1,
+    "contrastive_ordering": true,
+    "strip_boilerplate": true,
+    "char_ngram_weight": 0.45
+  },
+  "created_utc": "2026-12-15T05:58:05Z"
+}
