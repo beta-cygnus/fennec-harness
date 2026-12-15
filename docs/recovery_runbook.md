@@ -4,8 +4,8 @@
 
 ```powershell
 $py = "C:\Users\JHNgo\AppData\Local\Python\pythoncore-3.12-64\python.exe"
-$env:PYTHONPATH = "C:\Users\JHNgo\.gemini\antigravity\scratch\neon-harness\src"
-& $py -m neon_harness.cli pause --reason "operator_halt"
+$env:PYTHONPATH = "C:\Users\JHNgo\.gemini\antigravity\scratch\fennec-harness\src"
+& $py -m fennec_harness.cli pause --reason "operator_halt"
 ```
 
 - Writes `control/stop_flag.json` atomically (`temp + fsync + os.replace`).
@@ -16,10 +16,10 @@ $env:PYTHONPATH = "C:\Users\JHNgo\.gemini\antigravity\scratch\neon-harness\src"
 
 ```powershell
 # Roll back one revision on experimental_head:
-& $py -m neon_harness.cli rollback --pointer experimental_head --reason "regression_detected"
+& $py -m fennec_harness.cli rollback --pointer experimental_head --reason "regression_detected"
 
 # Or roll back to a specific verified harness hash:
-& $py -m neon_harness.cli rollback --pointer experimental_head --to-hash <harness_hash> --reason "restore_known_good"
+& $py -m fennec_harness.cli rollback --pointer experimental_head --to-hash <harness_hash> --reason "restore_known_good"
 ```
 
 Lineage updates are append-only in SQLite (`lineage` table), so prior harness configurations and hashes are always preserved and auditable.
@@ -33,7 +33,7 @@ Lineage updates are append-only in SQLite (`lineage` table), so prior harness co
 ## 4. Verifying Exact Reproduction
 
 ```powershell
-& $py -m neon_harness.cli reproduce --run-id evolve-a0b019079f
+& $py -m fennec_harness.cli reproduce --run-id evolve-a0b019079f
 ```
 
 Replays the recorded `final_harness_cfg` with identical seed/provider and confirms `exact_match: true`.

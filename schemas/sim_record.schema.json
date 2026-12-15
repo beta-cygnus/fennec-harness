@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://neon-harness.local/schemas/sim_record.schema.json",
+  "$id": "https://fennec-harness.local/schemas/sim_record.schema.json",
   "title": "SelfImprovementMemoryRecord",
   "schema_version": "1.0.0",
   "description": "Minimum SIM record shape anchored to Yu et al., arXiv:2611.18856v2 Section 3 & Appendix D plus operational provenance fields.",

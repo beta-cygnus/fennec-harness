@@ -1,4 +1,4 @@
-# Gemini 4 Neon | Configurable Agent Harness (`neon-harness`)
+# Gemini 4 Neon | Configurable Agent Harness (`fennec-harness`)
 
 Reproducible continual recursive self-improvement (CRSI) agent harness anchored to **Yu et al., *Self-Improvement Memory Enables Continual Recursive Self-Improvement* (`arXiv:2611.18856v2`)**, hardened with **RRSI** screening (`arXiv:2609.24972`), **Wang et al.** matched-budget controls (`arXiv:2607.12227`), **PluginRSI** atomized plugins (`arXiv:2609.32423`), and **Amdahl's Law** worker routing.
 
@@ -7,24 +7,24 @@ Reproducible continual recursive self-improvement (CRSI) agent harness anchored 
 > **Note on Windows Python binary:** On this host, the WindowsApps `python.exe` / `py.exe` stubs are blocked in sandboxed terminals; invoke the real CPython 3.12 binary directly (or install into a venv with `uv`).
 
 ```powershell
-$root = "C:\Users\JHNgo\.gemini\antigravity\scratch\neon-harness"
+$root = "C:\Users\JHNgo\.gemini\antigravity\scratch\fennec-harness"
 $py   = "C:\Users\JHNgo\AppData\Local\Python\pythoncore-3.12-64\python.exe"
 $env:PYTHONPATH = "$root\src"
 
 # 1. Verify controls, split isolation, providers, and credentials presence
-& $py -m neon_harness.cli --project-root $root doctor
+& $py -m fennec_harness.cli --project-root $root doctor
 
 # 2. Run a single task (thin baseline path)
-& $py -m neon_harness.cli --project-root $root run --task-id evolve-tool-02 --use-seed
+& $py -m fennec_harness.cli --project-root $root run --task-id evolve-tool-02 --use-seed
 
 # 3. Run paired SIM evolution (offline zero-spend functional check)
-& $py -m neon_harness.cli --project-root $root evolve --rounds 3 --proposals 2 --rollouts 2 --workers 2
+& $py -m fennec_harness.cli --project-root $root evolve --rounds 3 --proposals 2 --rollouts 2 --workers 2
 
 # 4. Run Amdahl worker scaling pilot (n=1,2,4)
-& $py -m neon_harness.cli --project-root $root profile --rollouts 1
+& $py -m fennec_harness.cli --project-root $root profile --rollouts 1
 
 # 5. Run independent sealed validation check
-& $py -m neon_harness.cli --project-root $root benchmark --split validation_sealed --independent-gate
+& $py -m fennec_harness.cli --project-root $root benchmark --split validation_sealed --independent-gate
 
 # 6. Run full pytest suite
 & $py -m pytest -v "$root\tests"
@@ -50,7 +50,7 @@ Additional commands: `profile` (Amdahl worker pilot) and `serve` (local HTTP API
 
 ## Using Azure OpenAI / Azure AI Foundry Keys (Ready for Live Testing)
 
-This harness includes a first-class `azure_openai` provider (`src/neon_harness/providers/azure_openai.py`) supporting `azure_deployment`, `foundry_models`, and `openai_v1` endpoints:
+This harness includes a first-class `azure_openai` provider (`src/fennec_harness/providers/azure_openai.py`) supporting `azure_deployment`, `foundry_models`, and `openai_v1` endpoints:
 
 ```powershell
 # Store credentials in your environment / host secret store (never commit keys to files):
@@ -60,17 +60,17 @@ $env:AZURE_OPENAI_DEPLOYMENT = "<your-deployment-name>"
 $env:AZURE_OPENAI_API_VERSION = "2024-10-21"
 
 # Verify detection without leaking values:
-& $py -m neon_harness.cli --project-root $root doctor
+& $py -m fennec_harness.cli --project-root $root doctor
 ```
 
-**Budget Gate Note:** While `control/owner_limits.json` sets `new_spend_usd_per_utc_day: 0.0`, metered Azure/Gemini calls are **automatically blocked before dispatch** unless the owner explicitly authorizes a positive daily USD cap in `control/owner_limits.json` + `config/neon.yaml` (or explicitly marks an already-included free/grant tier as `metered: false`).
+**Budget Gate Note:** While `control/owner_limits.json` sets `new_spend_usd_per_utc_day: 0.0`, metered Azure/Gemini calls are **automatically blocked before dispatch** unless the owner explicitly authorizes a positive daily USD cap in `control/owner_limits.json` + `config/fennec.yaml` (or explicitly marks an already-included free/grant tier as `metered: false`).
 
 ## Project Layout
 
-- `NEON.md` & `control/` — Immutable brief, owner limits, and durable stop flag (outside candidate write access)
-- `config/neon.yaml` — Commented, validated operating config with presets and task-family overrides
+- `FENNEC.md` & `control/` — Immutable brief, owner limits, and durable stop flag (outside candidate write access)
+- `config/fennec.yaml` — Commented, validated operating config with presets and task-family overrides
 - `schemas/` — Versioned JSON Schemas (`1.0.0`)
-- `src/neon_harness/` — Zero-external-dep Python core (`providers/`, `plugins/`, `suites/` kept modular)
+- `src/fennec_harness/` — Zero-external-dep Python core (`providers/`, `plugins/`, `suites/` kept modular)
 - `benchmarks/` — `evolve_v1/` (16 dev tasks across 4 families) and `validation_sealed/` (4 isolated holdout tasks)
 - `research/` — Deduplicated literature index (`papers.jsonl`), source cursors (`cursors.json`), notes, ranked hypotheses
 - `experiments/` — Change manifests, run artifacts, SIM archive (`sim_archive.jsonl`), JSONL exports, local Markdown/HTML scorecards

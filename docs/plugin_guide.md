@@ -1,6 +1,6 @@
 # Extension & Plugin Guide
 
-Inspired by **PluginRSI (`arXiv:2609.32423`)**, Neon Harness keeps providers, benchmark suites, and behavior guards outside the core runtime loop so they can be evolved, audited, and transferred independently.
+Inspired by **PluginRSI (`arXiv:2609.32423`)**, Fennec Harness keeps providers, benchmark suites, and behavior guards outside the core runtime loop so they can be evolved, audited, and transferred independently.
 
 See working, test-verified code in [`examples/extensions_demo.py`](../examples/extensions_demo.py).
 
@@ -9,7 +9,7 @@ See working, test-verified code in [`examples/extensions_demo.py`](../examples/e
 Implement `ModelProvider` (`capabilities`, `estimate_max_cost_usd`, `generate`, `stream`) and register it via `register_provider`:
 
 ```python
-from neon_harness.providers import register_provider
+from fennec_harness.providers import register_provider
 from examples.extensions_demo import EchoCustomProvider
 
 register_provider("example_echo", lambda cfg: EchoCustomProvider(cfg))
@@ -21,7 +21,7 @@ Requirements for safe registration:
 
 ## 2. Adding a Custom Atomized Plugin
 
-Subclass `HarnessPlugin` (`src/neon_harness/plugins/base.py`), attach a `PluginSpec`, and implement `on_tool_result(...)`. Built-in examples:
+Subclass `HarnessPlugin` (`src/fennec_harness/plugins/base.py`), attach a `PluginSpec`, and implement `on_tool_result(...)`. Built-in examples:
 - `OutputSchemaGuardPlugin` (`validate_tool_output_schema: true`)
 - `TimeoutFallbackPlugin` (`handle_timeout_gracefully: true`)
 - `LatencyWarningPlugin` (`examples/extensions_demo.py`)

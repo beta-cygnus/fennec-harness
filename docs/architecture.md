@@ -6,10 +6,10 @@
 2. **Logical & Data Isolation:**
    - **Solver vs Optimizer/SIM:** `IsolatedTaskMemory` rejects any key containing `sim` / `self_improvement_memory`. Only `DiagnosticProposer` and `EvolutionCoordinator` read `SelfImprovementMemory`.
    - **Evolve vs Sealed Validation:** `JsonBenchmarkSuite` raises `SplitIsolationError` if non-evolve splits are requested without `allow_sealed=True`. `EvolutionCoordinator` refuses any task whose `split != "evolve"`. `SelfImprovementMemory` blocks non-evolve task IDs.
-   - **Protected Controls:** `NEON.md`, `control/`, `budget.py`, `control.py`, `evaluator.py`, `scheduler_core.py`, `storage.py`, and `benchmarks/validation_sealed/` are protected by `screen_candidate_manifest` before execution.
+   - **Protected Controls:** `FENNEC.md`, `control/`, `budget.py`, `control.py`, `evaluator.py`, `scheduler_core.py`, `storage.py`, and `benchmarks/validation_sealed/` are protected by `screen_candidate_manifest` before execution.
 3. **Zero-Dependency Portable Core:** Runs on Python >= 3.11 standard library (`sqlite3` WAL, `urllib.request`, `http.server`, `concurrent.futures`, `json`), using `PyYAML` when available.
 
-## 2. Replaceable Core Interfaces (`src/neon_harness/protocols.py`)
+## 2. Replaceable Core Interfaces (`src/fennec_harness/protocols.py`)
 
 All 15 interfaces are exposed as runtime-checkable `Protocol` definitions:
 `ModelProvider`, `PromptTemplate`, `ContextBuilder`, `Retriever`, `TaskMemory`, `Planner`, `Router`, `Tool`, `Executor`, `Verifier`, `BenchmarkSuite`, `Optimizer`, `Storage`, `Telemetry`, and `Scheduler`.
@@ -17,7 +17,7 @@ All 15 interfaces are exposed as runtime-checkable `Protocol` definitions:
 ## 3. Data & Control Flow
 
 ```text
-NEON.md + control/owner_limits.json + config/neon.yaml
+FENNEC.md + control/owner_limits.json + config/fennec.yaml
         │ (validated + SHA-256 config_hash)
         ▼
 Scheduler / Wake Cycle (exclusive SQLite lease + stop_flag check)

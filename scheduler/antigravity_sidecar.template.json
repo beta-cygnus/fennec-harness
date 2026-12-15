@@ -6,17 +6,17 @@
     "agentapi",
     "new-conversation",
     "--",
-    "Run one bounded hourly UTC wake for Neon Harness at C:\\Users\\JHNgo\\.gemini\\antigravity\\scratch\\neon-harness following scheduler/recurring_prompt.md. Never create another schedule, never override stop_flag.json, enforce owner limits, checkpoint atomically, and report meaningful changes or blockers."
+    "Run one bounded hourly UTC wake for Fennec Harness at C:\\Users\\JHNgo\\.gemini\\antigravity\\scratch\\fennec-harness following scheduler/recurring_prompt.md. Never create another schedule, never override stop_flag.json, enforce owner limits, checkpoint atomically, and report meaningful changes or blockers."
   ],
   "restart_policy": "always",
-  "display_name": "Neon Harness Hourly Research & Eval Wake",
-  "description": "Every hour at minute 0 UTC, executes one bounded Neon Harness coordinator wake cycle with exclusive lease, stop-flag enforcement, and atomic checkpointing.",
+  "display_name": "Fennec Harness Hourly Research & Eval Wake",
+  "description": "Every hour at minute 0 UTC, executes one bounded Fennec Harness coordinator wake cycle with exclusive lease, stop-flag enforcement, and atomic checkpointing.",
   "agent_permissions": {
     "workspace_uris": [
-      "file:///C:/Users/JHNgo/.gemini/antigravity/scratch/neon-harness"
+      "file:///C:/Users/JHNgo/.gemini/antigravity/scratch/fennec-harness"
     ],
     "access_grants": [
-      "command(C:\\Users\\JHNgo\\AppData\\Local\\Python\\pythoncore-3.12-64\\python.exe -m neon_harness.cli)",
+      "command(C:\\Users\\JHNgo\\AppData\\Local\\Python\\pythoncore-3.12-64\\python.exe -m fennec_harness.cli)",
       "command(C:\\Users\\JHNgo\\AppData\\Local\\Python\\pythoncore-3.12-64\\python.exe -m pytest)",
       "command(git status)",
       "command(git diff)"

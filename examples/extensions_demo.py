@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import Any, Callable, Dict, Iterator, List, Optional
 
-from neon_harness.plugins import HarnessPlugin, PluginSpec
-from neon_harness.protocols import CapabilitySet, ModelRequest, ModelResponse, TaskCase, ToolResult, UsageMetrics
-from neon_harness.providers import register_provider
+from fennec_harness.plugins import HarnessPlugin, PluginSpec
+from fennec_harness.protocols import CapabilitySet, ModelRequest, ModelResponse, TaskCase, ToolResult, UsageMetrics
+from fennec_harness.providers import register_provider
 
 
 class EchoCustomProvider:

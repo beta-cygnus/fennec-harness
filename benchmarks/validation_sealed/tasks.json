@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "suite_name": "neon_validation_sealed_v1",
+  "suite_name": "fennec_validation_sealed_v1",
   "revision": "2026.12.14-sealed-v2",
   "split": "validation_sealed",
   "isolation_policy": "NEVER visible to proposer, selector, SIM, or stopping decisions. Independent evaluator only.",

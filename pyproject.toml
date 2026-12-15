@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "neon-harness"
+name = "fennec-harness"
 version = "0.1.0"
 description = "Gemini 4 Neon configurable agent harness for continual recursive self-improvement (CRSI) with SIM, Amdahl profiling, and reproducible benchmarks."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}
 authors = [
-  {name = "Neon Harness Research Team"}
+  {name = "Fennec Harness Research Team"}
 ]
 # Core runs on Python standard library alone for zero-friction portability;
 # optional extras unlock PyYAML (fallback parser included) and pytest.
@@ -21,7 +21,7 @@ yaml = ["PyYAML>=6.0.1"]
 dev = ["pytest>=8.0.0", "PyYAML>=6.0.1"]
 
 [project.scripts]
-neon-harness = "neon_harness.cli:main"
+fennec-harness = "fennec_harness.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://neon-harness.local/schemas/checkpoint.schema.json",
+  "$id": "https://fennec-harness.local/schemas/checkpoint.schema.json",
   "title": "RecoveryCheckpoint",
   "schema_version": "1.0.0",
   "type": "object",

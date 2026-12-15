@@ -1,4 +1,4 @@
-"""Comprehensive unit, integration, and resilience tests for Neon Harness."""
+"""Comprehensive unit, integration, and resilience tests for Fennec Harness."""
 
 from __future__ import annotations
 
@@ -10,27 +10,27 @@ from pathlib import Path
 
 import pytest
 
-from neon_harness.amdahl import amdahl_ceiling, amdahl_ideal_speedup, amdahl_predicted_time, max_stage_savings
-from neon_harness.budget import BudgetExceededError, BudgetManager
-from neon_harness.config import ConfigValidationError, load_effective_config, load_owner_limits, stable_hash
-from neon_harness.control import atomic_write_json, is_paused, redact_secrets, screen_candidate_manifest, set_pause
-from neon_harness.evaluator import compare_paired_runs, evaluate_selection_gate, execute_suite
-from neon_harness.harness import AgentHarness, IsolatedTaskMemory
-from neon_harness.protocols import ModelRequest
-from neon_harness.providers import build_provider
-from neon_harness.providers.azure_openai import AzureOpenAIProvider
-from neon_harness.providers.gemini import GeminiProvider
-from neon_harness.rsi import EvolutionCoordinator
-from neon_harness.scheduler_core import build_checkpoint, run_wake_cycle
-from neon_harness.sim import SelfImprovementMemory
-from neon_harness.storage import SQLiteStateStore
-from neon_harness.suites import JsonBenchmarkSuite, SplitIsolationError, verify_split_disjointness
+from fennec_harness.amdahl import amdahl_ceiling, amdahl_ideal_speedup, amdahl_predicted_time, max_stage_savings
+from fennec_harness.budget import BudgetExceededError, BudgetManager
+from fennec_harness.config import ConfigValidationError, load_effective_config, load_owner_limits, stable_hash
+from fennec_harness.control import atomic_write_json, is_paused, redact_secrets, screen_candidate_manifest, set_pause
+from fennec_harness.evaluator import compare_paired_runs, evaluate_selection_gate, execute_suite
+from fennec_harness.harness import AgentHarness, IsolatedTaskMemory
+from fennec_harness.protocols import ModelRequest
+from fennec_harness.providers import build_provider
+from fennec_harness.providers.azure_openai import AzureOpenAIProvider
+from fennec_harness.providers.gemini import GeminiProvider
+from fennec_harness.rsi import EvolutionCoordinator
+from fennec_harness.scheduler_core import build_checkpoint, run_wake_cycle
+from fennec_harness.sim import SelfImprovementMemory
+from fennec_harness.storage import SQLiteStateStore
+from fennec_harness.suites import JsonBenchmarkSuite, SplitIsolationError, verify_split_disjointness
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 def _make_temp_project(tmp_path: Path) -> Path:
-    for rel in ["NEON.md", "control/owner_limits.json", "control/stop_flag.json", "config/neon.yaml", "research/cursors.json"]:
+    for rel in ["FENNEC.md", "control/owner_limits.json", "control/stop_flag.json", "config/fennec.yaml", "research/cursors.json"]:
         src = PROJECT_ROOT / rel
         dst = tmp_path / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -133,7 +133,7 @@ def test_split_isolation_task_memory_and_screener(tmp_path: Path) -> None:
 
 
 def test_azure_and_gemini_provider_contracts_and_redaction(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
-    from neon_harness.env_loader import load_dotenv_file
+    from fennec_harness.env_loader import load_dotenv_file
 
     # Azure deployment URL + Foundry URL + OpenAI v1 URL + auto-detect + direct Target URI
     az_dep = AzureOpenAIProvider({"api_style": "azure_deployment", "api_version": "2024-10-21", "cost_per_1k_input_usd": 0.002, "cost_per_1k_output_usd": 0.008})
@@ -150,12 +150,12 @@ def test_azure_and_gemini_provider_contracts_and_redaction(monkeypatch: pytest.M
     assert az_auto._build_url("https://demo.openai.azure.com/openai/v1", "my-model") == "https://demo.openai.azure.com/openai/v1/chat/completions"
 
     dotenv_path = tmp_path / ".env"
-    dotenv_path.write_text("# comment\nNEON_TEST_DOTENV_KEY=\"val123\"\nEMPTY_KEY=\n", encoding="utf-8")
-    monkeypatch.delenv("NEON_TEST_DOTENV_KEY", raising=False)
+    dotenv_path.write_text("# comment\nFENNEC_TEST_DOTENV_KEY=\"val123\"\nEMPTY_KEY=\n", encoding="utf-8")
+    monkeypatch.delenv("FENNEC_TEST_DOTENV_KEY", raising=False)
     loaded = load_dotenv_file(dotenv_path)
-    assert loaded == ["NEON_TEST_DOTENV_KEY"]
-    assert os.environ["NEON_TEST_DOTENV_KEY"] == "val123"
-    monkeypatch.delenv("NEON_TEST_DOTENV_KEY", raising=False)
+    assert loaded == ["FENNEC_TEST_DOTENV_KEY"]
+    assert os.environ["FENNEC_TEST_DOTENV_KEY"] == "val123"
+    monkeypatch.delenv("FENNEC_TEST_DOTENV_KEY", raising=False)
 
     req = ModelRequest(model_id="gpt-5-mini", messages=[{"role": "user", "content": "hello world"}], max_output_tokens=200)
     assert az_dep.estimate_max_cost_usd(req) is not None and az_dep.estimate_max_cost_usd(req) > 0
@@ -176,7 +176,7 @@ def test_paired_evolution_accept_reject_screenout_sim_merge_and_rollback(tmp_pat
     root = _make_temp_project(tmp_path)
     cfg, cfg_hash, _ = load_effective_config(root, preset="offline")
     owner_limits = load_owner_limits(root)
-    store = SQLiteStateStore(root / "state" / "neon_state.db", project_root=root)
+    store = SQLiteStateStore(root / "state" / "fennec_state.db", project_root=root)
     bm = BudgetManager(store, cfg["budgets"])
     sim = SelfImprovementMemory(store, archive_jsonl_path=root / "experiments" / "sim_archive.jsonl")
     prov = build_provider("offline_replay", cfg["providers"])
@@ -237,7 +237,7 @@ def test_paired_evolution_accept_reject_screenout_sim_merge_and_rollback(tmp_pat
 def test_resilience_concurrent_leases_interrupted_jobs_cancellation_pause_and_fresh_process(tmp_path: Path) -> None:
     root = _make_temp_project(tmp_path)
     cfg, _, _ = load_effective_config(root, preset="offline")
-    store = SQLiteStateStore(root / "state" / "neon_state.db", project_root=root)
+    store = SQLiteStateStore(root / "state" / "fennec_state.db", project_root=root)
     bm = BudgetManager(store, cfg["budgets"])
 
     # 1. Exclusive concurrent lease blocks second wake
@@ -271,7 +271,7 @@ def test_resilience_concurrent_leases_interrupted_jobs_cancellation_pause_and_fr
     # 3. Fresh subprocess reads previous checkpoint cleanly
     env = dict(os.environ, PYTHONPATH=str(PROJECT_ROOT / "src"))
     out = subprocess.check_output(
-        [sys.executable, "-m", "neon_harness.cli", "--project-root", str(root), "status"],
+        [sys.executable, "-m", "fennec_harness.cli", "--project-root", str(root), "status"],
         env=env,
         text=True,
     )
@@ -306,7 +306,7 @@ def test_amdahl_formulas_match_brief_example() -> None:
 def test_provider_cancellation_and_custom_extensions(tmp_path: Path) -> None:
     sys.path.insert(0, str(PROJECT_ROOT))
     from examples.extensions_demo import CustomMiniSuite, LatencyWarningPlugin, register_example_extensions
-    from neon_harness.protocols import ToolResult
+    from fennec_harness.protocols import ToolResult
 
     register_example_extensions()
     prov = build_provider("example_echo", {})

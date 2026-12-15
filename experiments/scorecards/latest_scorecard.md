@@ -1,4 +1,4 @@
-# Neon Harness Local Scorecard
+# Fennec Harness Local Scorecard
 
 - **Generated (UTC):** `2026-12-14T23:59:17Z`
 - **Run ID:** `evolve-b09cc7f278`
@@ -69,5 +69,5 @@
 ## 6. Replay / Reproduction Metadata
 
 ```powershell
-neon-harness reproduce --run-id evolve-b09cc7f278
+fennec-harness reproduce --run-id evolve-b09cc7f278
 ```

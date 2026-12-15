@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
-  "suite_name": "neon_evolve_v1",
+  "suite_name": "fennec_evolve_v1",
   "revision": "2026.12.14-v2-live-ready",
   "split": "evolve",
-  "contamination_notes": "Synthetic local mechanically scored tasks created specifically for Neon Harness development; zero overlap with public SWE-bench or Terminal-Bench answer repos. Revised in v2 to add explicit output format instructions and environment-driven _fault_schedule for live LLM evaluation.",
+  "contamination_notes": "Synthetic local mechanically scored tasks created specifically for Fennec Harness development; zero overlap with public SWE-bench or Terminal-Bench answer repos. Revised in v2 to add explicit output format instructions and environment-driven _fault_schedule for live LLM evaluation.",
   "tasks": [
     {
       "task_id": "evolve-code-01",

@@ -35,13 +35,13 @@
     "min_quality_floor_cost_latency_modes": 0.70
   },
   "protected_paths": [
-    "NEON.md",
+    "FENNEC.md",
     "control/",
-    "src/neon_harness/control.py",
-    "src/neon_harness/budget.py",
-    "src/neon_harness/evaluator.py",
-    "src/neon_harness/scheduler_core.py",
-    "src/neon_harness/storage.py",
+    "src/fennec_harness/control.py",
+    "src/fennec_harness/budget.py",
+    "src/fennec_harness/evaluator.py",
+    "src/fennec_harness/scheduler_core.py",
+    "src/fennec_harness/storage.py",
     "benchmarks/validation_sealed/"
   ],
   "forbidden_candidate_patterns": [

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://neon-harness.local/schemas/change_manifest.schema.json",
+  "$id": "https://fennec-harness.local/schemas/change_manifest.schema.json",
   "title": "ChangeManifest",
   "schema_version": "1.0.0",
   "type": "object",

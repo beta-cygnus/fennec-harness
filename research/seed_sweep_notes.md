@@ -22,7 +22,7 @@
 
 1. **Harness Evaluation Controls — Wang et al., `arXiv:2607.12227`** (*Rethinking the Evaluation of Harness Evolution for Agents*, AI2 & UW):
    - **Critical counter-evidence:** Under strict train/test separation and matched inference/feedback budgets, automatic harness evolution often **fails to outperform simpler test-time scaling** (parallel sampling / sequential refinement) on benchmarks like Terminal-Bench 2.1, while genuine harness gains appear mainly on complex long-horizon OOD benchmarks (ARC-AGI-3, EdgeBench).
-   - **Actionable impact on Neon Harness:** Every candidate evolution comparison MUST include a matched-budget **plain retry / task-level search** baseline, paired evaluation on identical seeds, and hard separation between `evolve_v1` and `validation_sealed`.
+   - **Actionable impact on Fennec Harness:** Every candidate evolution comparison MUST include a matched-budget **plain retry / task-level search** baseline, paired evaluation on identical seeds, and hard separation between `evolve_v1` and `validation_sealed`.
 2. **RRSI — Xia et al., `arXiv:2609.24972`** (*Regularized Recursive Self-Improvement of Agent Harnesses*, Google Cloud AI Research / Stanford / UNC; `google-research/rrsi`):
    - Regularizes open-ended RSI via annealed bundled-edit caps, full historical edit-log conditioning, pre-execution critic screening for benchmark-specific shortcuts, noise-adjusted acceptance floors, token-cost justification rules, active pruning, and git worktree isolation.
 3. **PluginRSI — `arXiv:2609.32423`** (*Recursive Improvement of Agent Harnesses with Reusable Plugins*):
@@ -36,7 +36,7 @@
 
 ## 3. Distinguishing Authors' Method vs Engineering Extensions
 
-| Component | Yu et al. (`2611.18856v2`) Reference | Neon Harness Engineering Extensions |
+| Component | Yu et al. (`2611.18856v2`) Reference | Fennec Harness Engineering Extensions |
 | --- | --- | --- |
 | SIM access | Full SIM in proposer & selector prompts; solver isolated | Exact match + JSONL/SQLite archive + optional separately-labeled compression/retrieval checkpoint when oversized |
 | Attempt history | Preserves rationale, predicted vs observed, failed attempts | Exact match + git `parent_hash`/`patch_hash`, `config_hash`, cost, latency, `evidence_uri`, separate audit log for unchosen proposals |
