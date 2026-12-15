@@ -52,6 +52,8 @@ def _build_runtime(root: Path, preset: Optional[str] = None, provider_override: 
             overrides["roles"]["task_solver"]["provider"] = provider_override
         if model_override:
             overrides["roles"]["task_solver"]["model_id"] = model_override
+        elif provider_override == "azure_openai" and os.environ.get("AZURE_OPENAI_DEPLOYMENT"):
+            overrides["roles"]["task_solver"]["model_id"] = os.environ["AZURE_OPENAI_DEPLOYMENT"]
     cfg, cfg_hash, migration_notes = load_effective_config(root, preset=preset, run_overrides=overrides or None)
     owner_limits = load_owner_limits(root)
     store = SQLiteStateStore(root / "state" / "neon_state.db", project_root=root)
@@ -365,6 +367,18 @@ def cmd_reproduce(args: argparse.Namespace) -> int:
     return 0 if exact_match else 2
 
 
+def cmd_list_models(args: argparse.Namespace) -> int:
+    root = _project_root(args.project_root)
+    cfg, _, _, _, _, _, _, _ = _build_runtime(root, preset=args.preset)
+    prov = build_provider(args.provider, cfg["providers"])
+    if not hasattr(prov, "list_models"):
+        print(json.dumps({"provider": args.provider, "models": [], "note": "provider does not implement list_models"}, indent=2))
+        return 0
+    models = prov.list_models(timeout_seconds=float(args.timeout))
+    print(json.dumps({"provider": args.provider, "count": len(models), "models": models}, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     root = _project_root(args.project_root)
     srv = create_app_server(root, host=args.host, port=int(args.port))
@@ -437,6 +451,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_rep = sub.add_parser("reproduce", help="Deterministically replay a prior experiment run and verify match")
     p_rep.add_argument("--run-id", required=True)
 
+    p_lm = sub.add_parser("list-models", help="Discover deployed models on an authorized provider endpoint")
+    p_lm.add_argument("--provider", default="azure_openai")
+    p_lm.add_argument("--timeout", type=float, default=15.0)
+
     p_srv = sub.add_parser("serve", help="Start lightweight local HTTP API server")
     p_srv.add_argument("--host", default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)
@@ -460,6 +478,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "rollback": cmd_rollback,
         "export": cmd_export,
         "reproduce": cmd_reproduce,
+        "list-models": cmd_list_models,
         "serve": cmd_serve,
     }
     return dispatch[args.command](args)

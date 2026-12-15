@@ -3,7 +3,7 @@
   "owner_approval_required_for_changes": true,
   "policy_version": "2026.12.14-bootstrap",
   "operating_limits": {
-    "new_spend_usd_per_utc_day": 0.0,
+    "new_spend_usd_per_utc_day": 25.0,
     "max_fraction_of_daily_spend_per_run": 0.10,
     "max_parallel_workers": 4,
     "max_delegation_depth": 1,

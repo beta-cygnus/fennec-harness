@@ -5,7 +5,7 @@
 <title>Gemini 4 Neon | Harness Scorecard</title>
 <style>
   body { font-family: system-ui, -apple-system, Segoe UI, sans-serif; background: #0f172a; color: #e2e8f0; margin: 2rem auto; max-width: 1020px; padding: 0 1.25rem; line-height: 1.5; }
-  .badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.8rem; background: #b45309; color: #fff; }
+  .badge { display: inline-block; padding: 0.25rem 0.7rem; border-radius: 999px; font-weight: 700; font-size: 0.8rem; background: #047857; color: #fff; }
   .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; margin: 1.25rem 0; }
   .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 1rem; }
   .card .label { font-size: 0.8rem; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.04em; }
@@ -18,16 +18,16 @@
 </head>
 <body>
   <h1>Gemini 4 Neon | Harness Scorecard</h1>
-  <span class="badge">FUNCTIONAL CHECK SIMULATION ONLY</span>
-  <p>Run <code>evolve-a0b019079f</code> &bull; Provider <code>offline_replay</code> &bull; Model <code>offline-replay-v1</code></p>
+  <span class="badge">LIVE MODEL EVALUATION</span>
+  <p>Run <code>evolve-b09cc7f278</code> &bull; Provider <code>azure_openai</code> &bull; Model <code>gpt-5.4-mini</code></p>
   <div class="cards">
-    <div class="card"><div class="label">Seed Success</div><div class="val">37.5%</div></div>
-    <div class="card"><div class="label">Final Experimental</div><div class="val">87.5%</div></div>
-    <div class="card"><div class="label">Paired Gain (95% CI)</div><div class="val">+50.0 pts</div><div>[+25.0, +75.0]</div></div>
-    <div class="card"><div class="label">Total Spend</div><div class="val">$0.0000</div><div>Regressions: 0</div></div>
+    <div class="card"><div class="label">Seed Success</div><div class="val">90.6%</div></div>
+    <div class="card"><div class="label">Final Experimental</div><div class="val">100.0%</div></div>
+    <div class="card"><div class="label">Paired Gain (95% CI)</div><div class="val">+9.4 pts</div><div>[+0.0, +25.0]</div></div>
+    <div class="card"><div class="label">Total Spend</div><div class="val">$0.0530</div><div>Regressions: 0</div></div>
   </div>
   <h2>Per-Family Paired Breakdown</h2>
-  <table><thead><tr><th>Family</th><th>Seed</th><th>Final</th><th>Diff</th><th>95% Clustered CI</th></tr></thead><tbody><tr><td><code>coding_debugging</code></td><td>0.5000</td><td>0.7500</td><td>+0.2500</td><td>[+0.0000, +0.7500]</td></tr><tr><td><code>data_analysis</code></td><td>0.5000</td><td>1.0000</td><td>+0.5000</td><td>[+0.0000, +1.0000]</td></tr><tr><td><code>multistep_tool_use</code></td><td>0.2500</td><td>0.7500</td><td>+0.5000</td><td>[+0.0000, +1.0000]</td></tr><tr><td><code>public_research</code></td><td>0.2500</td><td>1.0000</td><td>+0.7500</td><td>[+0.2500, +1.0000]</td></tr></tbody></table>
+  <table><thead><tr><th>Family</th><th>Seed</th><th>Final</th><th>Diff</th><th>95% Clustered CI</th></tr></thead><tbody><tr><td><code>coding_debugging</code></td><td>0.7500</td><td>1.0000</td><td>+0.2500</td><td>[+0.0000, +0.7500]</td></tr><tr><td><code>data_analysis</code></td><td>1.0000</td><td>1.0000</td><td>+0.0000</td><td>[+0.0000, +0.0000]</td></tr><tr><td><code>multistep_tool_use</code></td><td>1.0000</td><td>1.0000</td><td>+0.0000</td><td>[+0.0000, +0.0000]</td></tr><tr><td><code>public_research</code></td><td>0.8750</td><td>1.0000</td><td>+0.1250</td><td>[+0.0000, +0.3750]</td></tr></tbody></table>
   <h2>Amdahl Worker Scaling</h2>
   <table><thead><tr><th>Workers</th><th>Measured T(n)</th><th>Ideal S(n)</th><th>Observed</th><th>Overhead H(n)</th><th>Within 5% Best</th></tr></thead><tbody><tr><td>1</td><td>1.0623s</td><td>1.000x</td><td>1.000x</td><td>0.0000s</td><td>False</td></tr><tr><td>2</td><td>0.4706s</td><td>1.739x</td><td>2.257x</td><td>0.0000s</td><td>False</td></tr><tr><td>4</td><td>0.3068s</td><td>2.759x</td><td>3.463x</td><td>0.0000s</td><td>True</td></tr></tbody></table>
 </body>

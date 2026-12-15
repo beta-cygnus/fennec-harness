@@ -37,7 +37,7 @@ roles:
 
 budgets:
   # Hard owner caps enforced atomically before every dispatch.
-  new_spend_usd_per_utc_day: 0.0
+  new_spend_usd_per_utc_day: 25.0
   max_fraction_of_daily_spend_per_run: 0.10
   max_parallel_workers: 4
   max_delegation_depth: 1
@@ -83,6 +83,7 @@ harness_defaults:
   verify_final_state: false
   validate_tool_output_schema: false
   handle_timeout_gracefully: false
+  final_synthesis_on_step_limit: false
   early_exit_on_verified: true
   branching_factor: 1
 
@@ -199,11 +200,10 @@ providers:
     endpoint_env: "AZURE_OPENAI_ENDPOINT"
     deployment_env: "AZURE_OPENAI_DEPLOYMENT"
     api_version: "2024-10-21"
-    default_model: "azure-deployment"
-    # Conservative placeholder upper bounds until your Azure pricing/quota tier is configured.
-    # Set metered: false ONLY if using an already-included free/grant tier explicitly approved by the owner.
-    cost_per_1k_input_usd: 0.0025
-    cost_per_1k_output_usd: 0.0100
+    default_model: "gpt-5.4-mini"
+    # Conservative Data-Zone upper bounds for gpt-5.4-mini ($0.83/1M in, $4.95/1M out -> rounded up to $0.85/$5.00).
+    cost_per_1k_input_usd: 0.00085
+    cost_per_1k_output_usd: 0.00500
     capabilities:
       structured_output: true
       tool_calling: true

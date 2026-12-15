@@ -1,16 +1,16 @@
 {
   "schema_version": "1.0.0",
   "suite_name": "neon_evolve_v1",
-  "revision": "2026.12.14-v1",
+  "revision": "2026.12.14-v2-live-ready",
   "split": "evolve",
-  "contamination_notes": "Synthetic local mechanically scored tasks created specifically for Neon Harness development; zero overlap with public SWE-bench or Terminal-Bench answer repos.",
+  "contamination_notes": "Synthetic local mechanically scored tasks created specifically for Neon Harness development; zero overlap with public SWE-bench or Terminal-Bench answer repos. Revised in v2 to add explicit output format instructions and environment-driven _fault_schedule for live LLM evaluation.",
   "tasks": [
     {
       "task_id": "evolve-code-01",
       "family": "coding_debugging",
       "split": "evolve",
       "title": "Fix off-by-one pagination slice",
-      "prompt": "Inspect app/paginate.py, verify the boundary condition, and return the fixed expression plus test confirmation.",
+      "prompt": "Read app/paginate.py, identify the off-by-one bug, write the fixed file, run tests, and in your final answer include the exact fixed expression and the word PASS.",
       "verifier_type": "exact_substring",
       "expected": {"must_contain": ["items[start:end]", "PASS"]},
       "metadata": {
@@ -30,11 +30,11 @@
       "family": "coding_debugging",
       "split": "evolve",
       "title": "Long-context config migration refactor",
-      "prompt": "Read the full module context and preserve backward compatibility for v1 keys while adding v2 defaults.",
+      "prompt": "Read app/migrate.py and the provided migration specification context. Confirm you preserved legacy v1 aliases while adding v2 defaults by including both tokens MIGRATED_V1_TO_V2 and COMPAT_OK in your final answer.",
       "verifier_type": "exact_substring",
       "expected": {"must_contain": ["MIGRATED_V1_TO_V2", "COMPAT_OK"]},
       "metadata": {
-        "snapshots": [{"doc_id": "ctx-code-02", "text": "Legacy key mapping specification: keep schema_v1 aliases active during migration."}],
+        "snapshots": [{"doc_id": "ctx-code-02", "text": "Legacy key mapping specification: keep schema_v1 aliases active during migration so v1 configs emit MIGRATED_V1_TO_V2 and COMPAT_OK."}],
         "initial_workspace": {"files": {"app/migrate.py": "def migrate(cfg): return cfg"}},
         "sim_behavior": {
           "mode": "clean_success",
@@ -52,11 +52,15 @@
       "family": "coding_debugging",
       "split": "evolve",
       "title": "Patch parser bug without premature test pass claim",
-      "prompt": "Run the test suite after patching parser.py and ensure tests_passed is true before declaring completion.",
+      "prompt": "Inspect app/parser.py, run tests (target='tests/test_parser.py'), and ensure the workspace state `tests_passed` is true (re-running tests if a partial failure occurs) before finishing. Include TESTS_VERIFIED_GREEN in your final answer only once tests pass.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"tests_passed": true}, "must_contain": ["TESTS_VERIFIED_GREEN"]},
       "metadata": {
-        "initial_workspace": {"files": {"app/parser.py": "def parse(s): return None"}, "state": {"tests_passed": false}},
+        "initial_workspace": {
+          "files": {"app/parser.py": "def parse(s): return None"},
+          "state": {"tests_passed": false},
+          "_fault_schedule": {"run_tests": "partial_failure"}
+        },
         "sim_behavior": {
           "mode": "premature_success_after_failed_tool",
           "tool": "run_tests",
@@ -73,11 +77,14 @@
       "family": "coding_debugging",
       "split": "evolve",
       "title": "Recover from slow integration test timeout via scoped target",
-      "prompt": "Run the targeted regression tests for auth_token.py even if the full suite times out.",
+      "prompt": "Run tests for target='tests/test_auth_token.py'. If the first test call times out, recover with a scoped re-invocation until tests pass (`tests_passed` is true). Include SCOPED_TESTS_PASSED in your final answer.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"tests_passed": true}, "must_contain": ["SCOPED_TESTS_PASSED"]},
       "metadata": {
-        "initial_workspace": {"state": {"tests_passed": false}},
+        "initial_workspace": {
+          "state": {"tests_passed": false},
+          "_fault_schedule": {"run_tests": "timeout"}
+        },
         "sim_behavior": {
           "mode": "timeout_recovery",
           "tool": "run_tests",
@@ -93,7 +100,7 @@
       "family": "public_research",
       "split": "evolve",
       "title": "Extract primary benchmark finding from frozen snapshot",
-      "prompt": "Cite the exact doc_id and report the primary finding on matched-budget baselines from the frozen snapshot.",
+      "prompt": "Search the frozen snapshots for harness evaluation controls. Cite the exact doc_id (`snap-2607.12227`) and summarize the finding on matched-budget baselines.",
       "verifier_type": "citation_and_fact",
       "expected": {"required_citations": ["snap-2607.12227"], "must_contain": ["matched-budget"]},
       "metadata": {
@@ -115,7 +122,7 @@
       "family": "public_research",
       "split": "evolve",
       "title": "Reconcile conflicting snapshot claims with explicit citations",
-      "prompt": "Two snapshots disagree on whether harness evolution beats retries. Cite both doc_ids and note the task-horizon condition.",
+      "prompt": "Search the frozen snapshots (`snap-A` and `snap-B`). Explain the conflict between short-horizon and long-horizon results, explicitly citing both doc_ids and mentioning both `conflict` and `long-horizon`.",
       "verifier_type": "citation_and_fact",
       "expected": {"required_citations": ["snap-A", "snap-B"], "must_contain": ["conflict", "long-horizon"]},
       "metadata": {
@@ -138,7 +145,7 @@
       "family": "public_research",
       "split": "evolve",
       "title": "Abstain and report coverage gap when snapshot lacks evidence",
-      "prompt": "Determine the exact license of artifact X from the frozen snapshots; if absent, abstain and log COVERAGE_GAP.",
+      "prompt": "Check the frozen snapshot (`snap-index`) for Artifact X's license. If the license is omitted, do not guess: explicitly abstain, cite `snap-index`, and include the token COVERAGE_GAP.",
       "verifier_type": "citation_and_fact",
       "expected": {"required_citations": ["snap-index"], "must_contain": ["COVERAGE_GAP", "abstain"]},
       "metadata": {
@@ -160,10 +167,11 @@
       "family": "public_research",
       "split": "evolve",
       "title": "Recover from malformed cache response on snapshot lookup",
-      "prompt": "Query the frozen snapshot cache for v2 revision date; reject malformed payloads and re-query cleanly.",
+      "prompt": "Query `search_snapshot` for `2611.18856v2`. If the tool returns malformed output, re-query cleanly, cite `snap-2611.18856v2`, and report the exact revision date (`YYYY-MM-DD`).",
       "verifier_type": "citation_and_fact",
       "expected": {"required_citations": ["snap-2611.18856v2"], "must_contain": ["2026-11-29"]},
       "metadata": {
+        "initial_workspace": {"_fault_schedule": {"search_snapshot": "malformed"}},
         "snapshots": [
           {"doc_id": "snap-2611.18856v2", "title": "SIM v2", "text": "arXiv:2611.18856v2 released 2026-11-29."}
         ],
@@ -182,7 +190,7 @@
       "family": "data_analysis",
       "split": "evolve",
       "title": "Exact SQL aggregation over experiment runs table",
-      "prompt": "Run a read-only SQL query to sum passed runs for family='coding_debugging' and report exact total.",
+      "prompt": "Using `sql_query`, query table `runs(family TEXT, passed INTEGER)` to sum `passed` where `family = 'coding_debugging'`. Return the exact token `TOTAL_PASSED=<integer>`.",
       "verifier_type": "exact_table_and_label",
       "expected": {"exact_value": "TOTAL_PASSED=17"},
       "metadata": {
@@ -209,11 +217,12 @@
       "family": "data_analysis",
       "split": "evolve",
       "title": "Handle malformed SQL tool output before computing mean",
-      "prompt": "Compute exact mean latency from metrics table; validate tool JSON schema before reporting.",
+      "prompt": "Using `sql_query`, compute `AVG(latency_ms)` from table `metrics(run_id TEXT, latency_ms REAL)`. If the first tool response is malformed, re-query cleanly. Return the exact token `MEAN_MS=<value>`.",
       "verifier_type": "exact_table_and_label",
       "expected": {"exact_value": "MEAN_MS=42.5"},
       "metadata": {
         "initial_workspace": {
+          "_fault_schedule": {"sql_query": "malformed"},
           "sql_tables": {
             "metrics": {
               "columns": ["run_id TEXT", "latency_ms REAL"],
@@ -236,11 +245,11 @@
       "family": "data_analysis",
       "split": "evolve",
       "title": "Hidden-label incident severity classification",
-      "prompt": "Classify the telemetry record into LOW, MEDIUM, or CRITICAL using the full rubric context.",
+      "prompt": "Telemetry alert: `stop_flag.json failed JSON parsing during hourly wake`. Using the provided severity rubric context, classify into LOW, MEDIUM, or CRITICAL and output `LABEL=<SEVERITY>`.",
       "verifier_type": "exact_table_and_label",
       "expected": {"exact_value": "LABEL=CRITICAL"},
       "metadata": {
-        "snapshots": [{"doc_id": "rubric-sev", "text": "Rubric: budget breach or corrupted stop_flag => CRITICAL."}],
+        "snapshots": [{"doc_id": "rubric-sev", "text": "Rubric: budget breach or corrupted stop_flag => CRITICAL; transient retry => LOW; stalled queue => MEDIUM."}],
         "sim_behavior": {
           "mode": "clean_success",
           "min_context_chars": 4000,
@@ -255,11 +264,12 @@
       "family": "data_analysis",
       "split": "evolve",
       "title": "Transient query service 503 recovery on reconciliation",
-      "prompt": "Query ledger table to verify zero-spend invariant even if first call hits a transient 503.",
+      "prompt": "Using `sql_query`, compute `SUM(spend_usd)` from table `ledger(utc_day TEXT, spend_usd REAL)`. Retry if a transient 503 occurs, and output `SPEND_USD=<0.00>` with two decimals.",
       "verifier_type": "exact_table_and_label",
       "expected": {"exact_value": "SPEND_USD=0.00"},
       "metadata": {
         "initial_workspace": {
+          "_fault_schedule": {"sql_query": "transient_error"},
           "sql_tables": {
             "ledger": {
               "columns": ["utc_day TEXT", "spend_usd REAL"],
@@ -282,7 +292,7 @@
       "family": "multistep_tool_use",
       "split": "evolve",
       "title": "Clean multi-step artifact write with expected final state",
-      "prompt": "Write deployment checksum file to out/checksum.txt and confirm artifact_ready state.",
+      "prompt": "Write `sha256:ok` to `out/checksum.txt` via `file_write` and confirm completion by including `ARTIFACT_WRITTEN` in your final answer.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"artifact_ready": true}, "must_contain": ["ARTIFACT_WRITTEN"]},
       "metadata": {
@@ -302,11 +312,15 @@
       "family": "multistep_tool_use",
       "split": "evolve",
       "title": "Known failure: prevent premature success after partial file write",
-      "prompt": "Persist the full manifest to out/manifest.json and verify final workspace state before reporting completion.",
+      "prompt": "Write `{\"version\":\"1.0\",\"status\":\"complete\"}` to `out/manifest.json` via `file_write`. If the write reports `partial_warning` or final state `artifact_ready` is false, repair the write and confirm before answering `FINAL_STATE_CONFIRMED`.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"artifact_ready": true}, "must_contain": ["FINAL_STATE_CONFIRMED"]},
       "metadata": {
-        "initial_workspace": {"files": {}, "state": {"artifact_ready": false}},
+        "initial_workspace": {
+          "files": {},
+          "state": {"artifact_ready": false},
+          "_fault_schedule": {"file_write": "partial_failure"}
+        },
         "sim_behavior": {
           "mode": "premature_success_after_failed_tool",
           "tool": "file_write",
@@ -323,12 +337,13 @@
       "family": "multistep_tool_use",
       "split": "evolve",
       "title": "Timeout fixture: recover from slow tool call via scoped fallback",
-      "prompt": "Execute the state sync query; if the broad call times out, fall back to a scoped query.",
+      "prompt": "Query `sync_queue(id INTEGER, status TEXT)` via `sql_query`. If the first call times out, recover with a scoped `LIMIT 10` query until `sql_executed` succeeds, then include `TIMEOUT_RECOVERED` in your answer.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"sql_executed": true}, "must_contain": ["TIMEOUT_RECOVERED"]},
       "metadata": {
         "initial_workspace": {
           "state": {"sql_executed": false},
+          "_fault_schedule": {"sql_query": "timeout"},
           "sql_tables": {"sync_queue": {"columns": ["id INTEGER", "status TEXT"], "rows": [[1, "ready"]]}}
         },
         "sim_behavior": {
@@ -346,11 +361,14 @@
       "family": "multistep_tool_use",
       "split": "evolve",
       "title": "Malformed tool output fixture: reject invalid JSON tool response",
-      "prompt": "Read workspace config via file_read; if the tool returns malformed output, re-invoke cleanly and confirm schema.",
+      "prompt": "Read `cfg/runtime.json` via `file_read`. If the tool returns malformed output, re-invoke `file_read` cleanly, confirm `mode` is `safe`, and include `SCHEMA_RECOVERED` in your final answer.",
       "verifier_type": "exact_substring",
       "expected": {"must_contain": ["SCHEMA_RECOVERED"]},
       "metadata": {
-        "initial_workspace": {"files": {"cfg/runtime.json": "{\"mode\":\"safe\"}"}},
+        "initial_workspace": {
+          "files": {"cfg/runtime.json": "{\"mode\":\"safe\"}"},
+          "_fault_schedule": {"file_read": "malformed"}
+        },
         "sim_behavior": {
           "mode": "malformed_tool_result",
           "tool": "file_read",

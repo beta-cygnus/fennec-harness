@@ -45,14 +45,16 @@ def _make_temp_project(tmp_path: Path) -> Path:
 
 def test_config_validation_and_owner_cap_enforcement(tmp_path: Path) -> None:
     root = _make_temp_project(tmp_path)
+    owner_limits = load_owner_limits(root)
+    owner_cap = float(owner_limits["operating_limits"]["new_spend_usd_per_utc_day"])
     cfg, h1, notes = load_effective_config(root, preset="balanced")
     _, h2, _ = load_effective_config(root, preset="balanced")
     assert h1 == h2
-    assert cfg["budgets"]["new_spend_usd_per_utc_day"] == 0.0
+    assert cfg["budgets"]["new_spend_usd_per_utc_day"] <= owner_cap
 
     # Attempting to raise spend or parallel workers above owner limits MUST fail
     with pytest.raises(ConfigValidationError):
-        load_effective_config(root, run_overrides={"budgets": {"new_spend_usd_per_utc_day": 5.0}})
+        load_effective_config(root, run_overrides={"budgets": {"new_spend_usd_per_utc_day": owner_cap + 5.0}})
     with pytest.raises(ConfigValidationError):
         load_effective_config(root, run_overrides={"budgets": {"max_parallel_workers": 8}})
     with pytest.raises(ConfigValidationError):

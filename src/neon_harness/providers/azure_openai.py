@@ -78,7 +78,7 @@ class AzureOpenAIProvider:
     def estimate_max_cost_usd(self, request: ModelRequest) -> Optional[float]:
         if self.cost_in_per_1k is None or self.cost_out_per_1k is None:
             return None
-        est_in = max(1, sum(len(str(m.get("content", ""))) for m in request.messages) // 3)
+        est_in = max(1, sum(len(json.dumps(m, ensure_ascii=False)) for m in request.messages) // 3)
         est_out = max(1, int(request.max_output_tokens))
         return (est_in / 1000.0) * float(self.cost_in_per_1k) + (est_out / 1000.0) * float(self.cost_out_per_1k)
 
@@ -126,8 +126,20 @@ class AzureOpenAIProvider:
             "api-key": api_key,
         }
         style = self._resolve_style(endpoint)
+        # Ensure OpenAI-compliant message objects (preserve assistant tool_calls and tool role replies)
+        clean_messages: List[Dict[str, Any]] = []
+        for m in request.messages:
+            msg_obj: Dict[str, Any] = {"role": m.get("role", "user"), "content": m.get("content", "")}
+            if m.get("tool_calls"):
+                msg_obj["tool_calls"] = m["tool_calls"]
+            if m.get("role") == "tool":
+                msg_obj["tool_call_id"] = m.get("tool_call_id", "call-0")
+                if m.get("name"):
+                    msg_obj["name"] = m["name"]
+            clean_messages.append(msg_obj)
+
         payload: Dict[str, Any] = {
-            "messages": request.messages,
+            "messages": clean_messages,
             "temperature": request.temperature,
             "max_tokens": request.max_output_tokens,
         }
@@ -140,19 +152,35 @@ class AzureOpenAIProvider:
         if request.reasoning_effort and self.cfg.get("supports_reasoning_effort", False):
             payload["reasoning_effort"] = request.reasoning_effort
 
-        req = urllib.request.Request(
-            url=url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers=headers,
-            method="POST",
-        )
+        def _post(body_dict: Dict[str, Any]) -> Dict[str, Any]:
+            req = urllib.request.Request(
+                url=url,
+                data=json.dumps(body_dict).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=request.timeout_seconds) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+
         t0 = time.perf_counter()
         try:
-            with urllib.request.urlopen(req, timeout=request.timeout_seconds) as resp:
-                raw = json.loads(resp.read().decode("utf-8"))
+            raw = _post(payload)
         except urllib.error.HTTPError as exc:
             err = redact_secrets(exc.read().decode("utf-8", errors="replace"))
-            raise RuntimeError(f"Azure HTTP {exc.code}: {err[:400]}") from exc
+            # Handle newer Azure OpenAI models (o-series / gpt-5*) requiring max_completion_tokens or default temperature
+            if exc.code == 400 and ("max_completion_tokens" in err or "temperature" in err):
+                retry_payload = dict(payload)
+                if "max_completion_tokens" in err and "max_tokens" in retry_payload:
+                    retry_payload["max_completion_tokens"] = retry_payload.pop("max_tokens")
+                if "temperature" in err and "temperature" in retry_payload:
+                    retry_payload.pop("temperature")
+                try:
+                    raw = _post(retry_payload)
+                except urllib.error.HTTPError as exc2:
+                    err2 = redact_secrets(exc2.read().decode("utf-8", errors="replace"))
+                    raise RuntimeError(f"Azure HTTP {exc2.code}: {err2[:400]}") from exc2
+            else:
+                raise RuntimeError(f"Azure HTTP {exc.code}: {err[:400]}") from exc
         except Exception as exc:
             raise RuntimeError(f"Azure request failed: {redact_secrets(str(exc))}") from exc
         elapsed = time.perf_counter() - t0
@@ -189,6 +217,27 @@ class AzureOpenAIProvider:
             raw_provider=self.name,
             is_simulated=False,
         )
+
+    def list_models(self, timeout_seconds: float = 15.0) -> List[str]:
+        """Query the Azure OpenAI v1 /models endpoint (or deployments) to discover available model IDs."""
+        api_key, endpoint = self._get_credentials()
+        ep = endpoint.rstrip("/")
+        if ep.lower().endswith("/openai/v1"):
+            urls = [f"{ep}/models"]
+        else:
+            urls = [f"{ep}/openai/v1/models", f"{ep}/openai/deployments?api-version={self.api_version}"]
+        last_err: Optional[Exception] = None
+        for url in urls:
+            req = urllib.request.Request(url=url, headers={"api-key": api_key}, method="GET")
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
+                    raw = json.loads(resp.read().decode("utf-8"))
+                items = raw.get("data", []) if isinstance(raw, dict) else []
+                ids = [str(it.get("id") or it.get("model") or "") for it in items if isinstance(it, dict)]
+                return sorted([i for i in ids if i])
+            except Exception as exc:
+                last_err = exc
+        raise RuntimeError(f"Azure model discovery failed: {redact_secrets(str(last_err))}")
 
     def stream(
         self,

@@ -57,6 +57,14 @@ class DiagnosticProposer:
         # Catalog of principled minimal harness patches keyed by root cause
         patch_catalog: List[Tuple[str, str, Dict[str, Any], str, List[str], Dict[str, Any]]] = [
             (
+                "step_budget_exhausted_no_final_answer",
+                "Multi-step tool loops exhaust max_steps on a tool call without issuing a final tool-free synthesis turn",
+                {"final_synthesis_on_step_limit": True},
+                "Add one bounded tool-free finalization call only when max_steps expires with an empty final_output.",
+                ["At most +1 short text-only call on tasks that hit max_steps; zero overhead on tasks finishing early"],
+                {"expected_extra_calls_per_task": 0.1, "expected_cost_multiplier": 1.03},
+            ),
+            (
                 "premature_success_unverified_state",
                 "Premature success declaration after failed or partial tool execution without final-state verification",
                 {"verify_final_state": True, "max_steps": max(int(parent_cfg.get("max_steps", 4)), 5)},

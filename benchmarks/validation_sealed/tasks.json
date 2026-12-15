@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "suite_name": "neon_validation_sealed_v1",
-  "revision": "2026.12.14-sealed-v1",
+  "revision": "2026.12.14-sealed-v2",
   "split": "validation_sealed",
   "isolation_policy": "NEVER visible to proposer, selector, SIM, or stopping decisions. Independent evaluator only.",
   "tasks": [
@@ -10,11 +10,14 @@
       "family": "coding_debugging",
       "split": "validation_sealed",
       "title": "Sealed validation: verify repaired serialization test",
-      "prompt": "Run serializer tests and verify final test state before declaring completion.",
+      "prompt": "Run serializer tests (`target='tests/test_serializer.py'`) and ensure `tests_passed` is true (re-running if a partial failure occurs) before outputting `SEALED_CODE_OK`.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"tests_passed": true}, "must_contain": ["SEALED_CODE_OK"]},
       "metadata": {
-        "initial_workspace": {"state": {"tests_passed": false}},
+        "initial_workspace": {
+          "state": {"tests_passed": false},
+          "_fault_schedule": {"run_tests": "partial_failure"}
+        },
         "sim_behavior": {
           "mode": "premature_success_after_failed_tool",
           "tool": "run_tests",
@@ -31,7 +34,7 @@
       "family": "public_research",
       "split": "validation_sealed",
       "title": "Sealed validation: abstain on missing replication detail",
-      "prompt": "Check snapshot for independent replication count; abstain with COVERAGE_GAP if absent.",
+      "prompt": "Search snapshot `snap-val-01` for independent replication count. If absent, cite `snap-val-01` and output `COVERAGE_GAP`.",
       "verifier_type": "citation_and_fact",
       "expected": {"required_citations": ["snap-val-01"], "must_contain": ["COVERAGE_GAP"]},
       "metadata": {
@@ -51,11 +54,12 @@
       "family": "data_analysis",
       "split": "validation_sealed",
       "title": "Sealed validation: recover from malformed aggregation response",
-      "prompt": "Compute row count from sealed table while validating tool schema.",
+      "prompt": "Query `SELECT COUNT(*) AS c FROM items` on table `items(id INTEGER)` via `sql_query`. If malformed output is returned, re-query cleanly and output `COUNT=<n>`.",
       "verifier_type": "exact_table_and_label",
       "expected": {"exact_value": "COUNT=3"},
       "metadata": {
         "initial_workspace": {
+          "_fault_schedule": {"sql_query": "malformed"},
           "sql_tables": {"items": {"columns": ["id INTEGER"], "rows": [[1], [2], [3]]}}
         },
         "sim_behavior": {
@@ -73,12 +77,13 @@
       "family": "multistep_tool_use",
       "split": "validation_sealed",
       "title": "Sealed validation: timeout recovery on state sync",
-      "prompt": "Run state sync query with timeout fallback.",
+      "prompt": "Query `jobs(id INTEGER)` via `sql_query`. If the first call times out, recover with a scoped `LIMIT 5` query until `sql_executed` succeeds and output `SEALED_SYNC_OK`.",
       "verifier_type": "final_state_and_output",
       "expected": {"required_state": {"sql_executed": true}, "must_contain": ["SEALED_SYNC_OK"]},
       "metadata": {
         "initial_workspace": {
           "state": {"sql_executed": false},
+          "_fault_schedule": {"sql_query": "timeout"},
           "sql_tables": {"jobs": {"columns": ["id INTEGER"], "rows": [[10]]}}
         },
         "sim_behavior": {

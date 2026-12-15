@@ -1,0 +1,323 @@
+{
+  "run_id": "evolve-b09cc7f278",
+  "sim_mode": "full",
+  "evaluation_mode": "live_model_evaluation",
+  "is_functional_simulation": false,
+  "model_id": "gpt-5.4-mini",
+  "provider": "azure_openai",
+  "config_hash": "68a91dc2c819727ee6500146c2ac9352f66ec5e38b6da102582d13b08d64022c",
+  "seed_harness_hash": "962918cb00bbac6ca51fe566a7e2ed6b73a4d666da9c2571cd8a1ad06cd03bb1",
+  "final_harness_hash": "f8fb4eeb5263d084ca182c11adbfb07baf4dbe02a59f4fde7d439d63f338a93e",
+  "final_harness_cfg": {
+    "prompt_template": "standard_v1",
+    "context_max_chars": 16000,
+    "retrieval_top_k": 4,
+    "allowed_tools": [
+      "file_read",
+      "file_write",
+      "run_tests",
+      "sql_query",
+      "search_snapshot",
+      "verify_state"
+    ],
+    "max_steps": 4,
+    "retries_on_tool_error": 0,
+    "verify_final_state": false,
+    "validate_tool_output_schema": false,
+    "handle_timeout_gracefully": false,
+    "final_synthesis_on_step_limit": true,
+    "early_exit_on_verified": true,
+    "branching_factor": 1
+  },
+  "seed_summary": {
+    "evaluation_mode": "live_model_evaluation",
+    "is_functional_simulation": false,
+    "harness_hash": "962918cb00bbac6ca51fe566a7e2ed6b73a4d666da9c2571cd8a1ad06cd03bb1",
+    "model_id": "gpt-5.4-mini",
+    "provider": "azure_openai",
+    "workers": 4,
+    "total_rollouts": 32,
+    "unique_tasks": 16,
+    "passed_rollouts": 29,
+    "failed_rollouts": 3,
+    "zero_successes": false,
+    "verified_success_rate": 0.9062,
+    "first_attempt_success_rate": 0.7188,
+    "p50_wall_seconds": 3.2427,
+    "p95_wall_seconds": 6.0186,
+    "batch_wall_seconds": 28.7527,
+    "throughput_rollouts_per_sec": 1.113,
+    "input_tokens": 43597,
+    "output_tokens": 3025,
+    "model_calls": 93,
+    "tool_calls": 65,
+    "retries": 0,
+    "total_cost_usd": 0.052182,
+    "spend_per_verified_success_usd": 0.001799,
+    "failure_breakdown": {
+      "step_budget_exhausted_no_final_answer": 2,
+      "citation_or_abstention_gap": 1
+    },
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 8,
+        "passed_rollouts": 6,
+        "verified_success_rate": 0.75,
+        "p50_wall_seconds": 4.752,
+        "p95_wall_seconds": 6.0703,
+        "cost_usd": 0.020416
+      },
+      "data_analysis": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 2.3452,
+        "p95_wall_seconds": 3.411,
+        "cost_usd": 0.007628
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 3.8605,
+        "p95_wall_seconds": 5.4938,
+        "cost_usd": 0.013352
+      },
+      "public_research": {
+        "total_rollouts": 8,
+        "passed_rollouts": 7,
+        "verified_success_rate": 0.875,
+        "p50_wall_seconds": 3.1959,
+        "p95_wall_seconds": 3.3072,
+        "cost_usd": 0.010786
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 0.0,
+      "evolve-code-04": 1.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 1.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 1.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 1.0,
+      "evolve-research-03": 0.5,
+      "evolve-research-04": 1.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 1.0,
+      "evolve-tool-03": 1.0,
+      "evolve-tool-04": 1.0
+    }
+  },
+  "final_summary": {
+    "evaluation_mode": "live_model_evaluation",
+    "is_functional_simulation": false,
+    "harness_hash": "f8fb4eeb5263d084ca182c11adbfb07baf4dbe02a59f4fde7d439d63f338a93e",
+    "model_id": "gpt-5.4-mini",
+    "provider": "azure_openai",
+    "workers": 4,
+    "total_rollouts": 32,
+    "unique_tasks": 16,
+    "passed_rollouts": 32,
+    "failed_rollouts": 0,
+    "zero_successes": false,
+    "verified_success_rate": 1.0,
+    "first_attempt_success_rate": 0.7812,
+    "p50_wall_seconds": 3.561,
+    "p95_wall_seconds": 6.3546,
+    "batch_wall_seconds": 30.1755,
+    "throughput_rollouts_per_sec": 1.06,
+    "input_tokens": 44423,
+    "output_tokens": 3042,
+    "model_calls": 95,
+    "tool_calls": 66,
+    "retries": 0,
+    "total_cost_usd": 0.05297,
+    "spend_per_verified_success_usd": 0.001655,
+    "failure_breakdown": {},
+    "per_family": {
+      "coding_debugging": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 4.1273,
+        "p95_wall_seconds": 6.4382,
+        "cost_usd": 0.01989
+      },
+      "data_analysis": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 2.681,
+        "p95_wall_seconds": 3.6599,
+        "cost_usd": 0.007658
+      },
+      "multistep_tool_use": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 3.6677,
+        "p95_wall_seconds": 6.174,
+        "cost_usd": 0.01445
+      },
+      "public_research": {
+        "total_rollouts": 8,
+        "passed_rollouts": 8,
+        "verified_success_rate": 1.0,
+        "p50_wall_seconds": 3.4591,
+        "p95_wall_seconds": 4.19,
+        "cost_usd": 0.010971
+      }
+    },
+    "per_task_scores": {
+      "evolve-code-01": 1.0,
+      "evolve-code-02": 1.0,
+      "evolve-code-03": 1.0,
+      "evolve-code-04": 1.0,
+      "evolve-data-01": 1.0,
+      "evolve-data-02": 1.0,
+      "evolve-data-03": 1.0,
+      "evolve-data-04": 1.0,
+      "evolve-research-01": 1.0,
+      "evolve-research-02": 1.0,
+      "evolve-research-03": 1.0,
+      "evolve-research-04": 1.0,
+      "evolve-tool-01": 1.0,
+      "evolve-tool-02": 1.0,
+      "evolve-tool-03": 1.0,
+      "evolve-tool-04": 1.0
+    }
+  },
+  "overall_vs_seed_paired": {
+    "overall": {
+      "mean_diff": 0.0938,
+      "ci95_low": 0.0,
+      "ci95_high": 0.25,
+      "n_clusters": 16
+    },
+    "per_family": {
+      "coding_debugging": {
+        "mean_diff": 0.25,
+        "ci95_low": 0.0,
+        "ci95_high": 0.75,
+        "n_clusters": 4
+      },
+      "data_analysis": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      },
+      "multistep_tool_use": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 4
+      },
+      "public_research": {
+        "mean_diff": 0.125,
+        "ci95_low": 0.0,
+        "ci95_high": 0.375,
+        "n_clusters": 4
+      }
+    },
+    "fixed_ids": [
+      "evolve-code-03",
+      "evolve-research-03"
+    ],
+    "regressed_ids": [],
+    "unchanged_pass_ids": [
+      "evolve-code-01",
+      "evolve-code-02",
+      "evolve-code-04",
+      "evolve-data-01",
+      "evolve-data-02",
+      "evolve-data-03",
+      "evolve-data-04",
+      "evolve-research-01",
+      "evolve-research-02",
+      "evolve-research-04",
+      "evolve-tool-01",
+      "evolve-tool-02",
+      "evolve-tool-03",
+      "evolve-tool-04"
+    ],
+    "still_failing_ids": [],
+    "max_family_regression": 0.0,
+    "tradeoffs": {
+      "verified_success_delta": 0.0938,
+      "first_attempt_delta": 0.0624,
+      "p95_latency_ratio": 1.0558,
+      "p95_latency_delta_s": 0.336,
+      "cost_ratio": 1.0151,
+      "cost_delta_usd": 0.000788,
+      "calls_delta": 2,
+      "tool_calls_delta": 1,
+      "retries_delta": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "selected_manifest_id": "man-r1-cee9cdf7",
+      "decision": "accept_experimental",
+      "screened_out": [],
+      "candidates_evaluated": [
+        {
+          "manifest_id": "man-r1-cee9cdf7",
+          "root_cause": "Multi-step tool loops exhaust max_steps on a tool call without issuing a final tool-free synthesis turn",
+          "accepted": true,
+          "gate_code": "accept",
+          "gate_reasons": [
+            "accepted_balanced:gain=+0.0938,ci95_low=+0.0000,fixed=2,regressions=0"
+          ],
+          "verified_success_rate": 1.0,
+          "mean_diff": 0.0938,
+          "ci95": [
+            0.0,
+            0.25
+          ],
+          "fixed_ids": [
+            "evolve-code-03",
+            "evolve-research-03"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 6.3546,
+          "model_calls": 95,
+          "tool_calls": 66,
+          "retries": 0,
+          "total_cost_usd": 0.05297
+        },
+        {
+          "manifest_id": "man-r1-18c523e2",
+          "root_cause": "Research prompts omit strict citation grounding and missing-evidence abstention instructions",
+          "accepted": false,
+          "gate_code": "reject_weak_evidence",
+          "gate_reasons": [
+            "rejected_weak_evidence:gain=0.0312,ci95_low=0.0000,fixed=1,min_gain=0.05"
+          ],
+          "verified_success_rate": 0.9375,
+          "mean_diff": 0.0312,
+          "ci95": [
+            0.0,
+            0.0938
+          ],
+          "fixed_ids": [
+            "evolve-research-03"
+          ],
+          "regressed_ids": [],
+          "p95_wall_seconds": 5.0739,
+          "model_calls": 92,
+          "tool_calls": 68,
+          "retries": 0,
+          "total_cost_usd": 0.053057
+        }
+      ],
+      "post_round_success_rate": 1.0
+    }
+  ],
+  "stagnant_rounds_tail": 0,
+  "timestamp_utc": "2026-12-14T23:59:17Z"
+}

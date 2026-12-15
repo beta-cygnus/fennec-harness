@@ -20,14 +20,14 @@
     "robustness",
     "inference economics"
   ],
-  "rotation_index": 0,
+  "rotation_index": 1,
   "sources": {
     "arxiv_api": {
       "endpoint": "https://export.arxiv.org/api/query",
-      "last_successful_cursor_utc": null,
-      "last_attempt_utc": "2026-12-14T23:12:25Z",
-      "status": "unavailable_coverage_gap",
-      "coverage_gap_note": "Poll failed at 2026-12-14T23:12:25Z: URLError: <urlopen error [Errno 11001] getaddrinfo failed>"
+      "last_successful_cursor_utc": "2026-12-14T23:59:59Z",
+      "last_attempt_utc": "2026-12-14T23:59:59Z",
+      "status": "ok",
+      "coverage_gap_note": null
     },
     "openalex_api": {
       "endpoint": "https://api.openalex.org/works",

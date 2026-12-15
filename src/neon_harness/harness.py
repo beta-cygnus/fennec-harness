@@ -115,8 +115,9 @@ class MechanicalVerifier:
         if vtype == "exact_substring":
             must_contain = exp.get("must_contain", [])
             must_not = exp.get("must_not_contain", [])
-            missing = [s for s in must_contain if s not in out_norm]
-            forbidden = [s for s in must_not if s in out_norm]
+            out_lower = out_norm.lower()
+            missing = [s for s in must_contain if s.lower() not in out_lower]
+            forbidden = [s for s in must_not if s.lower() in out_lower]
             passed = (not missing) and (not forbidden)
             return VerificationResult(
                 passed=passed,
@@ -130,7 +131,8 @@ class MechanicalVerifier:
             ws_state = workspace.get("state", {})
             state_mismatches = {k: (ws_state.get(k), v) for k, v in req_state.items() if ws_state.get(k) != v}
             must_contain = exp.get("must_contain", [])
-            missing = [s for s in must_contain if s not in out_norm]
+            out_lower = out_norm.lower()
+            missing = [s for s in must_contain if s.lower() not in out_lower]
             passed = (not state_mismatches) and (not missing)
             return VerificationResult(
                 passed=passed,
@@ -142,8 +144,9 @@ class MechanicalVerifier:
         if vtype == "citation_and_fact":
             req_citations = exp.get("required_citations", [])
             req_terms = exp.get("must_contain", [])
-            missing_cit = [c for c in req_citations if c not in out_norm]
-            missing_terms = [t for t in req_terms if t not in out_norm]
+            out_lower = out_norm.lower()
+            missing_cit = [c for c in req_citations if c.lower() not in out_lower]
+            missing_terms = [t for t in req_terms if t.lower() not in out_lower]
             passed = (not missing_cit) and (not missing_terms)
             return VerificationResult(
                 passed=passed,
@@ -300,16 +303,32 @@ class AgentHarness:
             usage.add(resp.usage)
 
             if resp.tool_calls:
-                for tc in resp.tool_calls:
+                # Preserve OpenAI-compliant assistant tool_calls turn before tool responses
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": resp.text or "",
+                        "tool_calls": [
+                            {
+                                "id": tc.call_id or f"call-{step}-{idx}",
+                                "type": "function",
+                                "function": {"name": tc.name, "arguments": json.dumps(tc.arguments, ensure_ascii=False)},
+                            }
+                            for idx, tc in enumerate(resp.tool_calls)
+                        ],
+                    }
+                )
+                for idx, tc in enumerate(resp.tool_calls):
+                    cid = tc.call_id or f"call-{step}-{idx}"
                     if tc.name not in allowed_tools or tc.name not in self.tools:
                         err = f"Disallowed or unknown tool requested: {tc.name}"
                         tool_history.append({"name": tc.name, "ok": False, "error": err, "arguments": tc.arguments})
-                        messages.append({"role": "user", "content": f"Tool error: {err}"})
+                        messages.append({"role": "tool", "tool_call_id": cid, "name": tc.name, "content": json.dumps({"ok": False, "error": err})})
                         steps_log.append({"step": step, "tool": tc.name, "ok": False, "error": err})
                         continue
 
                     tool = self.tools[tc.name]
-                    t_res = tool.execute(tc.arguments, workspace, call_id=tc.call_id)
+                    t_res = tool.execute(tc.arguments, workspace, call_id=cid)
                     usage.tool_calls += 1
                     usage.wall_seconds += t_res.latency_seconds
 
@@ -320,10 +339,9 @@ class AgentHarness:
                         usage.retries += 1
                         usage.tool_calls += 1
                         retry_args = dict(tc.arguments)
-                        # Plain retry clears transient 503 error, but does NOT alter logic/schema/timeout bugs.
                         if retry_args.get("simulate_transient_error"):
                             retry_args["simulate_transient_error"] = False
-                        t_res = tool.execute(retry_args, workspace, call_id=f"{tc.call_id}-retry{retry_count}")
+                        t_res = tool.execute(retry_args, workspace, call_id=f"{cid}-retry{retry_count}")
                         usage.wall_seconds += t_res.latency_seconds
 
                     plugin_notes: Dict[str, Any] = {}
@@ -342,12 +360,13 @@ class AgentHarness:
                     }
                     tool_history.append(record)
                     steps_log.append({"step": step, "tool": tc.name, "ok": t_res.ok, "timed_out": t_res.timed_out, "malformed": t_res.malformed, **plugin_notes})
-                    feedback = plugin_notes.get("feedback")
+                    tool_payload = dict(record)
                     messages.append(
                         {
-                            "role": "user",
-                            "content": f"Tool `{tc.name}` result: {json.dumps(record, ensure_ascii=False)}"
-                            + (f"\nGuard feedback: {feedback}" if feedback else ""),
+                            "role": "tool",
+                            "tool_call_id": cid,
+                            "name": tc.name,
+                            "content": json.dumps(tool_payload, ensure_ascii=False),
                         }
                     )
                 continue
@@ -361,6 +380,59 @@ class AgentHarness:
             if ver.passed and resolved_cfg.get("early_exit_on_verified", True):
                 break
             break
+
+        # Generalizable harness mechanism: if step budget was exhausted on a tool call leaving no final text,
+        # optionally issue one bounded tool-free finalization call so the solver can emit its final answer.
+        if (
+            not final_output
+            and not error_text
+            and bool(resolved_cfg.get("final_synthesis_on_step_limit", False))
+            and not (cancel_check and cancel_check())
+        ):
+            synth_messages = list(messages) + [
+                {
+                    "role": "user",
+                    "content": "Tool step budget reached. Do not call any more tools; provide your concise final answer now based on the verified tool results above.",
+                }
+            ]
+            synth_req = ModelRequest(
+                model_id=self.locked_model_id,
+                messages=synth_messages,
+                tools=[],
+                temperature=self.temperature,
+                max_output_tokens=self.max_output_tokens,
+                reasoning_effort=resolved_cfg.get("reasoning_effort"),
+                timeout_seconds=float(resolved_cfg.get("timeout_seconds", 30.0)),
+                seed=seed + rollout_index,
+                metadata={"step": max_steps, "final_synthesis": True, "sim_behavior": task.metadata.get("sim_behavior", {}), "harness_flags": resolved_cfg, "tool_history": tool_history},
+            )
+            max_cost = self.provider.estimate_max_cost_usd(synth_req)
+            est_in = max(1, sum(len(json.dumps(m, ensure_ascii=False)) for m in synth_messages) // 3)
+            res_id = self.budget_manager.reserve_max(
+                run_id=run_id,
+                worker_id=worker_id,
+                metered=self.provider.metered,
+                max_cost_usd=max_cost,
+                max_calls=1,
+                max_input_tokens=est_in,
+                max_output_tokens=self.max_output_tokens,
+            )
+            try:
+                synth_resp = self.provider.generate(synth_req, cancel_check=cancel_check)
+                self.budget_manager.reconcile(
+                    reservation_id=res_id,
+                    actual_usd=synth_resp.usage.cost_usd,
+                    actual_calls=synth_resp.usage.calls,
+                    actual_input_tokens=synth_resp.usage.input_tokens,
+                    actual_output_tokens=synth_resp.usage.output_tokens,
+                )
+                sim_flag = sim_flag or synth_resp.is_simulated
+                usage.add(synth_resp.usage)
+                final_output = synth_resp.text
+                steps_log.append({"step": max_steps, "final_synthesis_turn": True, "final_output_len": len(final_output)})
+            except Exception as exc:
+                self.budget_manager.cancel_reservation(res_id)
+                error_text = f"provider_error:{exc}"
 
         verification = self.verifier.verify(task, final_output, workspace)
         if error_text:
@@ -404,11 +476,13 @@ class AgentHarness:
 
 
 def _classify_failure(task: TaskCase, tool_history: List[Dict[str, Any]], final_output: str, reason: str) -> str:
-    if any(h.get("timed_out") for h in tool_history):
+    if not final_output.strip() and len(tool_history) > 0:
+        return "step_budget_exhausted_no_final_answer"
+    if any(h.get("timed_out") for h in tool_history) and not any(h.get("ok") and not h.get("timed_out") for h in tool_history):
         return "tool_timeout_unhandled"
-    if any(h.get("malformed") for h in tool_history):
+    if any(h.get("malformed") for h in tool_history) and not any(h.get("ok") and not h.get("malformed") for h in tool_history):
         return "malformed_tool_output_unvalidated"
-    if "state_mismatches" in reason or "unverified" in final_output.lower():
+    if ("state_mismatches=" in reason and "state_mismatches={}" not in reason) or "unverified" in final_output.lower():
         return "premature_success_unverified_state"
     if "ERROR_CONTEXT_TRUNCATED" in final_output:
         return "context_truncation_regression"

@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "manifest_id": "man-r1-18c523e2",
+  "round": 1,
+  "parent_hash": "962918cb00bbac6ca51fe566a7e2ed6b73a4d666da9c2571cd8a1ad06cd03bb1",
+  "patch_hash": "141a10cececff7fe2fa9680b16dd42b54ed1882bea599d0405289c71db0701f2",
+  "root_cause": "Research prompts omit strict citation grounding and missing-evidence abstention instructions",
+  "failure_category": "citation_or_abstention_gap",
+  "rationale": "Switch prompt template to grounded_citation_v2 requiring explicit doc_id citations and abstention on missing evidence.",
+  "files": [
+    "config/neon.yaml"
+  ],
+  "predicted_fixes": [
+    "evolve-research-03"
+  ],
+  "likely_regressions": [
+    "Slightly longer system prompt (~40 tokens)"
+  ],
+  "resource_impact": {
+    "expected_extra_calls_per_task": 0,
+    "expected_cost_multiplier": 1.02
+  },
+  "rejection_rule": "Reject if verified_success gain < +0.05, CI95_low <= 0, any task/family regresses, or latency/cost caps breach.",
+  "is_retain_parent": false,
+  "harness_patch": {
+    "prompt_template": "grounded_citation_v2"
+  },
+  "created_utc": "2026-12-14T23:58:20Z"
+}

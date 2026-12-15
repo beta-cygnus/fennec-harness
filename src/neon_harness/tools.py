@@ -76,7 +76,14 @@ class SandboxedTool:
                 latency_seconds=time.perf_counter() - t0,
             )
 
-        if arguments.get("simulate_timeout"):
+        # Environment-driven deterministic fault schedule (fires on real LLMs AND offline replay alike)
+        fault_sched = workspace.setdefault("_fault_schedule", {})
+        call_counts = workspace.setdefault("_tool_call_counts", {})
+        call_num = int(call_counts.get(self.name, 0)) + 1
+        call_counts[self.name] = call_num
+        env_fault = fault_sched.get(self.name) if call_num == 1 else None
+
+        if arguments.get("simulate_timeout") or env_fault == "timeout":
             return ToolResult(
                 call_id=call_id,
                 name=self.name,
@@ -86,7 +93,7 @@ class SandboxedTool:
                 timed_out=True,
                 latency_seconds=time.perf_counter() - t0 + 0.05,
             )
-        if arguments.get("simulate_transient_error"):
+        if arguments.get("simulate_transient_error") or env_fault == "transient_error":
             return ToolResult(
                 call_id=call_id,
                 name=self.name,
@@ -95,7 +102,7 @@ class SandboxedTool:
                 error="Transient tool error (503 retryable).",
                 latency_seconds=time.perf_counter() - t0 + 0.01,
             )
-        if arguments.get("simulate_malformed"):
+        if arguments.get("simulate_malformed") or env_fault == "malformed":
             return ToolResult(
                 call_id=call_id,
                 name=self.name,
@@ -104,9 +111,12 @@ class SandboxedTool:
                 malformed=True,
                 latency_seconds=time.perf_counter() - t0 + 0.005,
             )
+        effective_args = dict(arguments)
+        if env_fault == "partial_failure":
+            effective_args["simulate_partial_failure"] = True
 
         try:
-            result_payload = self._handler(arguments, workspace)
+            result_payload = self._handler(effective_args, workspace)
             ok = True
             err = None
             if isinstance(result_payload, dict) and result_payload.get("_tool_error"):

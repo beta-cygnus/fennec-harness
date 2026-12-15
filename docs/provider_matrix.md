@@ -7,7 +7,7 @@
 | Provider | Adapter | Tool Calling | Structured JSON | Streaming | Parallel Calls | Cost Bounding | Status (2026-12-14) | Evidence / Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `offline_replay` | `providers/offline_replay.py` | Tested | Tested | Tested | Tested | Exact (`$0.00`) | **Tested (Functional Check Only)** | 8/8 pytest + 297 rollouts + exact replay (`evolve-a0b019079f`) |
-| `azure_openai` | `providers/azure_openai.py` | Unit-tested contract | Unit-tested contract | Implemented | Supported | Conservative upper bound | **Contract-Tested / Live Untested** | Supports `azure_deployment`, `foundry_models`, `openai_v1`. Live blocked pending `AZURE_OPENAI_API_KEY`, `AZURE_OPENAI_ENDPOINT`, network egress & owner spend approval. |
+| `azure_openai` | `providers/azure_openai.py` | **Live Tested** | Implemented | Implemented | **Live Tested (`workers=4`)** | Calibrated Data-Zone (`gpt-5.4-mini`) | **Live Tested (`2026-12-14`)** | Verified on `openai_v1` endpoint with `gpt-5.4-mini`: live paired evolution `evolve-b09cc7f278` (`0.9062 -> 1.0000`, `\$0.053` final batch), live sealed validation `4/4` (`\$0.0053`). |
 | `gemini` | `providers/gemini.py` | Unit-tested contract | Unit-tested contract | Implemented (SSE) | Supported | Conservative upper bound | **Contract-Tested / Live Untested** | Targets `gemini-4-neon` (1M context). Live blocked pending `GEMINI_API_KEY`, network egress & owner spend approval. |
 | `openai_compat` | `providers/openai_compat.py` | Implemented | Implemented | Implemented | Supported | Configurable | **Implemented / Live Untested** | Targets OpenAI or local Ollama (`127.0.0.1:11434/v1`). Local Ollama socket blocked inside sandbox (`connectex` access denied). |
 
@@ -33,5 +33,5 @@
 | Evolve vs Sealed Validation split isolation | **Tested** | `test_split_isolation_task_memory_and_screener` + `doctor` |
 | CLI (`11/11` commands) | **Tested** | All 11 commands executed with exit code 0 |
 | Local HTTP API (`http_api.py`) | **Implemented / Socket Untested in Sandbox** | Stdlib `HTTPServer` implemented; loopback binding restricted inside sandbox |
-| Live arXiv / OpenAlex / Crossref API fetch | **Blocked in Sandbox** | `research` logged `unavailable_coverage_gap` (`socket.gaierror`) |
+| Live arXiv API fetch (`research`) | **Live Tested (`2026-12-14`)** | Fetched 5 live papers (`total_indexed_papers: 14`), cursor updated to `2026-12-14T23:59:59Z` |
 | Persistent unattended hourly schedule | **Prepared (Unactivated)** | Templates in `scheduler/`; awaiting separate activation request |
