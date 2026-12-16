@@ -217,7 +217,17 @@ class NeonLocalToolsHost(QWidget):
             if nav_frame is not None:
                 nav_frame.hide()
 
-            # Embed Neon's central widget directly inside our host container
+            # Keep Neon's original light-mode widget palette crisp & readable inside Fennec's dark shell
+            win.setStyleSheet(
+                "QMainWindow,QWidget#page,QScrollArea{background:#F5F7FA;color:#162337;}"
+                "QFrame#card{background:#FFFFFF;border:1px solid #DFE5ED;border-radius:12px;}"
+                "QFrame#bar{background:#FFFFFF;border-bottom:1px solid #E1E6EE;}"
+                "QFrame#hero{background:#123146;border-radius:12px;}"
+                "QPushButton{background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;border-radius:7px;padding:6px 12px;}"
+                "QPushButton#primary{background:#087862;color:#FFFFFF;border:1px solid #087862;}"
+                "QPushButton#link{background:transparent;border:0;color:#007660;}"
+                "QLineEdit,QPlainTextEdit,QComboBox,QSpinBox{background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;}"
+            )
             win.setWindowFlags(Qt.Widget)
             self._embedded_win = win
             self._body_layout.addWidget(win, 1)

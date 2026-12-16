@@ -39,18 +39,18 @@ def annotate_screenshot(
     w, h = orig.width(), orig.height()
     legend_h = 84
     canvas = QPixmap(w, h + legend_h)
-    canvas.fill(QColor("#24211E"))
+    canvas.fill(QColor("#171717"))
 
     p = QPainter(canvas)
     p.setRenderHint(QPainter.Antialiasing)
     p.drawPixmap(0, 0, orig)
 
-    # Draw numbered highlight rectangles & badges harmonized to warm paper/espresso aesthetic
+    # Crisp subtle accent colors matching ChatGPT / Codex dark theme
     colors = [
-        QColor("#2F7D57"),
-        QColor("#A96816"),
-        QColor("#3A648F"),
-        QColor("#A63A4B"),
+        QColor("#4ADE80"),
+        QColor("#60A5FA"),
+        QColor("#FBBF24"),
+        QColor("#C084FC"),
     ]
     for idx, (rx, ry, rw, rh, num, _desc) in enumerate(callouts):
         col = colors[idx % len(colors)]
@@ -104,7 +104,7 @@ def main() -> int:
     tmp = Path(tempfile.mkdtemp(prefix="fennec_shots_"))
     try:
         win = FennecMainWindow(fennec_root=REPO_ROOT, state_dir=tmp)
-        win.resize(1310, 860)
+        win.resize(1340, 860)
         win.show()
         pump(app, 2.0)
 
@@ -122,17 +122,19 @@ def main() -> int:
         ]
 
         for screen_key, fname, wait_s in captures:
+            if screen_key in ("SIM", "Evaluation", "Models", "Automation"):
+                win._set_sidebar_mode("lab")
+            elif screen_key in ("Home", "Builder", "Pipeline", "History"):
+                win._set_sidebar_mode("fennec")
             win.navigate(screen_key)
             pump(app, wait_s)
             if screen_key == "Home":
-                # Execute a live $0 composer check so the thread renders a real user pill + replied agent bubble
                 hscr = win.screens["Home"]
                 if hasattr(hscr, "_composer_input") and hasattr(hscr, "_on_composer_send"):
-                    hscr._composer_input.setText("hi")
+                    hscr._composer_input.setText("/status")
                     hscr._on_composer_send()
                     pump(app, 2.0)
             elif screen_key == "Retrieval":
-                # Execute an authorized local offline query probe so real per-channel matches show
                 scr = win.screens["Retrieval"]
                 if hasattr(scr, "_run_probe"):
                     scr._run_probe()
@@ -169,12 +171,12 @@ def main() -> int:
         annotate_screenshot(
             out_dir / "01_home.png",
             out_dir / "01_home_annotated.png",
-            "Screen 1: Agent Thread Stream & Safe $0 Command Composer (Warm Paper-Stone UI)",
+            "Screen 1: 1-for-1 ChatGPT / Codex Obsidian UI — Thread, Floating Context & $0 Composer",
             [
-                (8, 52, 228, 300, "1", "Warm oat-stone Agent Rail (lead, astra, mini, retrieval) + '+ new experiment' pill"),
-                (260, 48, 1020, 62, "2", "Centered agent identity bar + live status, model bindings & remaining $25/day budget"),
-                (310, 126, 860, 620, "3", "Calm editorial thread: collapsible run traces, parchment agent cards & espresso user pills"),
-                (310, 774, 860, 74, "4", "Persistent $0 local command composer (/status, /budget, /replay, /probe) — zero paid calls"),
+                (8, 8, 222, 42, "1", "Top-left Fennec ▾ dropdown: Fennec | Harness Lab (SIM/Models/Safety) | Local Tools + Ctrl+K Search"),
+                (252, 54, 780, 660, "2", "Matte #212121 thread: </> Loop Card, clean benchmark table, Worked › trace & user bubbles"),
+                (1080, 54, 248, 410, "3", "Floating Outputs / Subagents / Sources context card (toggleable right split tiles too)"),
+                (280, 748, 760, 96, "4", "Two-row Codex composer (+ quick actions, Safe Offline HITL, gpt-6.2-sol · $24.29, white ↑)"),
             ],
         )
         annotate_screenshot(

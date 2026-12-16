@@ -1,19 +1,12 @@
-"""Warm paper-and-stone editorial design system inspired by Claude Desktop, OpenAI Codex Desktop,
-and CardBOT // dash.
+"""1-for-1 OpenAI ChatGPT / Codex Desktop matte obsidian dark theme for Fennec Harness.
 
-Palette:
-- Canvas: warm linen paper `#F6F3EC`
-- Left Rail: warm oat stone `#EFECE4` with hairline `#DFD9CC` borders
-- Elevated Surface: soft ivory `#FAF8F4`
-- Agent Message Bubble: warm parchment `#ECE7DC`
-- Primary Ink / Action Pill: deep warm espresso `#24211E`
-- Botanical Sage Accent: `#2F7D57` (live/ready status dots)
-- Warm Ochre Accent: `#A96816` (gated live / warnings)
-
-Preserves all shared widget symbols used across Screens 1-10 while adding:
-- `avatar_badge`: circular pastel agent/role avatars (`L`, `A`, `M`, `R`)
-- `StepDisclosure`: quiet collapsible `▸ Worked 18s · 2 steps` trace strip
-- `AgentMessageBubble` & `UserActionBubble`: thread-first agent stream cards
+Matched directly to the updated 2026 ChatGPT / Codex Windows desktop screenshots:
+- Left Sidebar Rail: `#171717` with hairline `#262626` divider
+- Main Thread Canvas: `#212121` matte obsidian gray
+- Elevated Cards / Popovers / Composer / Code Boxes: `#2A2A2A` & `#2F2F2F` with `1px solid #3A3A3A`
+- Primary Text: `#ECECEC` | Muted Text: `#9B9B9B` | Subtle Meta: `#787878`
+- Primary Send / CTA Accent: crisp `#FFFFFF` pill with `#121212` icon/text (Signature Codex orb)
+- Semantic Status Accents: soft emerald `#4ADE80`, warm amber `#FBBF24`, soft coral `#F87171`, soft blue `#60A5FA`
 """
 
 from __future__ import annotations
@@ -42,35 +35,35 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-# Warm Editorial Palette Tokens
-BG_CANVAS = "#F6F3EC"
-BG_RAIL = "#EFECE4"
-BG_BAR = "#F1EEE6"
-BG_SURFACE = "#FAF8F4"
-BG_BUBBLE = "#ECE7DC"
-BORDER_SUBTLE = "#DFD9CC"
-BORDER_STRONG = "#CCC4B5"
+# Matte Obsidian ChatGPT / Codex Palette Tokens
+BG_SIDEBAR = "#171717"
+BG_CANVAS = "#212121"
+BG_SURFACE = "#2A2A2A"
+BG_ELEVATED = "#2F2F2F"
+BG_CODE = "#1B1B1B"
+BORDER_SUBTLE = "#2D2D2D"
+BORDER_STRONG = "#3C3C3C"
 
-INK = "#24211E"
-MUTE = "#776F64"
-TEAL = "#2F7D57"
-GREEN = "#2F7D57"
-AMBER = "#A96816"
-CRIMSON = "#A63A4B"
-COBALT = "#3A648F"
+INK = "#ECECEC"
+MUTE = "#9B9B9B"
+TEAL = "#4ADE80"
+GREEN = "#4ADE80"
+AMBER = "#FBBF24"
+CRIMSON = "#F87171"
+COBALT = "#60A5FA"
 
 ICON_PATHS: Dict[str, str] = {
     "Home": "M4 6h16v10H8l-4 4V6z",
-    "Builder": "M12 3l8 4.5v9L12 21l-8-4.5v-9z M12 12l8-4.5M12 12v9M12 12L4 7.5",
-    "Pipeline": "M4 6h4v4H4z M10 10h4v4h-4z M16 14h4v4h-4z M8 8h2v2M14 12h2v2",
-    "History": "M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5M12 7v5l3 2",
+    "Builder": "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z",
+    "Pipeline": "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M12 8v4l3 2",
+    "History": "M4 6h16M4 12h16M4 18h10",
     "SIM": "M4 6a8 3 0 0 0 16 0 8 3 0 0 0-16 0v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0",
-    "Retrieval": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z m5 12l5 5M8 11h6M11 8v6",
+    "Retrieval": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z m5 12l5 5",
     "Evaluation": "M3 20h18M6 16v-5m6 5V4m6 12V8",
     "Models": "M4 7h16v10H4z M8 3v4m8-4v4M8 17v4m8-4v4M9 12h6",
-    "Automation": "M12 2v4m0 12v4M4.9 4.9l2.8 2.8m8.6 8.6l2.8 2.8M2 12h4m12 0h4M4.9 19.1l2.8-2.8m8.6-8.6l2.8-2.8M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
+    "Automation": "M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
     "Help": "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z M9.5 9a2.5 2.5 0 1 1 3.7 2.2c-.9.5-1.2 1-1.2 1.8m0 3.2h.01",
-    "Folder": "M2 5h8l3 3h9v12H2z",
+    "Folder": "M2 6h8l2 2h10v11H2z",
     "Refresh": "M20 11a8 8 0 1 0-2 7m2-7V5m0 6h-6",
     "Play": "M6 4l13 8-13 8z",
     "Stop": "M6 6h12v12H6z",
@@ -79,8 +72,17 @@ ICON_PATHS: Dict[str, str] = {
     "Lock": "M6 11h12v10H6z M8 11V7a4 4 0 0 1 8 0v4",
     "Plus": "M12 5v14M5 12h14",
     "Send": "M12 19V5M5 12l7-7 7 7",
+    "Search": "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z m5 12l5 5",
+    "Filter": "M4 6h16M7 12h10M10 18h4",
+    "Grid": "M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z",
     "PanelRight": "M3 5h18v14H3z M15 5v14",
+    "ChevronDown": "M6 9l6 6 6-6",
+    "ChevronRight": "M9 6l6 6-6 6",
     "SettingsGear": "M12 3v3m0 12v3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1M3 12h3m12 0h3M5.6 18.4l2.1-2.1m8.6-8.6l2.1-2.1M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z",
+    "Share": "M12 3v12m0-12l-4 4m4-4l4 4M5 15v5h14v-5",
+    "Sliders": "M4 7h16M4 17h16M9 4v6M15 14v6",
+    "Copy": "M8 8h11v11H8z M5 15H4V4h11v1",
+    "Terminal": "M4 17l6-5-6-5M12 19h8",
     # Neon Local Tools 10 module icons
     "Overview": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     "Router": "M4 6h4c5 0 4 12 9 12h4m-4-4 4 4-4 4M4 18h4l2-2m4-8 2-2h5m-4-4 4 4-4 4",
@@ -95,84 +97,97 @@ ICON_PATHS: Dict[str, str] = {
 }
 
 STYLE = """
-QWidget{font-family:'Segoe UI';font-size:13.5px;color:#24211E}
-QMainWindow,QDialog,QScrollArea,QWidget#page{background:#F6F3EC;border:none}
-QFrame#nav{background:#EFECE4;border-right:1px solid #DFD9CC}
-QFrame#bar{background:#F1EEE6;border-bottom:1px solid #DFD9CC}
-QFrame#inspector{background:#F2EFE8;border-left:1px solid #DFD9CC}
-QFrame#card{background:#FAF8F4;border:1px solid #DFD9CC;border-radius:14px}
-QFrame#bubble{background:#ECE7DC;border:1px solid #E1DBCE;border-radius:15px}
-QFrame#userbubble{background:#24211E;border:none;border-radius:16px}
-QFrame#composer{background:#FAF8F4;border:1.5px solid #CEC6B7;border-radius:22px}
-QFrame#composer:focus-within{border:1.5px solid #24211E}
-QFrame#hero{background:#ECE7DC;border:1px solid #DDD6C8;border-radius:15px}
-QFrame#warnbanner{background:#FBF2E1;border:1px solid #E7D0A5;border-radius:12px}
-QFrame#dangerbanner{background:#FCEEEF;border:1px solid #E8C0C6;border-radius:12px}
-QFrame#sealedcard{background:#F7F3FB;border:1.5px solid #B59BD0;border-radius:14px}
-QFrame#offlinebanner{background:#ECF5EF;border:1px solid #C2DEC9;border-radius:12px}
+QWidget{font-family:'Segoe UI';font-size:13.5px;color:#ECECEC}
+QMainWindow,QDialog,QScrollArea,QWidget#page{background:#212121;border:none}
+QFrame#nav{background:#171717;border-right:1px solid #262626}
+QFrame#bar{background:#212121;border-bottom:1px solid #2B2B2B}
+QFrame#inspector{background:#212121;border-left:1px solid #2B2B2B}
+QFrame#floatingcard{background:#262626;border:1px solid #353535;border-radius:14px}
+QFrame#card{background:#282828;border:1px solid #353535;border-radius:14px}
+QFrame#codecard{background:#1B1B1B;border:1px solid #303030;border-radius:14px}
+QFrame#bubble{background:transparent;border:none;border-radius:12px}
+QFrame#userbubble{background:#2F2F2F;border:1px solid #3B3B3B;border-radius:18px}
+QFrame#composer{background:#2F2F2F;border:1px solid #404040;border-radius:20px}
+QFrame#composer:focus-within{border:1px solid #595959}
+QFrame#popover{background:#262626;border:1px solid #3C3C3C;border-radius:14px}
+QFrame#hero{background:#262626;border:1px solid #353535;border-radius:14px}
+QFrame#warnbanner{background:#2D2618;border:1px solid #5B4820;border-radius:12px}
+QFrame#dangerbanner{background:#301C1F;border:1px solid #693038;border-radius:12px}
+QFrame#sealedcard{background:#262030;border:1.5px solid #6E5299;border-radius:14px}
+QFrame#offlinebanner{background:#1B2A22;border:1px solid #2E543E;border-radius:12px}
 
-QPushButton{background:#FAF8F4;color:#24211E;border:1px solid #D8D1C3;border-radius:9px;font-weight:600;font-size:12.5px;padding:6px 13px;min-height:18px}
-QPushButton:hover{background:#EFECE4;border-color:#BFB6A5}
-QPushButton:disabled{color:#A39B8F;background:#F1EEE7;border-color:#E5DFD3}
+QPushButton{background:#2A2A2A;color:#ECECEC;border:1px solid #3C3C3C;border-radius:9px;font-weight:600;font-size:12.5px;padding:6px 13px;min-height:18px}
+QPushButton:hover{background:#343434;border-color:#4E4E4E}
+QPushButton:disabled{color:#6B6B6B;background:#232323;border-color:#2E2E2E}
 
-QPushButton#primary{background:#24211E;color:#FAF8F4;border:1px solid #24211E;border-radius:9px}
-QPushButton#primary:hover{background:#3A3530;border-color:#3A3530}
-QPushButton#primary:disabled{background:#9B948A;border-color:#9B948A}
+QPushButton#primary{background:#FFFFFF;color:#121212;border:1px solid #FFFFFF;border-radius:10px;font-weight:700}
+QPushButton#primary:hover{background:#E2E2E2;border-color:#E2E2E2}
+QPushButton#primary:disabled{background:#525252;color:#212121;border-color:#525252}
 
-QPushButton#pill{background:#FAF8F4;color:#24211E;border:1px solid #D5CEBF;border-radius:14px;font-size:12.5px;font-weight:600;padding:4px 12px;min-height:18px}
-QPushButton#pill:hover{background:#EAE4D8;border-color:#BEB5A3}
+QPushButton#pill{background:#2A2A2A;color:#DCDCDC;border:1px solid #3A3A3A;border-radius:14px;font-size:12px;font-weight:600;padding:4px 11px;min-height:18px}
+QPushButton#pill:hover{background:#353535;color:#FFFFFF;border-color:#4B4B4B}
 
-QPushButton#sendbtn{background:#24211E;color:#FAF8F4;border:none;border-radius:15px;padding:0px;min-height:30px;max-height:30px;min-width:30px;max-width:30px}
-QPushButton#sendbtn:hover{background:#3D3833}
-QPushButton#sendbtn:disabled{background:#C5BEB2}
+QPushButton#ghosticon{background:transparent;color:#A8A8A8;border:none;border-radius:8px;padding:5px;min-width:28px;min-height:28px}
+QPushButton#ghosticon:hover{background:#2D2D2D;color:#FFFFFF}
 
-QPushButton#link{background:transparent;border:0;color:#2F7D57;padding:3px 7px;font-weight:600}
-QPushButton#link:hover{background:#E8F2EC;border-radius:7px}
+QPushButton#modeswitcher{background:transparent;color:#ECECEC;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:5px 8px;text-align:left}
+QPushButton#modeswitcher:hover{background:#262626}
 
-QPushButton#danger{color:#9E2F40;background:#FDF2F3;border:1px solid #EBC0C7}
-QPushButton#danger:hover{background:#FAE3E6}
+QPushButton#sendbtn{background:#FFFFFF;color:#121212;border:none;border-radius:15px;padding:0px;min-height:30px;max-height:30px;min-width:30px;max-width:30px}
+QPushButton#sendbtn:hover{background:#DFDFDF}
+QPushButton#sendbtn:disabled{background:#4A4A4A}
 
-QPushButton#killswitch{color:#FAF8F4;background:#A63A4B;border:1px solid #8E2C3C;font-weight:700;border-radius:9px}
-QPushButton#killswitch:hover{background:#8A2B3A}
+QPushButton#link{background:transparent;border:0;color:#93C5FD;padding:3px 7px;font-weight:600}
+QPushButton#link:hover{background:#2A2F38;border-radius:7px}
 
-QPushButton#navbutton{font-size:13px;text-align:left;border:none;background:transparent;color:#554F47;padding:7px 10px;font-weight:500;border-radius:9px}
-QPushButton#navbutton:hover{background:#E5E0D5;color:#24211E}
-QPushButton#navbutton:checked{background:#E1DACB;color:#24211E;font-weight:700}
+QPushButton#danger{color:#FCA5A5;background:#351D20;border:1px solid #6E333B}
+QPushButton#danger:hover{background:#472328}
 
-QPushButton#agentitem{text-align:left;border:none;background:transparent;color:#24211E;padding:6px 8px;border-radius:10px}
-QPushButton#agentitem:hover{background:#E6E1D6}
-QPushButton#agentitem:checked{background:#E0D9CA}
+QPushButton#killswitch{color:#FFFFFF;background:#DC2626;border:1px solid #B91C1C;font-weight:700;border-radius:9px}
+QPushButton#killswitch:hover{background:#B91C1C}
 
-QPushButton#addbot{background:transparent;color:#524C44;border:1px solid #CEC6B7;border-radius:14px;font-size:12.5px;font-weight:600;padding:6px 12px;text-align:left}
-QPushButton#addbot:hover{background:#E6E1D6;border-color:#B5AC9A;color:#24211E}
+QPushButton#navbutton{font-size:13px;text-align:left;border:none;background:transparent;color:#D4D4D4;padding:6px 10px;font-weight:500;border-radius:8px}
+QPushButton#navbutton:hover{background:#242424;color:#FFFFFF}
+QPushButton#navbutton:checked{background:#2A2A2A;color:#FFFFFF;font-weight:600}
 
-QPushButton#wstab{font-size:12px;border:1px solid transparent;background:transparent;color:#6E665C;padding:5px 8px;border-radius:8px;font-weight:600}
-QPushButton#wstab:hover{background:#E5E0D5;color:#24211E}
-QPushButton#wstab:checked{background:#FAF8F4;color:#24211E;border:1px solid #D5CEBF}
+QPushButton#recentitem{font-size:12.5px;text-align:left;border:none;background:transparent;color:#C8C8C8;padding:6px 10px;font-weight:400;border-radius:8px}
+QPushButton#recentitem:hover{background:#242424;color:#FFFFFF}
+QPushButton#recentitem:checked{background:#2A2A2A;color:#FFFFFF;font-weight:600}
+
+QPushButton#tilebtn{background:#2A2A2A;color:#E5E5E5;border:1px solid #383838;border-radius:12px;text-align:left;padding:12px;font-weight:600;font-size:12.5px}
+QPushButton#tilebtn:hover{background:#333333;border-color:#4B4B4B;color:#FFFFFF}
 
 QLineEdit,QPlainTextEdit,QComboBox,QSpinBox,QDoubleSpinBox,QListWidget,QTableWidget,QTreeWidget{
-    border:1px solid #D8D1C3;background:#FAF8F4;color:#24211E;padding:6px 8px;border-radius:8px;
-    selection-background-color:#24211E;selection-color:#FAF8F4
+    border:1px solid #3B3B3B;background:#1C1C1C;color:#ECECEC;padding:6px 8px;border-radius:8px;
+    selection-background-color:#3B82F6;selection-color:#FFFFFF
 }
-QLineEdit#composerinput{border:none;background:transparent;padding:6px 6px;font-size:13.5px;color:#24211E}
+QComboBox QAbstractItemView{background:#262626;color:#ECECEC;border:1px solid #3E3E3E;selection-background-color:#383838;selection-color:#FFFFFF}
+QLineEdit#composerinput{border:none;background:transparent;padding:6px 6px;font-size:13.5px;color:#ECECEC}
 QComboBox,QSpinBox,QDoubleSpinBox,QLineEdit{min-height:20px}
-QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus{border:1px solid #7C7366}
+QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus{border:1px solid #666666}
 QLineEdit#composerinput:focus{border:none}
-QHeaderView::section{background:#EFECE4;color:#5D554B;font-weight:600;border:none;border-bottom:1px solid #DFD9CC;padding:6px 8px}
-QProgressBar{background:#E6E0D4;border-radius:4px;border:none;max-height:7px;min-height:7px}
-QProgressBar::chunk{background:#2F7D57;border-radius:4px}
-QScrollBar:vertical{width:9px;background:transparent}
-QScrollBar::handle:vertical{background:#CFC8BA;min-height:24px;border-radius:4px}
-QScrollBar::handle:vertical:hover{background:#B5AD9E}
+QCheckBox{color:#E5E5E5;spacing:8px}
+QCheckBox::indicator{width:15px;height:15px;border-radius:4px;border:1px solid #525252;background:#1C1C1C}
+QCheckBox::indicator:checked{background:#2F7D57;border:2px solid #86EFAC}
+QHeaderView::section{background:#1C1C1C;color:#A8A8A8;font-weight:600;border:none;border-bottom:1px solid #333333;padding:6px 8px}
+QTableCornerButton::section{background:#1C1C1C;border:none;border-bottom:1px solid #333333}
+QTableWidget{gridline-color:#2E2E2E;alternate-background-color:#232323}
+QTreeWidget::item:selected,QTableWidget::item:selected{background:#343434;color:#FFFFFF}
+QProgressBar{background:#333333;border-radius:4px;border:none;max-height:6px;min-height:6px}
+QProgressBar::chunk{background:#4ADE80;border-radius:4px}
+QScrollBar:vertical{width:8px;background:transparent}
+QScrollBar::handle:vertical{background:#3E3E3E;min-height:24px;border-radius:4px}
+QScrollBar::handle:vertical:hover{background:#555555}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}
-QTabWidget::pane{border:1px solid #DFD9CC;border-radius:10px;background:#FAF8F4;padding:8px}
-QTabBar::tab{background:#EFECE4;color:#686055;padding:7px 14px;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px;font-weight:600}
-QTabBar::tab:selected{background:#FAF8F4;color:#24211E;border:1px solid #DFD9CC;border-bottom:none}
-QToolTip{background:#24211E;border:1px solid #3F3A35;padding:6px 9px;color:#FAF8F4;border-radius:6px}
+QTabWidget::pane{border:1px solid #343434;border-radius:10px;background:#262626;padding:8px}
+QTabBar::tab{background:#1D1D1D;color:#9B9B9B;padding:7px 14px;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px;font-weight:600}
+QTabBar::tab:selected{background:#262626;color:#FFFFFF;border:1px solid #343434;border-bottom:none}
+QToolTip{background:#141414;border:1px solid #3A3A3A;padding:6px 9px;color:#ECECEC;border-radius:6px}
+QMessageBox{background:#242424;color:#ECECEC}
 """
 
 
-def svg_icon(name: str, color: str = INK, size: int = 18) -> QIcon:
+def svg_icon(name: str, color: str = "#D4D4D4", size: int = 18) -> QIcon:
     path_d = ICON_PATHS.get(name, ICON_PATHS["Home"])
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.transparent)
@@ -189,7 +204,7 @@ def svg_icon(name: str, color: str = INK, size: int = 18) -> QIcon:
 
 
 def fennec_logo_pixmap(size: int = 44) -> QPixmap:
-    """Warm minimalist Fennec geometric fox-ear emblem in espresso charcoal & sage mint."""
+    """Crisp monochrome obsidian & pure-white Fennec geometric mark matching OpenAI desktop aesthetic."""
     pm = QPixmap(size * 2, size * 2)
     pm.fill(Qt.transparent)
     pm.setDevicePixelRatio(2)
@@ -197,10 +212,10 @@ def fennec_logo_pixmap(size: int = 44) -> QPixmap:
     p.setRenderHint(QPainter.Antialiasing)
 
     grad = QLinearGradient(0, 0, size, size)
-    grad.setColorAt(0.0, QColor("#24211E"))
-    grad.setColorAt(1.0, QColor("#3A342E"))
+    grad.setColorAt(0.0, QColor("#181818"))
+    grad.setColorAt(1.0, QColor("#2D2D2D"))
     p.setBrush(grad)
-    p.setPen(Qt.NoPen)
+    p.setPen(QPen(QColor("#3E3E3E"), max(1.0, size * 0.03)))
     p.drawRoundedRect(QRectF(1, 1, size - 2, size - 2), size * 0.28, size * 0.28)
 
     s = size / 24.0
@@ -208,24 +223,24 @@ def fennec_logo_pixmap(size: int = 44) -> QPixmap:
     right_ear = QPolygonF([QPointF(18.5 * s, 5.2 * s), QPointF(13.2 * s, 10.6 * s), QPointF(16.8 * s, 13.0 * s)])
     snout = QPolygonF([QPointF(7.4 * s, 11.4 * s), QPointF(16.6 * s, 11.4 * s), QPointF(12.0 * s, 19.2 * s)])
 
-    p.setBrush(QColor("#E8D9B5"))
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor("#DCDCDC"))
     p.drawPolygon(left_ear)
     p.drawPolygon(right_ear)
-    p.setBrush(QColor("#F6F3EC"))
+    p.setBrush(QColor("#FFFFFF"))
     p.drawPolygon(snout)
-    p.setBrush(QColor("#2F7D57"))
+    p.setBrush(QColor("#4ADE80"))
     p.drawEllipse(QPointF(12.0 * s, 17.6 * s), 1.45 * s, 1.45 * s)
     p.end()
     return pm
 
 
-def avatar_badge(letter: str, bg: str = "#D5E6F4", fg: str = "#2A4B6C", size: int = 28) -> QLabel:
-    """Circular pastel agent avatar badge modeled directly on CardBOT / Claude Desktop."""
+def avatar_badge(letter: str, bg: str = "#2F3A4A", fg: str = "#93C5FD", size: int = 24) -> QLabel:
     lbl = QLabel(letter[:1].upper())
     lbl.setAlignment(Qt.AlignCenter)
     lbl.setFixedSize(size, size)
     r = size // 2
-    fs = max(10, int(size * 0.44))
+    fs = max(9, int(size * 0.44))
     lbl.setStyleSheet(
         f"background:{bg};color:{fg};border-radius:{r}px;font-size:{fs}px;font-weight:700;border:none;"
     )
@@ -302,7 +317,7 @@ def btn(text: str, fn: Callable[[], Any], style: str = "button", icon_name: Opti
     b.setCursor(Qt.PointingHandCursor)
     b.clicked.connect(lambda checked=False: fn())
     if icon_name:
-        ic_color = "#FAF8F4" if style in ("primary", "killswitch", "sendbtn") else "#524C44"
+        ic_color = "#121212" if style in ("primary", "sendbtn") else ("#FFFFFF" if style == "killswitch" else "#BDBDBD")
         b.setIcon(svg_icon(icon_name, ic_color, 15))
         b.setIconSize(QSize(15, 15))
     return b
@@ -310,13 +325,13 @@ def btn(text: str, fn: Callable[[], Any], style: str = "button", icon_name: Opti
 
 def badge(text: str, tone: str = "good") -> QLabel:
     palette = {
-        "good": ("#246645", "#E4F2EA", "#C3E2CF"),
-        "gray": ("#615A50", "#ECE7DC", "#DCD5C8"),
-        "bad": ("#9E2F40", "#FAE8EA", "#EBC2C8"),
-        "gold": ("#8D560F", "#F9EED8", "#E6D0A7"),
-        "warn": ("#8D560F", "#F9EED8", "#E6D0A7"),
-        "blue": ("#2E567E", "#E6EFF7", "#C6D9EC"),
-        "purple": ("#5B3E82", "#F1EBF8", "#D7C6EB"),
+        "good": ("#86EFAC", "#1B2E24", "#2C523D"),
+        "gray": ("#BDBDBD", "#2D2D2D", "#3D3D3D"),
+        "bad": ("#FCA5A5", "#351D20", "#69323A"),
+        "gold": ("#FCD34D", "#322715", "#614A1F"),
+        "warn": ("#FCD34D", "#322715", "#614A1F"),
+        "blue": ("#93C5FD", "#1B283A", "#2D4769"),
+        "purple": ("#D8B4FE", "#2A2038", "#553C75"),
     }
     fg, bg, bd = palette.get(tone, palette["gray"])
     lbl = make_label(text, 11, fg, 650)
@@ -329,7 +344,6 @@ def badge(text: str, tone: str = "good") -> QLabel:
 
 
 def origin_badge(origin: str) -> QLabel:
-    """Explicitly distinguishes measured live, measured offline, simulated, fallback, stale, fixture, and missing values."""
     mapping = {
         "measured_live": ("Measured · Live", "good"),
         "measured_offline": ("Measured · Offline", "blue"),
@@ -346,13 +360,11 @@ def origin_badge(origin: str) -> QLabel:
 def hr() -> QFrame:
     line = QFrame()
     line.setFixedHeight(1)
-    line.setStyleSheet("background:#E4DED1;border:0;")
+    line.setStyleSheet("background:#2F2F2F;border:0;")
     return line
 
 
 class ScrollSafeMixin:
-    """Prevents accidental mouse-wheel value mutations inside scrollable pages."""
-
     def wheelEvent(self, event: Any) -> None:
         if self.hasFocus():  # type: ignore[attr-defined]
             super().wheelEvent(event)  # type: ignore[misc]
@@ -381,8 +393,6 @@ def labeled_field(title: str, widget: QWidget, tooltip: str = "") -> QVBoxLayout
 
 
 class ExpandableSection(QFrame):
-    """Beginner-friendly disclosure panel hiding technical details until expanded."""
-
     def __init__(self, title: str, expanded: bool = False) -> None:
         super().__init__()
         self.setObjectName("card")
@@ -393,7 +403,7 @@ class ExpandableSection(QFrame):
         self._toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
         self._toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
         self._toggle.setStyleSheet(
-            "QToolButton{border:none;background:transparent;font-weight:650;font-size:13.5px;color:#24211E;padding:4px;}"
+            "QToolButton{border:none;background:transparent;font-weight:650;font-size:13.5px;color:#ECECEC;padding:4px;}"
         )
         self._body = QWidget()
         self.body_layout = QVBoxLayout(self._body)
@@ -414,28 +424,25 @@ class ExpandableSection(QFrame):
 
 
 class StepDisclosure(QWidget):
-    """Quiet inline collapsible trace row modeled on `▸ Worked 18s · 2 steps` in CardBOT / Claude."""
+    """Exact ChatGPT / Codex `Worked for 30.2s ›` collapsible trace strip."""
 
     def __init__(self, summary: str, detail_text: str, expanded: bool = False) -> None:
         super().__init__()
-        ly = make_layout(True, 4, (36, 2, 0, 2))
+        ly = make_layout(True, 4, (0, 2, 0, 2))
         self._toggle = QToolButton()
-        self._toggle.setText(" " + summary.replace("&", "&&"))
+        self._toggle.setText(summary.replace("&", "&&") + "  ›")
         self._toggle.setCheckable(True)
         self._toggle.setChecked(expanded)
         self._toggle.setCursor(Qt.PointingHandCursor)
-        self._toggle.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
-        self._toggle.setArrowType(Qt.DownArrow if expanded else Qt.RightArrow)
+        self._toggle.setToolButtonStyle(Qt.ToolButtonTextOnly)
         self._toggle.setStyleSheet(
-            "QToolButton{border:none;background:transparent;font-size:12px;font-weight:600;color:#776F64;padding:2px 0;}"
-            "QToolButton:hover{color:#24211E;}"
+            "QToolButton{border:none;background:transparent;font-size:12.5px;font-weight:500;color:#8E8E8E;padding:2px 0;text-align:left;}"
+            "QToolButton:hover{color:#ECECEC;}"
         )
         self._detail = QFrame()
-        self._detail.setStyleSheet(
-            "QFrame{background:#F1ECE1;border-left:2px solid #CCC4B5;border-radius:4px;padding:6px 10px;}"
-        )
-        dl = make_layout(True, 3, (8, 6, 8, 6))
-        dl.addWidget(make_label(detail_text, 12, "#575046", 400, wrap=True, mono=True))
+        self._detail.setObjectName("codecard")
+        dl = make_layout(True, 3, (12, 10, 12, 10))
+        dl.addWidget(make_label(detail_text, 12, "#BDBDBD", 400, wrap=True, mono=True))
         self._detail.setLayout(dl)
         self._detail.setVisible(expanded)
 
@@ -445,19 +452,57 @@ class StepDisclosure(QWidget):
         self._toggle.toggled.connect(self._on_toggle)
 
     def _on_toggle(self, checked: bool) -> None:
-        self._toggle.setArrowType(Qt.DownArrow if checked else Qt.RightArrow)
+        raw = self._toggle.text()[:-3] if raw_ends(self._toggle.text()) else self._toggle.text()
+        self._toggle.setText(raw + ("  ▾" if checked else "  ›"))
         self._detail.setVisible(checked)
 
 
+def raw_ends(s: str) -> bool:
+    return s.endswith("  ›") or s.endswith("  ▾")
+
+
+class CodeSnippetCard(QFrame):
+    """Exact ChatGPT / Codex `</> Plain text` dark rounded monospace block with copy button."""
+
+    def __init__(self, header_label: str, code_text: str) -> None:
+        super().__init__()
+        self.setObjectName("codecard")
+        ly = make_layout(True, 0, 0)
+        hdr = QFrame()
+        hdr.setStyleSheet("QFrame{background:#242424;border-top-left-radius:13px;border-top-right-radius:13px;border-bottom:1px solid #303030;}")
+        hl = hrow(
+            make_label(f"</>  {header_label}", 12, "#B5B5B5", 600, mono=True),
+            1,
+            btn("Copy", lambda t=code_text: _copy_clipboard(t), "link"),
+        )
+        hl.setContentsMargins(14, 7, 10, 7)
+        hdr.setLayout(hl)
+        ly.addWidget(hdr)
+
+        body = make_label(code_text, 12.5, "#E0E0E0", 400, wrap=True, mono=True)
+        body_wrap = make_layout(True, 0, (16, 12, 16, 14))
+        body_wrap.addWidget(body)
+        ly.addLayout(body_wrap)
+        self.setLayout(ly)
+
+
+def _copy_clipboard(text: str) -> None:
+    from PySide6.QtWidgets import QApplication
+
+    cb = QApplication.clipboard()
+    if cb is not None:
+        cb.setText(text)
+
+
 class AgentMessageBubble(QWidget):
-    """Warm parchment assistant/run card with left avatar and quiet monospace telemetry footer."""
+    """Clean frameless ChatGPT / Codex assistant prose section directly on `#212121` canvas."""
 
     def __init__(
         self,
         *,
         avatar_letter: str = "L",
-        avatar_bg: str = "#CBE0F5",
-        avatar_fg: str = "#27496D",
+        avatar_bg: str = "#2F3A4A",
+        avatar_fg: str = "#93C5FD",
         title: str = "",
         body_paragraphs: Sequence[str] = (),
         bullets: Sequence[str] = (),
@@ -466,114 +511,89 @@ class AgentMessageBubble(QWidget):
         action_buttons: Sequence[QPushButton] = (),
     ) -> None:
         super().__init__()
-        outer = make_layout(True, 4, (0, 2, 0, 6))
-        row_ly = make_layout(False, 10, 0)
-
-        av_col = make_layout(True, 0, (0, 0, 0, 4))
-        av_col.addStretch(1)
-        av_col.addWidget(avatar_badge(avatar_letter, avatar_bg, avatar_fg, 28))
-        row_ly.addLayout(av_col)
-
-        bubble = QFrame()
-        bubble.setObjectName("bubble")
-        bl = make_layout(True, 7, (16, 13, 16, 13))
+        ly = make_layout(True, 8, (0, 6, 0, 12))
         if title or origin:
-            top = hrow()
+            top = hrow(gap=8)
             if title:
-                top.addWidget(make_label(title, 13.5, INK, 650, wrap=True), 1)
+                top.addWidget(make_label(title, 15.5, "#FFFFFF", 700, wrap=True), 1)
             else:
                 top.addStretch(1)
             if origin:
                 top.addWidget(origin_badge(origin))
-            bl.addLayout(top)
+            ly.addLayout(top)
         for para in body_paragraphs:
             if para:
-                bl.addWidget(make_label(para, 13.5, INK, 400, wrap=True))
+                ly.addWidget(make_label(para, 13.5, "#E5E5E5", 400, wrap=True))
         if bullets:
             for b in bullets:
-                bl.addWidget(make_label(f"•  {b}", 13, "#312D28", 400, wrap=True))
-        if action_buttons:
-            act_row = hrow(*action_buttons, 1, gap=8)
-            act_row.setContentsMargins(0, 4, 0, 0)
-            bl.addLayout(act_row)
-        bubble.setLayout(bl)
-        row_ly.addWidget(bubble, 1)
-        outer.addLayout(row_ly)
-
-        if footer_meta:
-            foot = make_layout(False, 8, (40, 0, 0, 0))
-            foot.addWidget(make_label(footer_meta, 11.5, MUTE, 400, mono=True))
+                ly.addWidget(make_label(f"•  {b}", 13.5, "#DCDCDC", 400, wrap=True))
+        if action_buttons or footer_meta:
+            foot = hrow(*action_buttons, gap=6)
+            if footer_meta:
+                foot.addWidget(make_label(footer_meta, 11.5, "#7E7E7E", 400, mono=True))
             foot.addStretch(1)
-            outer.addLayout(foot)
-
-        self.setLayout(outer)
+            foot.setContentsMargins(0, 4, 0, 0)
+            ly.addLayout(foot)
+        self.setLayout(ly)
 
 
 class UserActionBubble(QWidget):
-    """Right-aligned warm charcoal user prompt/action pill matching CardBOT / Claude Desktop."""
+    """Exact ChatGPT / Codex right-aligned `#2F2F2F` rounded user message bubble."""
 
-    def __init__(self, text: str, timestamp: str = "", status_text: str = "replied") -> None:
+    def __init__(self, text: str, timestamp: str = "", status_text: str = "") -> None:
         super().__init__()
-        outer = make_layout(True, 4, (0, 4, 0, 4))
+        outer = make_layout(True, 4, (0, 8, 0, 8))
         top = hrow(1)
         pill = QFrame()
         pill.setObjectName("userbubble")
-        pl = make_layout(True, 0, (15, 9, 15, 9))
-        pl.addWidget(make_label(text, 13.5, "#FAF8F4", 500, wrap=True))
+        pill.setMaximumWidth(560)
+        pl = make_layout(True, 0, (16, 11, 16, 11))
+        pl.addWidget(make_label(text, 13.5, "#F2F2F2", 400, wrap=True))
         pill.setLayout(pl)
         top.addWidget(pill)
         outer.addLayout(top)
 
-        if timestamp or status_text:
-            meta = hrow(1, gap=6)
-            if timestamp:
-                meta.addWidget(make_label(timestamp, 11, MUTE, 400, mono=True))
-            if status_text:
-                st = make_label(status_text, 10.5, "#615A50", 600)
-                st.setStyleSheet(
-                    "background:#ECE7DC;color:#615A50;border:1px solid #DDD6C8;border-radius:8px;padding:1px 7px;font-size:10.5px;font-weight:600;"
-                )
-                meta.addWidget(st)
+        if timestamp:
+            meta = hrow(1, make_label(f"{timestamp}  {status_text}".strip(), 11, "#787878", 400, mono=True))
             outer.addLayout(meta)
         self.setLayout(outer)
 
 
 class MeshBanner(QWidget):
-    """Subtle warm sage-and-ochre contour wave ornament harmonized with warm paper aesthetic."""
+    """Minimal subtle wave ornament for dark theme compatibility."""
 
     def __init__(self) -> None:
         super().__init__()
-        self.setFixedHeight(96)
+        self.setFixedHeight(88)
         self.setMinimumWidth(90)
 
     def paintEvent(self, event: Any) -> None:
         p = QPainter(self)
         p.setRenderHint(QPainter.Antialiasing)
         w = max(1, self.width())
-        for i in range(16):
+        for i in range(14):
             path = QPainterPath()
             for x in range(0, w + 4, 4):
                 t = x / w
-                y = 48 + (i - 8) * 2.1 + 16 * math.sin(t * 6.5 + i * 0.14) + 9 * math.cos(t * 10 - i * 0.08)
+                y = 44 + (i - 7) * 2.0 + 14 * math.sin(t * 6.5 + i * 0.14)
                 if x:
                     path.lineTo(x, y)
                 else:
                     path.moveTo(x, y)
             grad = QLinearGradient(0, 0, w, 0)
-            for stop, alpha in [(0.0, 0), (0.45, 90), (0.85, 160), (1.0, 30)]:
-                grad.setColorAt(stop, QColor(47, 125, 87, alpha))
+            for stop, alpha in [(0.0, 0), (0.5, 65), (0.9, 120), (1.0, 20)]:
+                grad.setColorAt(stop, QColor(74, 222, 128, alpha))
             p.setPen(QPen(grad, 1.0))
             p.drawPath(path)
         p.end()
 
 
 class SimpleBarChart(QWidget):
-    """Evidence-linked horizontal bar chart: every bar shows exact value, sample count, and emits click."""
+    """Evidence-linked horizontal bar chart harmonized to matte obsidian dark theme."""
 
     bar_clicked = Signal(str)
 
     def __init__(self, items: Sequence[Tuple[str, float, str, str, str]], max_val: float = 100.0) -> None:
-        """items: list of (key, value, display_label, meta_text, hex_color)"""
         super().__init__()
         self._items = list(items)
         self._max_val = max(1.0, float(max_val))
@@ -597,16 +617,17 @@ class SimpleBarChart(QWidget):
             row_rect = QRectF(0, y, w, 28)
             self._hit_rects.append((row_rect, key))
             p.setFont(font_lbl)
-            p.setPen(QColor(INK))
+            p.setPen(QColor("#E5E5E5"))
             p.drawText(QRectF(4, y, label_w - 8, 24), Qt.AlignVCenter | Qt.AlignLeft, short_text(disp, 28))
             p.setPen(Qt.NoPen)
-            p.setBrush(QColor("#E8E2D6"))
+            p.setBrush(QColor("#333333"))
             p.drawRoundedRect(QRectF(label_w, y + 6, bar_w, 12), 5, 5)
             frac = max(0.0, min(1.0, val / self._max_val))
+            # Soften harsh legacy hexes slightly on dark bg
             p.setBrush(QColor(color))
             p.drawRoundedRect(QRectF(label_w, y + 6, max(4.0, bar_w * frac), 12), 5, 5)
             p.setFont(font_val)
-            p.setPen(QColor(MUTE))
+            p.setPen(QColor("#9B9B9B"))
             p.drawText(QRectF(label_w + bar_w + 8, y, val_w, 24), Qt.AlignVCenter | Qt.AlignLeft, meta)
             y += 32
         p.end()
@@ -620,7 +641,7 @@ class SimpleBarChart(QWidget):
 
 
 class PipelineFlowCanvas(QWidget):
-    """Interactive clickable stage graph rendering the exact live Fennec harness execution pipeline."""
+    """Interactive clickable stage graph harmonized to matte obsidian dark theme."""
 
     stage_selected = Signal(dict)
 
@@ -651,11 +672,11 @@ class PipelineFlowCanvas(QWidget):
         box_h = 74
 
         state_colors = {
-            "ready": ("#2F7D57", "#ECF5EF"),
-            "enforced": ("#3A648F", "#EAF1F8"),
-            "running": ("#A96816", "#FBF2E1"),
-            "blocked": ("#A63A4B", "#FCEEEF"),
-            "idle": ("#776F64", "#EFECE4"),
+            "ready": ("#4ADE80", "#1B2A22"),
+            "enforced": ("#60A5FA", "#1B2636"),
+            "running": ("#FBBF24", "#302616"),
+            "blocked": ("#F87171", "#331C20"),
+            "idle": ("#9B9B9B", "#262626"),
         }
 
         for idx, st in enumerate(self._stages):
@@ -669,18 +690,18 @@ class PipelineFlowCanvas(QWidget):
             fg, bg = state_colors.get(st.get("state", "idle"), state_colors["idle"])
             is_sel = st.get("id") == self._selected_id
             p.setBrush(QColor(bg))
-            p.setPen(QPen(QColor("#24211E" if is_sel else fg), 2.2 if is_sel else 1.2))
-            p.drawRoundedRect(rect, 12, 12)
+            p.setPen(QPen(QColor("#FFFFFF" if is_sel else fg), 2.0 if is_sel else 1.2))
+            p.drawRoundedRect(rect, 11, 11)
 
             f_title = QFont("Segoe UI", 9)
             f_title.setWeight(QFont.Bold)
             p.setFont(f_title)
-            p.setPen(QColor(INK))
+            p.setPen(QColor("#F2F2F2"))
             p.drawText(QRectF(x + 10, y + 8, box_w - 20, 22), Qt.AlignLeft | Qt.AlignVCenter, f"{idx + 1}. {short_text(st['name'], 22)}")
 
             f_sub = QFont("Segoe UI", 8)
             p.setFont(f_sub)
-            p.setPen(QColor(MUTE))
+            p.setPen(QColor("#9B9B9B"))
             p.drawText(QRectF(x + 10, y + 30, box_w - 20, 20), Qt.AlignLeft | Qt.AlignVCenter, short_text(st.get("owner", ""), 28))
 
             p.setPen(QColor(fg))
@@ -689,7 +710,7 @@ class PipelineFlowCanvas(QWidget):
             p.setFont(f_st)
             p.drawText(QRectF(x + 10, y + 50, box_w - 20, 18), Qt.AlignLeft | Qt.AlignVCenter, str(st.get("state", "idle")).upper())
 
-        p.setPen(QPen(QColor("#B7AEA0"), 1.5))
+        p.setPen(QPen(QColor("#4E4E4E"), 1.5))
         for i in range(len(self._rects) - 1):
             r1 = self._rects[i][0]
             r2 = self._rects[i + 1][0]

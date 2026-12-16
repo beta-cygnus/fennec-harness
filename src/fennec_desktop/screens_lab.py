@@ -297,7 +297,7 @@ class RetrievalLabScreen(QWidget):
         self.fallback_banner = QLabel("")
         self.fallback_banner.setWordWrap(True)
         self.fallback_banner.setVisible(False)
-        self.fallback_banner.setStyleSheet("background:#FCEEEF;border:1px solid #E8C0C6;color:#9E2F40;padding:10px;border-radius:10px;font-weight:700;")
+        self.fallback_banner.setStyleSheet("background:#351D20;border:1px solid #6E333B;color:#FCA5A5;padding:10px;border-radius:10px;font-weight:700;")
 
         self.probe_meta = hint("Queries search ONLY authorized per-dataset `train_memory` records. Diagnostic scores never leak into solver prompts.")
         self.hits_table = QTableWidget(0, 5)
