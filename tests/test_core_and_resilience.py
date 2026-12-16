@@ -136,6 +136,9 @@ def test_azure_and_gemini_provider_contracts_and_redaction(monkeypatch: pytest.M
     from fennec_harness.env_loader import load_dotenv_file
 
     # Azure deployment URL + Foundry URL + OpenAI v1 URL + auto-detect + direct Target URI
+    # Exercise the explicit fixture configuration even after another test loads .env.
+    monkeypatch.delenv("AZURE_OPENAI_API_VERSION", raising=False)
+    monkeypatch.delenv("AZURE_API_STYLE", raising=False)
     az_dep = AzureOpenAIProvider({"api_style": "azure_deployment", "api_version": "2024-10-21", "cost_per_1k_input_usd": 0.002, "cost_per_1k_output_usd": 0.008})
     assert az_dep._build_url("https://demo.openai.azure.com", "gpt-5-mini") == "https://demo.openai.azure.com/openai/deployments/gpt-5-mini/chat/completions?api-version=2024-10-21"
     az_f = AzureOpenAIProvider({"api_style": "foundry_models", "api_version": "2024-05-01-preview"})

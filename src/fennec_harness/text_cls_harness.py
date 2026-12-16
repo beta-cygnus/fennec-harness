@@ -288,7 +288,7 @@ class TextClsEvaluator:
             seed=seed,
         )
         max_cost = self.provider.estimate_max_cost_usd(req)
-        est_in = max(1, sum(len(str(m.get("content", ""))) for m in messages) // 3)
+        est_in = 128 + sum(len(str(m.get("content", "")).encode("utf-8")) + 32 for m in messages)
         res_id = self.budget_manager.reserve_max(
             run_id=run_id,
             worker_id=worker_id,
@@ -328,6 +328,10 @@ class TextClsEvaluator:
                 "error": None,
             }
         except Exception as exc:
+            if self.provider.metered:
+                # An ambiguous transport error is neither a free call nor a classification failure.
+                # Preserve any outstanding reservation and stop this study.
+                raise
             self.budget_manager.cancel_reservation(res_id)
             return {
                 "example_id": ex["example_id"],

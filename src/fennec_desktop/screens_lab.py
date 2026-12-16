@@ -837,7 +837,7 @@ class AutomationControlsScreen(QWidget):
         self.chk_persistent = QCheckBox("Persistent Mode — background workers survive closing the UI")
         self.chk_observer = QCheckBox("Read-Only Observer Lock — blocks launches, swaps, and mutations")
         self.chk_dry_run = QCheckBox("Dry-Run / Shadow Preview Mode — validate diffs with zero spend")
-        self.chk_hitl = QCheckBox("Require Live Approval Gate (HITL) — mandatory cost confirmation")
+        self.chk_hitl = QCheckBox("Require cost confirmation for live experiments")
         self.chk_low_mem = QCheckBox("Low-Memory Safe Mode — 1 worker, lazy loading, lexical-only")
         self.chk_redact = QCheckBox("Audit Redaction && Zero-Leak Export Guard (LOCKED ON)")
         self.chk_redact.setChecked(True)

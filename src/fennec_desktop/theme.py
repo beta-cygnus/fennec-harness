@@ -12,9 +12,12 @@ Matched directly to the updated 2026 ChatGPT / Codex Windows desktop screenshots
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
 
-from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QPointF, QRectF, QSize, Qt, Signal, QPoint, QPropertyAnimation, QEasingCurve
+from PySide6.QtGui import QRegion
+from PySide6.QtWidgets import QApplication, QMenu
 from PySide6.QtGui import QColor, QFont, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import (
@@ -103,35 +106,35 @@ QMainWindow,QDialog,QScrollArea,QWidget#page{background:#212121;border:none}
 QFrame#nav{background:#171717;border-right:1px solid #262626}
 QFrame#bar{background:#212121;border-bottom:1px solid #2B2B2B}
 QFrame#inspector{background:#212121;border-left:1px solid #2B2B2B}
-QFrame#floatingcard{background:#262626;border:1px solid #353535;border-radius:14px}
-QFrame#card{background:#282828;border:1px solid #353535;border-radius:14px}
-QFrame#codecard{background:#1B1B1B;border:1px solid #303030;border-radius:14px}
-QFrame#bubble{background:transparent;border:none;border-radius:12px}
-QFrame#userbubble{background:#2F2F2F;border:1px solid #3B3B3B;border-radius:18px}
-QFrame#composer{background:#2F2F2F;border:1px solid #404040;border-radius:20px}
+QFrame#floatingcard{background:#262626;border:1px solid #353535;border-radius:25px}
+QFrame#card{background:#282828;border:1px solid #353535;border-radius:25px}
+QFrame#codecard{background:#1B1B1B;border:1px solid #303030;border-radius:25px}
+QFrame#bubble{background:transparent;border:none;border-radius:25px}
+QFrame#userbubble{background:#2F2F2F;border:1px solid #3B3B3B;border-radius:25px}
+QFrame#composer{background:#2F2F2F;border:1px solid #404040;border-radius:25px}
 QFrame#composer:focus-within{border:1px solid #595959}
-QFrame#popover{background:#262626;border:1px solid #3C3C3C;border-radius:14px}
-QFrame#hero{background:#262626;border:1px solid #353535;border-radius:14px}
-QFrame#warnbanner{background:#2D2618;border:1px solid #5B4820;border-radius:12px}
-QFrame#dangerbanner{background:#301C1F;border:1px solid #693038;border-radius:12px}
-QFrame#sealedcard{background:#262030;border:1.5px solid #6E5299;border-radius:14px}
-QFrame#offlinebanner{background:#1B2A22;border:1px solid #2E543E;border-radius:12px}
+QFrame#popover{background:#262626;border:1px solid #3C3C3C;border-radius:25px}
+QFrame#hero{background:#262626;border:1px solid #353535;border-radius:25px}
+QFrame#warnbanner{background:#2D2618;border:1px solid #5B4820;border-radius:25px}
+QFrame#dangerbanner{background:#301C1F;border:1px solid #693038;border-radius:25px}
+QFrame#sealedcard{background:#262030;border:1.5px solid #6E5299;border-radius:25px}
+QFrame#offlinebanner{background:#1B2A22;border:1px solid #2E543E;border-radius:25px}
 
-QPushButton{background:#2A2A2A;color:#ECECEC;border:1px solid #3C3C3C;border-radius:9px;font-weight:600;font-size:12.5px;padding:6px 13px;min-height:18px}
+QPushButton{background:#2A2A2A;color:#ECECEC;border:1px solid #3C3C3C;border-radius:15px;font-weight:600;font-size:12.5px;padding:6px 13px;min-height:18px}
 QPushButton:hover{background:#343434;border-color:#4E4E4E}
 QPushButton:disabled{color:#6B6B6B;background:#232323;border-color:#2E2E2E}
 
-QPushButton#primary{background:#FFFFFF;color:#121212;border:1px solid #FFFFFF;border-radius:10px;font-weight:700}
+QPushButton#primary{background:#FFFFFF;color:#121212;border:1px solid #FFFFFF;border-radius:15px;font-weight:700}
 QPushButton#primary:hover{background:#E2E2E2;border-color:#E2E2E2}
 QPushButton#primary:disabled{background:#525252;color:#212121;border-color:#525252}
 
-QPushButton#pill{background:#2A2A2A;color:#DCDCDC;border:1px solid #3A3A3A;border-radius:14px;font-size:12px;font-weight:600;padding:4px 11px;min-height:18px}
+QPushButton#pill{background:#2A2A2A;color:#DCDCDC;border:1px solid #3A3A3A;border-radius:15px;font-size:12px;font-weight:600;padding:4px 11px;min-height:18px}
 QPushButton#pill:hover{background:#353535;color:#FFFFFF;border-color:#4B4B4B}
 
-QPushButton#ghosticon{background:transparent;color:#A8A8A8;border:none;border-radius:8px;padding:5px;min-width:28px;min-height:28px}
+QPushButton#ghosticon{background:transparent;color:#A8A8A8;border:none;border-radius:15px;padding:5px;min-width:28px;min-height:28px}
 QPushButton#ghosticon:hover{background:#2D2D2D;color:#FFFFFF}
 
-QPushButton#modeswitcher{background:transparent;color:#ECECEC;border:none;border-radius:8px;font-size:15px;font-weight:700;padding:5px 8px;text-align:left}
+QPushButton#modeswitcher{background:transparent;color:#ECECEC;border:none;border-radius:15px;font-size:15px;font-weight:700;padding:5px 8px;text-align:left}
 QPushButton#modeswitcher:hover{background:#262626}
 
 QPushButton#sendbtn{background:#FFFFFF;color:#121212;border:none;border-radius:15px;padding:0px;min-height:30px;max-height:30px;min-width:30px;max-width:30px}
@@ -139,30 +142,42 @@ QPushButton#sendbtn:hover{background:#DFDFDF}
 QPushButton#sendbtn:disabled{background:#4A4A4A}
 
 QPushButton#link{background:transparent;border:0;color:#93C5FD;padding:3px 7px;font-weight:600}
-QPushButton#link:hover{background:#2A2F38;border-radius:7px}
+QPushButton#link:hover{background:#2A2F38;border-radius:15px}
 
 QPushButton#danger{color:#FCA5A5;background:#351D20;border:1px solid #6E333B}
 QPushButton#danger:hover{background:#472328}
 
-QPushButton#killswitch{color:#FFFFFF;background:#DC2626;border:1px solid #B91C1C;font-weight:700;border-radius:9px}
+QPushButton#killswitch{color:#FFFFFF;background:#DC2626;border:1px solid #B91C1C;font-weight:700;border-radius:15px}
 QPushButton#killswitch:hover{background:#B91C1C}
 
-QPushButton#navbutton{font-size:13px;text-align:left;border:none;background:transparent;color:#D4D4D4;padding:6px 10px;font-weight:500;border-radius:8px}
+QPushButton#navbutton{font-size:13px;text-align:left;border:none;background:transparent;color:#D4D4D4;padding:6px 10px;font-weight:500;border-radius:15px}
 QPushButton#navbutton:hover{background:#242424;color:#FFFFFF}
 QPushButton#navbutton:checked{background:#2A2A2A;color:#FFFFFF;font-weight:600}
 
-QPushButton#recentitem{font-size:12.5px;text-align:left;border:none;background:transparent;color:#C8C8C8;padding:6px 10px;font-weight:400;border-radius:8px}
+QPushButton#recentitem{font-size:12.5px;text-align:left;border:none;background:transparent;color:#C8C8C8;padding:6px 10px;font-weight:400;border-radius:15px}
 QPushButton#recentitem:hover{background:#242424;color:#FFFFFF}
 QPushButton#recentitem:checked{background:#2A2A2A;color:#FFFFFF;font-weight:600}
 
-QPushButton#tilebtn{background:#2A2A2A;color:#E5E5E5;border:1px solid #383838;border-radius:12px;text-align:left;padding:12px;font-weight:600;font-size:12.5px}
+QPushButton#tilebtn{background:#2A2A2A;color:#E5E5E5;border:1px solid #383838;border-radius:15px;text-align:left;padding:12px;font-weight:600;font-size:12.5px}
 QPushButton#tilebtn:hover{background:#333333;border-color:#4B4B4B;color:#FFFFFF}
 
 QLineEdit,QPlainTextEdit,QComboBox,QSpinBox,QDoubleSpinBox,QListWidget,QTableWidget,QTreeWidget{
-    border:1px solid #3B3B3B;background:#1C1C1C;color:#ECECEC;padding:6px 8px;border-radius:8px;
+    border:1px solid #3B3B3B;background:#1C1C1C;color:#ECECEC;padding:6px 10px;border-radius:16px;
     selection-background-color:#3B82F6;selection-color:#FFFFFF
 }
-QComboBox QAbstractItemView{background:#262626;color:#ECECEC;border:1px solid #3E3E3E;selection-background-color:#383838;selection-color:#FFFFFF}
+QComboBox{padding:6px 4px 6px 13px;border-radius:17px}
+QComboBox:hover{background:#272727;border-color:#505050}
+QComboBox::drop-down{border:none;background:transparent;width:27px}
+QComboBox::down-arrow{image:url("__ICONS__/down.svg");width:15px;height:14px}
+SafeComboBox::down-arrow{image:none;border:none;width:0;height:0}
+QSpinBox::up-button,QDoubleSpinBox::up-button,QSpinBox::down-button,QDoubleSpinBox::down-button{background:transparent;border:none;width:29px;subcontrol-origin:border}
+QSpinBox::up-button,QDoubleSpinBox::up-button{subcontrol-position:top right;padding-top:3px}
+QSpinBox::down-button,QDoubleSpinBox::down-button{subcontrol-position:bottom right;padding-bottom:3px}
+QSpinBox::up-arrow,QDoubleSpinBox::up-arrow{image:url("__ICONS__/up.svg");width:13px;height:12px}
+QSpinBox::down-arrow,QDoubleSpinBox::down-arrow{image:url("__ICONS__/down.svg");width:13px;height:12px}
+QComboBox QLineEdit{background:transparent;border:none;padding:0}
+QComboBox QAbstractItemView::item{padding:8px 10px;border-radius:14px}
+QComboBox QAbstractItemView{padding:7px;border-radius:18px;background:#262626;color:#ECECEC;border:1px solid #3E3E3E;selection-background-color:#383838;selection-color:#FFFFFF}
 QLineEdit#composerinput{border:none;background:transparent;padding:6px 6px;font-size:13.5px;color:#ECECEC}
 QComboBox,QSpinBox,QDoubleSpinBox,QLineEdit{min-height:20px}
 QLineEdit:focus,QComboBox:focus,QPlainTextEdit:focus{border:1px solid #666666}
@@ -180,12 +195,12 @@ QScrollBar:vertical{width:8px;background:transparent}
 QScrollBar::handle:vertical{background:#3E3E3E;min-height:24px;border-radius:4px}
 QScrollBar::handle:vertical:hover{background:#555555}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical{height:0}
-QTabWidget::pane{border:1px solid #343434;border-radius:10px;background:#262626;padding:8px}
-QTabBar::tab{background:#1D1D1D;color:#9B9B9B;padding:7px 14px;border-top-left-radius:8px;border-top-right-radius:8px;margin-right:3px;font-weight:600}
-QTabBar::tab:selected{background:#262626;color:#FFFFFF;border:1px solid #343434;border-bottom:none}
+QTabWidget::pane{border:1px solid #343434;border-radius:22px;background:#262626;padding:10px}
+QTabBar::tab{background:#1D1D1D;color:#9B9B9B;padding:7px 14px;border-radius:15px;margin-right:4px;margin-bottom:6px;font-weight:600}
+QTabBar::tab:selected{background:#262626;color:#FFFFFF;border:1px solid #484848}
 QToolTip{background:#141414;border:1px solid #3A3A3A;padding:6px 9px;color:#ECECEC;border-radius:6px}
 QMessageBox{background:#242424;color:#ECECEC}
-"""
+""".replace("__ICONS__",Path(__file__).resolve().parent.as_posix())
 
 
 def svg_icon(name: str, color: str = "#D4D4D4", size: int = 18) -> QIcon:
@@ -257,6 +272,9 @@ def make_label(text: Any, size: float = 13.5, color: str = INK, weight: int = 40
     lbl = QLabel(str(text))
     lbl.setTextFormat(Qt.PlainText)
     lbl.setWordWrap(wrap)
+    if wrap or mono:
+        lbl.setTextInteractionFlags(Qt.TextSelectableByMouse | Qt.TextSelectableByKeyboard)
+        lbl.setCursor(Qt.IBeamCursor)
     fam = "'Cascadia Mono','Consolas',monospace" if mono else "'Segoe UI',sans-serif"
     lbl.setStyleSheet(f"font-family:{fam};color:{color};font-size:{size}px;font-weight:{weight};background:transparent;border:0;")
     return lbl
@@ -373,8 +391,158 @@ class ScrollSafeMixin:
             event.ignore()
 
 
+class RoundedMenu(QMenu):
+    """Qt retains keyboard navigation, dismissal and action dispatch."""
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowFlags(Qt.Popup | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setStyleSheet("""
+            QMenu{background:transparent;border:none;padding:16px;font-size:14px}
+            QMenu::item{padding:12px 30px;min-width:144px}
+            QMenu::separator{height:9px}
+        """)
+        self.fade = QPropertyAnimation(self,b"windowOpacity",self)
+        self.fade.setDuration(120)
+        self.fade.setStartValue(0.35)
+        self.fade.setEndValue(1.)
+        self.fade.setEasingCurve(QEasingCurve.OutCubic)
+
+    def showEvent(self,event):
+        super().showEvent(event)
+        if QApplication.isEffectEnabled(Qt.UI_AnimateMenu):
+            self.fade.start()
+
+    def keyPressEvent(self,event):
+        if event.key() in (Qt.Key_Home,Qt.Key_End):
+            choices=[a for a in self.actions() if a.isEnabled() and a.isVisible() and not a.isSeparator()]
+            if choices:
+                self.setActiveAction(choices[0 if event.key()==Qt.Key_Home else -1])
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+    def paintEvent(self,event):
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        panel=QRectF(self.rect()).adjusted(8.5,8.5,-8.5,-8.5)
+        p.setPen(Qt.NoPen)
+        for i in range(7,0,-1):
+            p.setBrush(QColor(0,0,0,3+(7-i)*2))
+            p.drawRoundedRect(panel.adjusted(-i,2-i,i,2+i),25+i,25+i)
+        p.setPen(QColor("#494949"))
+        p.setBrush(QColor("#292929"))
+        p.drawRoundedRect(panel,25,25)
+        for a in self.actions():
+            r=self.actionGeometry(a)
+            if r.isEmpty():
+                continue
+            y=r.center().y()
+            if a.isSeparator():
+                p.setPen(QColor("#404040"))
+                p.drawLine(r.left()+12,y,r.right()-12,y)
+                continue
+            if a==self.activeAction() or a.isChecked():
+                p.setPen(Qt.NoPen)
+                p.setBrush(QColor("#434343" if a==self.activeAction() else "#363636"))
+                p.drawRoundedRect(QRectF(r).adjusted(0,1,0,-1),17,17)
+            text=r.adjusted(14,0,-14,0)
+            if not a.icon().isNull():
+                a.icon().paint(p,text.left(),y-9,18,18)
+                text.adjust(29,0,0,0)
+            if a.isCheckable():
+                if a.isChecked():
+                    svg_icon("Check","#f7f7f7",18).paint(p,text.right()-17,y-9,18,18)
+                text.adjust(0,0,-28,0)
+            detail=a.property("detail")
+            if detail:
+                p.save()
+                font=p.font()
+                font.setPixelSize(12)
+                p.setFont(font)
+                p.setPen(QColor("#b6b6b6"))
+                p.drawText(text,Qt.AlignRight|Qt.AlignVCenter,detail)
+                text.adjust(0,0,-p.fontMetrics().horizontalAdvance(detail)-16,0)
+                p.restore()
+            p.setPen(QColor("#f3f3f3" if a.isEnabled() else "#909090"))
+            title=a.text().replace("&&","&")
+            p.drawText(text,Qt.AlignLeft|Qt.AlignVCenter,p.fontMetrics().elidedText(title,Qt.ElideRight,text.width()))
+        p.end()
+
+    def anchor(self, widget):
+        bounds=widget.screen().availableGeometry()
+        top=widget.mapToGlobal(QPoint(0,0))
+        size=self.sizeHint()
+        below=top.y()+widget.height()+12 if widget.property("composerPicker") else top.y()+widget.height()-2
+        if below+size.height()>bounds.bottom() and top.y()-size.height()>=bounds.top():
+            below=top.y()-size.height()-2
+        return QPoint(max(bounds.left(),min(top.x()-8,bounds.right()-size.width())),below)
+
+
 class SafeComboBox(ScrollSafeMixin, QComboBox):
-    pass
+    popup_menu=None
+
+    def __init__(self,*args):
+        super().__init__(*args)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setMaxVisibleItems(10)
+
+    def paintEvent(self,event):
+        super().paintEvent(event)
+        p=QPainter(self)
+        p.setRenderHint(QPainter.Antialiasing)
+        p.setPen(QPen(QColor("#e9e9e9" if self.underMouse() or self.popup_menu else "#ababab"),
+                      1.55,Qt.SolidLine,Qt.RoundCap,Qt.RoundJoin))
+        p.translate(self.width()-16,self.height()/2)
+        if self.popup_menu:
+            p.rotate(180)
+        p.drawPolyline(QPolygonF([QPointF(-4,-2),QPointF(0,2),QPointF(4,-2)]))
+        p.end()
+
+    def menu_detail(self,index):
+        return ""
+
+    def showPopup(self):
+        if not self.count() or self.popup_menu:
+            return
+        if self.count()*46+36 > self.screen().availableGeometry().height():
+            # Keep scrolling and type-to-search for large histories.
+            super().showPopup()
+            container=self.view().window()
+            path=QPainterPath()
+            path.addRoundedRect(QRectF(container.rect()),20,20)
+            container.setMask(QRegion(path.toFillPolygon().toPolygon()))
+            return
+        menu=self.popup_menu=RoundedMenu(self)
+        width=max(244,self.width()+16)
+        for i in range(self.count()):
+            label=self.itemText(i)
+            detail=self.menu_detail(i)
+            width=max(width,menu.fontMetrics().horizontalAdvance(label+detail)+112)
+            a=menu.addAction(self.itemIcon(i),label.replace("&","&&"))
+            a.setProperty("detail",detail)
+            a.setCheckable(True)
+            a.setChecked(i==self.currentIndex())
+            a.setEnabled(bool(self.model().flags(self.model().index(i,self.modelColumn(),self.rootModelIndex())) & Qt.ItemIsEnabled))
+            def select(checked=False,idx=i):
+                self.setCurrentIndex(idx)
+                self.activated.emit(idx)
+                self.textActivated.emit(self.itemText(idx))
+            a.triggered.connect(select)
+        menu.setFixedWidth(min(width,520,self.screen().availableGeometry().width()))
+        def closed():
+            self.popup_menu=None
+            self.update()
+            menu.deleteLater()
+        menu.aboutToHide.connect(closed)
+        menu.popup(menu.anchor(self))
+        self.update()
+
+    def hidePopup(self):
+        if self.popup_menu:
+            self.popup_menu.close()
+        super().hidePopup()
 
 
 class SafeSpinBox(ScrollSafeMixin, QSpinBox):

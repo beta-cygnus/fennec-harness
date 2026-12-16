@@ -408,11 +408,14 @@ class FennecHarnessBridge:
                 "model_id": data.get("policy_model", "unknown"),
                 "optimizer_model": data.get("optimizer_model", "unknown"),
                 "provider": "azure_openai",
-                "dataset": "public_text_cls (3 src -> 7 target)",
+                "dataset": "public_text_cls (same 7 datasets)" if data.get("transfer") == "cross_model" else "public_text_cls (3 src -> 7 target)",
+                "source_policy_model": data.get("source_policy_model", data.get("policy_model")),
+                "retrieval_profile": data.get("retrieval_profile", "NoMemory"),
+                "selector_mode": data.get("selector_mode", "deterministic"),
                 "config_hash": str(data.get("study_id", ""))[:16],
                 "parent_hash": str(data["source_rsi"].get("final_harness_hash", ""))[:16],
                 "final_hash": str(fs.get("final_harness_hash", ""))[:16],
-                "seed": 20261214,
+                "seed": data.get("seed", 20261214),
                 "sample_count": int(data.get("target_counts", {}).get("held_out", 0)),
                 "primary_metric": "target_full_sim_held_out_pct",
                 "seed_score_pct": before,
@@ -940,9 +943,10 @@ class FennecHarnessBridge:
     # --- 6. Evaluation & Human-Only Sealed Scorecards ---
 
     def get_evaluation_summary(self) -> Dict[str, Any]:
-        track_a_path = self.root / "experiments" / "runs" / "track_a_gpt-6.2-astra_complete.json"
+        track_a_path = max((self.root / "experiments" / "runs").glob("track_a_*_complete.json"),
+                           key=lambda p: p.stat().st_mtime_ns, default=None)
         live_ret_path = self.root / "experiments" / "runs" / "retrieval_live_finalists_gpt-6.2-astra.json"
-        track_a = json.loads(track_a_path.read_text(encoding="utf-8")) if track_a_path.exists() else None
+        track_a = json.loads(track_a_path.read_text(encoding="utf-8")) if track_a_path and track_a_path.is_file() else None
         live_ret = json.loads(live_ret_path.read_text(encoding="utf-8")) if live_ret_path.exists() else None
 
         # Strip per-example raw outputs from sealed data; return aggregate human-only scorecard summary ONLY
@@ -1099,8 +1103,6 @@ class FennecHarnessBridge:
         track = str(spec.get("track", "AgentHarness"))
         mode = str(spec.get("mode", "")).strip().lower()
         provider = str(spec.get("provider", "azure_openai" if mode == "live" else "offline_replay"))
-        if mode == "live" and provider == "offline_replay":
-            provider = "azure_openai"
         model_id = str(spec.get("model_id", "gpt-6.2-astra" if provider != "offline_replay" else "offline-replay-v1"))
         rounds = max(1, min(10, int(spec.get("rounds", 2))))
         proposals = max(1, min(5, int(spec.get("proposals", spec.get("proposals_per_round", 2)))))
@@ -1112,7 +1114,12 @@ class FennecHarnessBridge:
         patch_overrides = dict(spec.get("patch_overrides") or {})
 
         metered = (mode == "live") or (provider != "offline_replay")
-        uses_dense = track == "TextClsHarness" and retrieval_profile in {"dense_only", "hybrid_word_dense", "hybrid_char_dense", "hybrid_all"}
+        uses_dense = track == "TextClsHarness" and "dense_vector" in RETRIEVAL_PROFILES.get(retrieval_profile, {}).get("enabled_channels", [])
+        errors: List[str] = []
+        if (mode == "offline" and provider != "offline_replay") or (mode == "live" and provider == "offline_replay"):
+            errors.append("mode_provider_mismatch")
+        if track not in {"AgentHarness", "TextClsHarness"}:
+            errors.append("unknown_track")
 
         # Estimate calls & worst-case cost conservatively
         if track == "AgentHarness":
@@ -1133,7 +1140,36 @@ class FennecHarnessBridge:
                 "--model", model_id,
             ]
         else:
-            est_calls = 42 * (1 + rounds * proposals) + rounds
+            from fennec_harness.run_track_a import MODEL_PRICING, study_calls, study_seed, SIM_STRATEGIES
+            source_model = str(spec.get("source_policy_model") or "")
+            effort = spec.get("reasoning_effort", "low")
+            if effort not in ("low", "medium", "high"):
+                errors.append("invalid_reasoning_effort")
+            use_selector = spec.get("llm_selector") is True
+            strategy = str(spec.get("sim_strategy") or "")
+            if strategy and strategy not in SIM_STRATEGIES:
+                errors.append("unknown_sim_strategy")
+            uses_dense = uses_dense or strategy in SIM_STRATEGIES[1:]
+            cases = int(spec.get("cases_per_dataset", 1))
+            if cases not in range(7):
+                errors.append("invalid_cases_per_dataset")
+            if retrieval_profile not in RETRIEVAL_PROFILES:
+                errors.append("unknown_retrieval_profile")
+            if metered:
+                if provider != "azure_openai":
+                    errors.append("track_a_requires_azure_openai")
+                if any(m not in MODEL_PRICING for m in (model_id, source_model or model_id, spec.get("optimizer_model", "gpt-6.2-sol"))):
+                    errors.append("unknown_deployment_or_missing_pricing")
+                if source_model == model_id:
+                    errors.append("choose_distinct_policy_models")
+                try:
+                    study_seed(retrieval_profile, patch_overrides)
+                except (ValueError, TypeError) as exc:
+                    errors.append(str(exc))
+            n = cases or 6
+            est_calls = study_calls((7 if source_model else 3) * n, 7 * n, rounds, proposals, use_selector, strategy) if metered else 0
+            if est_calls > int(owner["conservative_resource_caps"]["max_calls_per_run"]):
+                errors.append("study_exceeds_call_cap_reduce_cases_rounds_or_proposals")
             est_cost = 0.0 if not metered else round(est_calls * 0.0055, 4)
             cmd = [
                 sys.executable, "-m", "fennec_harness.cli",
@@ -1147,9 +1183,17 @@ class FennecHarnessBridge:
                 "--rounds", str(rounds),
                 "--proposals", str(proposals),
                 "--workers", str(workers),
+                "--cases-per-dataset", str(cases),
+                "--seed", str(seed),
+                *(["--reasoning-effort", effort] if MODEL_PRICING.get(model_id, {}).get("supports_reasoning_effort") else []),
+                "--retrieval-profile", retrieval_profile,
+                "--patch-json", json.dumps(patch_overrides, sort_keys=True, separators=(",", ":")),
+                *(["--source-policy-model", source_model] if source_model else []),
+                *(["--sim-strategy", strategy] if strategy else []),
+                *(["--llm-selector"] if use_selector else []),
+                *(["--live-approved"] if spec.get("live_approved") is True else []),
             ]
 
-        errors: List[str] = []
         if patch_overrides:
             ok_p, p_reasons = DEFAULT_MUTATION_REGISTRY.validate_patch(
                 patch_overrides,
@@ -1187,6 +1231,8 @@ class FennecHarnessBridge:
 
         # Compute parent diff against current harness_defaults
         parent_cfg = cfg["harness_defaults"] if track == "AgentHarness" else RETRIEVAL_PROFILES.get(retrieval_profile, {}).get("defaults", {})
+        if track == "TextClsHarness" and metered and retrieval_profile in RETRIEVAL_PROFILES:
+            parent_cfg = study_seed(retrieval_profile, {})
         effective_cfg = deep_merge(parent_cfg, patch_overrides)
         parent_diff = {
             k: {"parent": parent_cfg.get(k), "candidate": effective_cfg.get(k)}
@@ -1206,7 +1252,8 @@ class FennecHarnessBridge:
                 "metered": metered,
                 "data_destination": "Local PC only (zero network, $0)" if not metered else f"Authorized Azure endpoint ({provider})",
                 "estimated_calls": est_calls,
-                "max_reserved_cost_usd": est_cost,
+                "estimated_cost_usd": est_cost,
+                "max_reserved_cost_usd": est_cost,  # Legacy API name. Calls reserve individually.
                 "budget_remaining_day_usd": budget["remaining_day_usd"],
                 "per_run_cap_usd": budget["per_run_cap_usd"],
                 "stop_conditions": [
@@ -1250,7 +1297,7 @@ class FennecHarnessBridge:
 
         prev_check = self.preview_experiment(spec)
         if not prev_check["valid"]:
-            return _sanitize_obj({"launched": False, "error": "validation_failed", "reasons": prev_check["validation_errors"]})
+            return _sanitize_obj({"launched": False, "error": "validation_failed", "reasons": prev_check["validation_errors"] + prev_check["guardrail_blocks"]})
         if not prev_check["guardrails_passed"]:
             return _sanitize_obj({"launched": False, "error": "guardrails_blocked", "reasons": prev_check["guardrail_blocks"]})
 

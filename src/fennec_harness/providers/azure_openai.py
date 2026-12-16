@@ -79,6 +79,8 @@ class AzureOpenAIProvider:
         if self.cost_in_per_1k is None or self.cost_out_per_1k is None:
             return None
         est_in = max(1, sum(len(json.dumps(m, ensure_ascii=False)) for m in request.messages) // 3)
+        if self.cfg.get("strict_study"):
+            est_in = 128 + sum(len(json.dumps(m,ensure_ascii=False).encode("utf-8")) for m in request.messages)
         est_out = max(1, int(request.max_output_tokens))
         return (est_in / 1000.0) * float(self.cost_in_per_1k) + (est_out / 1000.0) * float(self.cost_out_per_1k)
 
@@ -174,7 +176,7 @@ class AzureOpenAIProvider:
         except urllib.error.HTTPError as exc:
             err = redact_secrets(exc.read().decode("utf-8", errors="replace"))
             # Handle newer Azure OpenAI models (o-series / gpt-5*) requiring max_completion_tokens or default temperature
-            if exc.code == 400 and any(k in err for k in ("max_completion_tokens", "temperature", "reasoning_effort", "response_format")):
+            if not self.cfg.get("strict_study") and exc.code == 400 and any(k in err for k in ("max_completion_tokens", "temperature", "reasoning_effort", "response_format")):
                 retry_payload = dict(payload)
                 if "max_completion_tokens" in err and "max_tokens" in retry_payload:
                     retry_payload["max_completion_tokens"] = retry_payload.pop("max_tokens")
@@ -208,6 +210,8 @@ class AzureOpenAIProvider:
         usage_raw = raw.get("usage", {})
         in_tok = int(usage_raw.get("prompt_tokens", 0))
         out_tok = int(usage_raw.get("completion_tokens", 0))
+        if self.cfg.get("strict_study") and (in_tok <= 0 or "completion_tokens" not in usage_raw):
+            raise RuntimeError("Missing Azure usage for study request")
         actual_cost = 0.0
         if self.cost_in_per_1k is not None and self.cost_out_per_1k is not None:
             actual_cost = (in_tok / 1000.0) * float(self.cost_in_per_1k) + (out_tok / 1000.0) * float(self.cost_out_per_1k)

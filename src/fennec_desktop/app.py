@@ -1,24 +1,4 @@
-"""1-for-1 OpenAI ChatGPT / Codex Desktop UI Shell for Fennec Harness.
-
-Matched directly to the updated 2026 ChatGPT / Codex Windows desktop screenshots:
-- Left Sidebar (`#171717`, `236px`):
-  - Top-left Mode Dropdown (`Fennec ▾`):
-    1. `Fennec`        — Run, inspect, and evolve (clean Codex sidebar + Recents)
-    2. `Harness Lab`   — Extra dropdown item exposing SIM Explorer, Retrieval Lab,
-                         Evaluation & Sealed, Models & Budgets, Controls & Safety, Pipeline, Builder, Diffs
-    3. `Local Tools`   — All 10 preserved Neon modules in isolated side-by-side state
-  - Top-right `≡` filter & `🔍` Command Palette (`Ctrl+K`)
-  - Primary icon items (`New experiment`, `Thread & Home`, `Runs & Diffs`, `Live Pipeline`, `Retrieval Lab`, `More`)
-  - `Projects ›` (trusted repo root switcher) + `Recents` (live clickable run history)
-  - Bottom workspace status footer with `?` (F1) and `⚙` (Controls)
-- Center Matte Canvas (`#212121`):
-  - Slim top header (`Fennec · <view> ▾` + `OFFLINE SAFE $0` pill + `↻` + `◫` Context Card + `+` Quick Lab Tiles)
-  - Floating Right Context Panel (`Outputs / Subagents / Sources` — Screenshot 4) & Quick Lab Launcher (`+ New tab` 2x2 tiles — Screenshot 3)
-  - Floating `Search Fennec` Command Palette Modal (`Ctrl+K` — Screenshot 5)
-
-All guardrails, read-only SQLite bridge, evolution-proof controls, Persistent Mode close-guard,
-stale async generation guard, and isolated Neon Local Tools remain 100% intact.
-"""
+"""Fennec desktop shell with separate thread, lab and local workspaces."""
 
 from __future__ import annotations
 
@@ -45,7 +25,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMainWindow,
-    QMenu,
     QMessageBox,
     QProgressBar,
     QPushButton,
@@ -96,7 +75,7 @@ from fennec_desktop.theme import (
 
 # Canonical 10 Fennec screens (Ctrl+1..Ctrl+9, Ctrl+0)
 FENNEC_SCREEN_META: List[Tuple[str, str, str, str]] = [
-    ("Home", "Thread & Home", "Home", "Main Fennec thread, loop diagram & $0 command composer"),
+    ("Home", "Fennec", "Home", "Local command threads"),
     ("Builder", "New experiment", "Builder", "Configure, preview cost, and launch offline or gated live runs"),
     ("Pipeline", "Live Pipeline", "Pipeline", "8-stage verified execution graph, logs & pause/cancel"),
     ("History", "Runs & Diffs", "History", "Immutable run history, parent/child diff & confounder audit"),
@@ -111,15 +90,6 @@ FENNEC_SCREEN_META: List[Tuple[str, str, str, str]] = [
 FENNEC_SCREEN_ORDER: List[str] = [k for k, _, _, _ in FENNEC_SCREEN_META]
 SCREEN_LABEL_MAP: Dict[str, str] = {k: title for k, title, _, _ in FENNEC_SCREEN_META}
 SCREEN_ICON_MAP: Dict[str, str] = {k: ic for k, _, ic, _ in FENNEC_SCREEN_META}
-
-# Codex-style slim primary items when in `Fennec` mode (matching Screenshot 3)
-CODEX_PRIMARY_ITEMS: List[Tuple[str, str, str]] = [
-    ("Builder", "New experiment", "Builder"),
-    ("Home", "Thread & Home", "Home"),
-    ("Pipeline", "Live Pipeline", "Pipeline"),
-    ("History", "Runs & Diffs", "History"),
-    ("Retrieval", "Retrieval Lab", "Retrieval"),
-]
 
 # Extra dropdown item `Harness Lab` exposes every deep research & governance screen directly
 HARNESS_LAB_ITEMS: List[Tuple[str, str, str]] = [
@@ -160,77 +130,7 @@ def discover_tutorial_path(explicit: Optional[str] = None, fennec_root: Optional
     return candidates[0] if candidates else Path("Fennec-Tutorial.html")
 
 
-class _ModePopupRow(QFrame):
-    """Uniform fixed-height clickable row inside the top-left mode dropdown."""
-
-    def __init__(self, title: str, subtitle: str, is_current: bool, on_click: Callable[[], None]) -> None:
-        super().__init__()
-        self._on_click = on_click
-        self.setCursor(Qt.PointingHandCursor)
-        self.setObjectName("modepoprow")
-        self.setFixedHeight(44)
-        bg = "#323232" if is_current else "transparent"
-        self.setStyleSheet(
-            f"QFrame#modepoprow{{background:{bg};border:none;border-radius:9px;}}"
-            "QFrame#modepoprow:hover{background:#363636;}"
-        )
-        chk_lbl = QLabel()
-        chk_lbl.setFixedSize(16, 16)
-        chk_lbl.setStyleSheet("background:transparent;border:none;")
-        if is_current:
-            chk_lbl.setPixmap(svg_icon("Check", "#ECECEC", 15).pixmap(15, 15))
-        ly = hrow(
-            vcol(
-                make_label(title, 13, "#FFFFFF", 650, wrap=False),
-                make_label(subtitle, 11.5, "#9A9A9A", 400, wrap=False),
-                gap=1,
-            ),
-            1,
-            chk_lbl,
-            gap=8,
-        )
-        ly.setContentsMargins(10, 5, 10, 5)
-        self.setLayout(ly)
-
-    def mousePressEvent(self, event: Any) -> None:
-        self._on_click()
-        super().mousePressEvent(event)
-
-
-class _ModeDropdownPopup(QFrame):
-    """Exact 1-for-1 tight replica of Screenshot 2's top-left `Codex ▾` floating switcher card
-    with the extra `Harness Lab` item for SIM Explorer, Models & Budgets, Retrieval, Evaluation & Controls."""
-
-    def __init__(self, active_mode: str, on_select: Callable[[str], None], parent: Optional[QWidget] = None) -> None:
-        super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
-        self.setAttribute(Qt.WA_TranslucentBackground, True)
-        self.setStyleSheet("background:transparent;border:none;")
-
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.setSpacing(0)
-
-        card_f = QFrame()
-        card_f.setObjectName("popover")
-        card_f.setStyleSheet("QFrame#popover{background:#262626;border:1px solid #3C3C3C;border-radius:12px;}")
-        ly = make_layout(True, 2, 6)
-
-        modes = [
-            ("fennec", "Fennec", "Run, inspect, and evolve"),
-            ("lab", "Harness Lab", "SIM, Models, Retrieval & Controls"),
-            ("neon", "Local Tools", "Preserved Neon modules (isolated)"),
-        ]
-        for key, title, sub in modes:
-            row = _ModePopupRow(title, sub, key == active_mode, lambda k=key: (self.close(), on_select(k)))
-            ly.addWidget(row)
-
-        card_f.setLayout(ly)
-        outer.addWidget(card_f)
-        self.setFixedSize(256, 3 * 44 + 2 * 2 + 12)
-
-
 class _CommandPaletteDialog(QDialog):
-    """Exact 1-for-1 replica of Screenshot 5's `Search ChatGPT` floating modal (`Ctrl+K`)."""
 
     def __init__(self, win: "FennecMainWindow") -> None:
         super().__init__(win)
@@ -238,7 +138,7 @@ class _CommandPaletteDialog(QDialog):
         self.setWindowFlags(Qt.Dialog | Qt.FramelessWindowHint)
         self.setModal(True)
         self.resize(620, 460)
-        self.setStyleSheet("QDialog{background:#222222;border:1px solid #3C3C3C;border-radius:16px;}")
+        self.setStyleSheet("QDialog{background:#222222;border:1px solid #3C3C3C;border-radius:25px;}")
 
         self._category: str = "All"
         outer = make_layout(True, 0, 0)
@@ -248,7 +148,7 @@ class _CommandPaletteDialog(QDialog):
         top.setContentsMargins(16, 12, 12, 10)
         self._search = QLineEdit()
         self._search.setObjectName("composerinput")
-        self._search.setPlaceholderText("Search Fennec runs, Harness Lab screens, or actions…")
+        self._search.setPlaceholderText("Search threads, runs, tools and actions…")
         self._search.textChanged.connect(self._render_results)
         close_b = btn("×", self.reject, "ghosticon")
         top.addWidget(self._search, 1)
@@ -305,7 +205,7 @@ class _CommandPaletteDialog(QDialog):
             b = QPushButton()
             b.setCursor(Qt.PointingHandCursor)
             b.setStyleSheet(
-                "QPushButton{background:transparent;border:none;border-radius:8px;padding:6px 10px;text-align:left;}"
+                "QPushButton{background:transparent;border:none;border-radius:15px;padding:6px 10px;text-align:left;}"
                 "QPushButton:hover{background:#303030;}"
             )
             rl = hrow(make_label(label_txt, 13, "#ECECEC", 500), 1, make_label(right_hint, 11.5, "#8A8A8A", 400, mono=True))
@@ -320,7 +220,8 @@ class _CommandPaletteDialog(QDialog):
         # Quick Actions
         if self._category in ("All", "Actions"):
             actions = [
-                ("Builder", "New experiment", "Ctrl+N", lambda: self.win.navigate("Builder")),
+                ("Home","New thread","Ctrl+N",self.win.new_thread),
+                ("Builder", "New experiment", "Ctrl+2", lambda: self.win.navigate("Builder")),
                 ("Folder", "Open Fennec root folder…", "Ctrl+O", self.win._choose_fennec_root_dialog),
                 ("Play", "Replay offline ($0)", "$0 local", lambda: (self.win.navigate("Home"), self.win.screens["Home"]._quick_offline_replay())),
                 ("Help", "Open Interactive Tutorial", "F1", self.win.open_tutorial),
@@ -331,6 +232,10 @@ class _CommandPaletteDialog(QDialog):
                 for ic, lbl, sh, fn in shown:
                     _row(ic, lbl, sh, fn)
 
+        if self._category == "All":
+            for thread in self.win.screens["Home"].threads:
+                if _matches(" ".join(m.get("text",m.get("title","")) for m in thread)):
+                    _row("Home", short_text(thread[0]["text"],44),"Thread",lambda t=thread:self.win.open_thread(t))
         # Harness Lab Screens
         if self._category in ("All", "Lab"):
             lab_rows = [m for m in FENNEC_SCREEN_META if _matches(m[1] + " " + m[3])]
@@ -367,7 +272,6 @@ class _CommandPaletteDialog(QDialog):
 
 
 class FennecMainWindow(QMainWindow):
-    """1-for-1 ChatGPT / Codex Desktop UI Shell hosting all 10 Fennec screens + 10 isolated Neon modules."""
 
     def __init__(
         self,
@@ -407,13 +311,17 @@ class FennecMainWindow(QMainWindow):
         self.root_generation: int = 0
         self._latest_health: Dict[str, Any] = {}
         self._cached_runs: List[Dict[str, Any]] = []
-        self._fennec_nav_btns: Dict[str, QPushButton] = {}
         self._lab_nav_btns: Dict[str, QPushButton] = {}
         self._neon_nav_btns: Dict[str, QPushButton] = {}
         self._neon_host: Optional[NeonLocalToolsHost] = None
         self._shortcuts: List[QShortcut] = []
-        self._right_panel_mode: str = "context"  # "none" | "context" (Screenshot 4) | "tiles" (Screenshot 3)
 
+        self._last_lab = "Pipeline"
+        self.setStyleSheet("""
+            QPushButton#navbutton,QPushButton#recentitem{font-size:14px;font-weight:400;padding:6px 10px;border-radius:15px;text-align:left;color:#dedede;background:transparent;border:none}
+            QPushButton#navbutton:hover,QPushButton#recentitem:hover{background:#242424}
+            QPushButton#navbutton:checked{background:#303030}
+        """)
         self._build_chrome()
         self._build_screens()
         self._wire_shortcuts()
@@ -432,69 +340,50 @@ class FennecMainWindow(QMainWindow):
         outer.setSpacing(0)
 
         # =====================================================================
-        # LEFT SIDEBAR (`#171717`, 236px) — 1-for-1 ChatGPT / Codex Layout
         # =====================================================================
         side = make_layout(True, 6, (10, 10, 10, 10))
 
-        # Top Row: `Fennec ▾` Mode Dropdown + `≡` Filter + `🔍` Command Palette
-        self.mode_dropdown_btn = QPushButton("Fennec  ▾")
+        self.mode_dropdown_btn = QPushButton("Fennec")
         self.mode_dropdown_btn.setObjectName("modeswitcher")
         self.mode_dropdown_btn.setCursor(Qt.PointingHandCursor)
         self.mode_dropdown_btn.setToolTip("Switch between Fennec, Harness Lab (SIM/Models/Retrieval/Safety), and Local Tools")
         self.mode_dropdown_btn.clicked.connect(self._show_mode_dropdown)
 
-        filter_btn = btn("", lambda: self.navigate("History"), "ghosticon", "Filter")
-        filter_btn.setToolTip("Filter runs & diffs (Ctrl+4)")
-        search_btn = btn("", self.open_command_palette, "ghosticon", "Search")
-        search_btn.setToolTip("Search Fennec runs, Harness Lab & commands (Ctrl+K)")
-
-        side.addLayout(hrow(self.mode_dropdown_btn, 1, filter_btn, search_btn, gap=2))
-
-        # Stacked Sidebar Navigation:
-        #   index 0 = `Fennec` mode (clean Codex primary items + More + Projects › + Recents)
-        #   index 1 = `Harness Lab` mode (the extra dropdown item showing ALL extra Fennec screens!)
-        #   index 2 = `Local Tools` mode (all 10 isolated original Neon modules)
+        self.mode_dropdown_btn.setIcon(svg_icon("ChevronDown", "#aaa", 14))
+        self.mode_dropdown_btn.setLayoutDirection(Qt.RightToLeft)
+        self.mode_dropdown_btn.setStyleSheet("QPushButton{font-size:16px;font-weight:600;background:transparent;border:0;padding:7px;border-radius:15px}QPushButton:hover{background:#303030}")
+        side.addLayout(hrow(self.mode_dropdown_btn,1))
         self.nav_stack = QStackedWidget()
-        self.nav_stack.setStyleSheet("background:transparent;")
+        self.nav_stack.setStyleSheet("QStackedWidget{background:transparent;}")
 
         # --- Index 0: Clean Codex `Fennec` Sidebar ---
         f_scroll = QScrollArea()
         f_scroll.setWidgetResizable(True)
         f_scroll.setFrameShape(QFrame.NoFrame)
-        f_scroll.setStyleSheet("background:transparent;")
+        f_scroll.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         f_inner = QWidget()
-        f_inner.setStyleSheet("background:transparent;")
+        f_inner.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         f_ly = make_layout(True, 2, (0, 2, 0, 4))
 
-        for key, title, ic in CODEX_PRIMARY_ITEMS:
-            b = btn(f"  {title}", lambda _=False, k=key: self.navigate(k), "navbutton")
-            b.setCheckable(True)
-            b.setFixedHeight(32)
-            b.setIconSize(QSize(15, 15))
-            b.setIcon(svg_icon(ic, "#BDBDBD", 15))
-            self._fennec_nav_btns[key] = b
-            f_ly.addWidget(b)
-
-        # `More` button (exact match of Screenshot 1-5 `⊞ More` -> opens Harness Lab menu!)
-        self._more_btn = btn("  More", self._show_more_menu, "navbutton")
-        self._more_btn.setFixedHeight(32)
-        self._more_btn.setIconSize(QSize(15, 15))
-        self._more_btn.setIcon(svg_icon("Grid", "#BDBDBD", 15))
-        self._more_btn.setToolTip("Access SIM Explorer, Models & Budgets, Evaluation & Sealed, Controls & Safety, and Local Tools")
-        f_ly.addWidget(self._more_btn)
-
-        f_ly.addSpacing(10)
-        # `Projects ›` clickable root switcher (exact match of Screenshot 1-5 `Projects ›`)
-        self.projects_btn = btn("Projects  ›", self._choose_fennec_root_dialog, "navbutton")
-        self.projects_btn.setFixedHeight(28)
-        self.projects_btn.setStyleSheet(
-            "QPushButton{font-size:12px;text-align:left;border:none;background:transparent;color:#9B9B9B;padding:4px 10px;font-weight:600;border-radius:7px;}"
-            "QPushButton:hover{background:#242424;color:#ECECEC;}"
-        )
+        for text,icon,handler,tip in [
+            ("New thread","Builder",self.new_thread,"Ctrl+N"),
+            ("Search","Search",self.open_command_palette,"Ctrl+K"),
+        ]:
+            button = btn("  "+text,handler,"navbutton",icon)
+            button.setToolTip(tip)
+            button.setFixedHeight(38)
+            f_ly.addWidget(button)
+        f_ly.addSpacing(23)
+        f_ly.addWidget(make_label("   Project",12,"#999999",500))
+        self.projects_btn = btn("", self._choose_fennec_root_dialog, "navbutton", "Folder")
+        self.projects_btn.setFixedHeight(36)
         f_ly.addWidget(self.projects_btn)
-
-        f_ly.addSpacing(6)
-        f_ly.addWidget(make_label("  Recents", 11.5, "#7E7E7E", 600))
+        f_ly.addSpacing(20)
+        f_ly.addWidget(make_label("   Threads",12,"#999999",500))
+        self.thread_list = make_layout(True,2,0)
+        f_ly.addLayout(self.thread_list)
+        f_ly.addSpacing(20)
+        f_ly.addWidget(make_label("   Recent runs",12,"#999999",500))
         self._recents_container = QWidget()
         self._recents_container.setStyleSheet("background:transparent;")
         self._recents_layout = make_layout(True, 1, (0, 2, 0, 2))
@@ -508,9 +397,9 @@ class FennecMainWindow(QMainWindow):
         l_scroll = QScrollArea()
         l_scroll.setWidgetResizable(True)
         l_scroll.setFrameShape(QFrame.NoFrame)
-        l_scroll.setStyleSheet("background:transparent;")
+        l_scroll.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         l_inner = QWidget()
-        l_inner.setStyleSheet("background:transparent;")
+        l_inner.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         l_ly = make_layout(True, 2, (0, 4, 0, 4))
         l_ly.addWidget(make_label("  HARNESS LAB", 10.5, "#7E7E7E", 700))
         l_ly.addSpacing(2)
@@ -536,9 +425,9 @@ class FennecMainWindow(QMainWindow):
         n_scroll = QScrollArea()
         n_scroll.setWidgetResizable(True)
         n_scroll.setFrameShape(QFrame.NoFrame)
-        n_scroll.setStyleSheet("background:transparent;")
+        n_scroll.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         n_inner = QWidget()
-        n_inner.setStyleSheet("background:transparent;")
+        n_inner.setStyleSheet("QWidget{background:transparent;} QPushButton:hover{background:#262626} QPushButton:checked{background:#303030}")
         n_ly = make_layout(True, 2, (0, 4, 0, 4))
         for group_title, names in NEON_NAV_GROUPS:
             n_ly.addSpacing(6)
@@ -561,9 +450,8 @@ class FennecMainWindow(QMainWindow):
         self.nav_stack.addWidget(n_scroll)  # 2
         side.addWidget(self.nav_stack, 1)
 
-        # Bottom Sidebar Footer (1-for-1 match of Screenshots 1-5: pink/mint dot + user/budget + `?` + `⚙`)
-        self.sidebar_dot = avatar_badge("F", "#C084FC", "#171717", 20)
-        self.sidebar_status_lbl = make_label("fennec · $24.29", 12, "#BDBDBD", 500)
+        self.sidebar_dot = avatar_badge("F", "#D6D6D6", "#171717", 26)
+        self.sidebar_status_lbl = make_label("Connecting…", 12, "#BDBDBD", 500)
         help_foot_btn = btn("", self.open_tutorial, "ghosticon", "Help")
         help_foot_btn.setToolTip("Interactive 20-Lesson Field Guide (F1)")
         cfg_foot_btn = btn("", lambda: self.navigate("Automation"), "ghosticon", "SettingsGear")
@@ -571,7 +459,8 @@ class FennecMainWindow(QMainWindow):
         side.addLayout(hrow(self.sidebar_dot, self.sidebar_status_lbl, 1, help_foot_btn, cfg_foot_btn, gap=6))
 
         nav_frame = wrap_frame(side, "nav")
-        nav_frame.setFixedWidth(236)
+        nav_frame.setFixedWidth(256)
+        self.sidebar = nav_frame
         outer.addWidget(nav_frame)
 
         # =====================================================================
@@ -579,29 +468,33 @@ class FennecMainWindow(QMainWindow):
         # =====================================================================
         right_shell = make_layout(True, 0, 0)
 
-        # Top Slim Header (`Build a continual self-improvement harness ▾    [OFFLINE $0] [↻] [◫] [+]`)
-        self.crumb_btn = QPushButton("Thread && Home  ▾")
+        self.crumb_btn = QPushButton("Thread && Home")
+        self.crumb_btn.setIcon(svg_icon("ChevronDown", "#aaa", 14))
+        self.crumb_btn.setLayoutDirection(Qt.RightToLeft)
         self.crumb_btn.setCursor(Qt.PointingHandCursor)
         self.crumb_btn.setStyleSheet(
-            "QPushButton{background:transparent;color:#ECECEC;border:none;border-radius:8px;font-size:13.5px;font-weight:600;padding:4px 8px;text-align:left;}"
+            "QPushButton{background:transparent;color:#ECECEC;border:none;border-radius:15px;font-size:13.5px;font-weight:600;padding:4px 8px;text-align:left;}"
             "QPushButton:hover{background:#2B2B2B;}"
         )
-        self.crumb_btn.clicked.connect(self._show_more_menu)
-        self.crumb_lbl = self.crumb_btn  # keep compatibility attribute
-
-        self.toast_lbl = make_label("", 12, TEAL, 500)
-        self.mode_pill = badge("OFFLINE SAFE $0", "good")
+        self.crumb_btn.clicked.connect(self._show_mode_dropdown)
+        self.crumb_btn.setToolTip("Switch workspace")
+        self.crumb_lbl = self.crumb_btn
+        self.crumb_btn.setMaximumWidth(260)
+        self.toast_lbl = make_label("", 12, "#ccc", 500)
+        self.toast_lbl.setMaximumWidth(200)
+        self.mode_pill = badge("OFFLINE", "gray")
+        self.mode_pill.setToolTip("Current engine policy")
+        self.collapse = btn("",self.toggle_sidebar,"ghosticon","PanelRight")
+        self.collapse.setToolTip("Toggle sidebar (Ctrl+B)")
+        self.panel_button = btn("",lambda:self._toggle_right_panel("context"),"ghosticon","Sliders")
+        self.panel_button.setToolTip("Run details and sources")
         refresh_b = btn("", self.refresh_current, "ghosticon", "Refresh")
-        refresh_b.setToolTip("Refresh view (F5)")
-        ctx_panel_b = btn("", lambda: self._toggle_right_panel("context"), "ghosticon", "Sliders")
-        ctx_panel_b.setToolTip("Toggle Outputs / Subagents / Sources panel")
-        tiles_panel_b = btn("", lambda: self._toggle_right_panel("tiles"), "ghosticon", "PanelRight")
-        tiles_panel_b.setToolTip("Toggle Harness Lab Quick Launcher split pane")
-
-        top_bar = hrow(self.crumb_btn, 1, self.toast_lbl, self.mode_pill, refresh_b, ctx_panel_b, tiles_panel_b, gap=6)
+        refresh_b.setToolTip("Refresh (F5)")
+        top_bar = hrow(self.collapse,self.crumb_btn,1,self.toast_lbl,self.mode_pill,refresh_b,self.panel_button,gap=5)
         top_bar.setContentsMargins(16, 7, 14, 7)
         top_frame = wrap_frame(top_bar, "bar")
-        top_frame.setFixedHeight(44)
+        top_frame.setFixedHeight(54)
+        top_frame.setStyleSheet("QFrame#bar{border:0;background:#212121}")
         right_shell.addWidget(top_frame)
 
         # Horizontal split: Center Workspace Stack + Right Floating Context / Lab Pane
@@ -621,6 +514,7 @@ class FennecMainWindow(QMainWindow):
 
         self._right_panel = self._build_right_panel()
         mid_row.addWidget(self._right_panel)
+        self._right_panel.hide()
 
         right_shell.addLayout(mid_row, 1)
         outer.addLayout(right_shell, 1)
@@ -628,14 +522,6 @@ class FennecMainWindow(QMainWindow):
         self._update_projects_label()
 
     def _build_right_panel(self) -> QFrame:
-        """Dual-mode Right Panel:
-        - Mode 0 ('context', Screenshot 4): Floating `Outputs / Subagents / Sources` dark card!
-        - Mode 1 ('tiles', Screenshot 3): `+ New tab` search bar + 2x2 quick launcher tiles!
-        """
-        self._right_stack = QStackedWidget()
-        self._right_stack.setStyleSheet("background:transparent;")
-
-        # --- Page 0: Screenshot 4 Floating `Outputs / Subagents / Sources` Card ---
         ctx_page = QWidget()
         ctx_page.setStyleSheet("background:transparent;")
         cpl = make_layout(True, 0, (10, 14, 14, 14))
@@ -646,42 +532,26 @@ class FennecMainWindow(QMainWindow):
 
         # Outputs section
         fl.addLayout(hrow(make_label("Outputs", 12, "#9B9B9B", 600), 1, btn("+", lambda: self.navigate("Builder"), "ghosticon")))
-        self._ctx_output_lbl = make_label("hybrid_word_dense_minmax · 69.05%", 12.5, "#DCDCDC", 500, wrap=True)
+        self._ctx_output_lbl = make_label("Checking latest run…", 12.5, "#DCDCDC", 500, wrap=True)
         fl.addWidget(self._ctx_output_lbl)
 
         fl.addWidget(hr())
-        # Subagents section (4 colored dots + status — exact match of Screenshot 4!)
-        fl.addWidget(make_label("Subagents", 12, "#9B9B9B", 600))
-        dots_row = hrow(
-            avatar_badge("L", "#38BDF8", "#0F172A", 18),
-            avatar_badge("A", "#F472B6", "#0F172A", 18),
-            avatar_badge("M", "#4ADE80", "#0F172A", 18),
-            avatar_badge("R", "#FBBF24", "#0F172A", 18),
-            gap=5,
-        )
-        self._ctx_subagents_lbl = make_label("4 ready", 12, "#BDBDBD", 500)
-        dots_row.addWidget(self._ctx_subagents_lbl)
-        dots_row.addStretch(1)
-        fl.addLayout(dots_row)
-
+        fl.addWidget(make_label("Workers",12,"#aaa",600))
+        self._ctx_subagents_lbl = make_label("Checking…",13,"#ccc")
+        fl.addWidget(self._ctx_subagents_lbl)
         fl.addWidget(hr())
-        # Sources section
-        fl.addLayout(hrow(make_label("Sources", 12, "#9B9B9B", 600), 1, btn("+", self._choose_fennec_root_dialog, "ghosticon")))
-        self._ctx_sources_box = QWidget()
-        self._ctx_sources_box.setStyleSheet("background:transparent;")
-        self._ctx_sources_ly = make_layout(True, 4, 0)
-        self._ctx_sources_box.setLayout(self._ctx_sources_ly)
-        fl.addWidget(self._ctx_sources_box)
+        fl.addWidget(make_label("Sources",12,"#aaa",600))
+        self._ctx_sources_ly = make_layout(True,4,0)
+        fl.addLayout(self._ctx_sources_ly)
         fl.addWidget(btn("View all runs →", lambda: self.navigate("History"), "link"))
-
         fl.addWidget(hr())
         # Compact Budget & Safety footer inside floating card
-        self._ctx_budget_lbl = make_label("Budget: $0.71 / $25.00", 11.5, "#9B9B9B", 500, mono=True)
+        self._ctx_budget_lbl = make_label("Checking budget…", 11.5, "#9B9B9B", 500, mono=True)
         self._ctx_budget_bar = QProgressBar()
         self._ctx_budget_bar.setRange(0, 1000)
         self._ctx_budget_bar.setValue(0)
         self._ctx_budget_bar.setTextVisible(False)
-        self._ctx_guards_lbl = make_label("Persistent: OFF · Breaker: CLOSED", 11, "#8A8A8A", 400, mono=True, wrap=True)
+        self._ctx_guards_lbl = make_label("Checking controls…", 11, "#8A8A8A", 400, mono=True, wrap=True)
         fl.addWidget(self._ctx_budget_lbl)
         fl.addWidget(self._ctx_budget_bar)
         fl.addWidget(self._ctx_guards_lbl)
@@ -691,42 +561,11 @@ class FennecMainWindow(QMainWindow):
         cpl.addStretch(1)
         ctx_page.setLayout(cpl)
 
-        # --- Page 1: Screenshot 3 Quick Lab Split Launcher (`+ New tab` + Search + 2x2 Open Tiles) ---
-        tiles_page = QWidget()
-        tiles_page.setStyleSheet("background:transparent;")
-        tpl = make_layout(True, 14, (14, 14, 14, 14))
-        tpl.addLayout(hrow(badge("+ Harness Lab", "gray"), 1, btn("×", lambda: self._toggle_right_panel("none"), "ghosticon")))
-        quick_search_btn = btn("  Search Fennec (Ctrl+K)…", self.open_command_palette, "pill", "Search")
-        quick_search_btn.setFixedHeight(36)
-        tpl.addWidget(quick_search_btn)
-
-        tpl.addWidget(make_label("Open", 12, "#9B9B9B", 600))
-        grid = QGridLayout()
-        grid.setSpacing(8)
-        tile_defs = [
-            (0, 0, "SIM", "SIM Explorer", "SIM"),
-            (0, 1, "Models", "Models & Budgets", "Models"),
-            (1, 0, "Retrieval", "Retrieval Lab", "Retrieval"),
-            (1, 1, "Evaluation", "Evaluation & Sealed", "Evaluation"),
-            (2, 0, "Automation", "Controls & Safety", "Automation"),
-            (2, 1, "Tools", "Local Tools (Neon)", "__neon__"),
-        ]
-        for r, c, ic, lbl, target in tile_defs:
-            tb = btn(f"\n{lbl}", (lambda: self.switch_workspace("neon")) if target == "__neon__" else (lambda t=target: self.navigate(t)), "tilebtn", ic)
-            tb.setMinimumHeight(64)
-            grid.addWidget(tb, r, c)
-        tpl.addLayout(grid)
-        tpl.addStretch(1)
-        tiles_page.setLayout(tpl)
-
-        self._right_stack.addWidget(ctx_page)
-        self._right_stack.addWidget(tiles_page)
-
         wrap = QFrame()
         wrap.setObjectName("inspector")
         wl = QVBoxLayout(wrap)
         wl.setContentsMargins(0, 0, 0, 0)
-        wl.addWidget(self._right_stack)
+        wl.addWidget(ctx_page)
         wrap.setFixedWidth(264)
         return wrap
 
@@ -736,55 +575,60 @@ class FennecMainWindow(QMainWindow):
             self._right_panel_mode = "none"
             return
         self._right_panel_mode = target_mode
-        self._right_stack.setCurrentIndex(0 if target_mode == "context" else 1)
+        if self.width() < 1140:
+            self.sidebar.hide()
         self._right_panel.setVisible(True)
 
-    def _show_mode_dropdown(self) -> None:
-        popup = _ModeDropdownPopup(self.sidebar_mode, self._set_sidebar_mode, self)
-        pos = self.mode_dropdown_btn.mapToGlobal(QPoint(0, self.mode_dropdown_btn.height() + 4))
-        popup.move(pos)
-        popup.show()
+    def toggle_sidebar(self):
+        if self.sidebar.isHidden() and self.width()<1140:
+            self._toggle_right_panel("none")
+        self.sidebar.setVisible(self.sidebar.isHidden())
 
-    def _set_sidebar_mode(self, mode: str) -> None:
-        self.sidebar_mode = mode
+    def _show_mode_dropdown(self):
+        from fennec_desktop.theme import RoundedMenu
+        menu = RoundedMenu(self)
+        for key,title,icon in [("fennec","Fennec","Home"),("lab","Harness Lab","Pipeline"),("neon","Local Tools","Tools")]:
+            action = menu.addAction(svg_icon(icon,"#ddd",18),title)
+            action.setCheckable(True)
+            action.setChecked(self.sidebar_mode == key)
+            action.triggered.connect(lambda checked=False,k=key:self._set_sidebar_mode(k))
+        anchor = self.mode_dropdown_btn if self.sidebar.isVisible() else self.crumb_btn
+        menu.popup(menu.anchor(anchor))
+        self.workspace_menu = menu
+        menu.aboutToHide.connect(menu.deleteLater)
+
+    def _set_sidebar_mode(self, mode):
+        self._toggle_right_panel("none")
+        self.sidebar.show()
         if mode == "neon":
-            self.mode_dropdown_btn.setText("Local Tools  ▾")
             self.switch_workspace("neon")
-        elif mode == "lab":
-            self.mode_dropdown_btn.setText("Harness Lab  ▾")
-            self.workspace_mode = "fennec"
-            self.nav_stack.setCurrentIndex(1)
-            self.workspace_stack.setCurrentIndex(0)
-            if self.active_screen == "Home":
-                self.navigate("SIM")
-            else:
-                self._sync_nav_highlights()
         else:
-            self.mode_dropdown_btn.setText("Fennec  ▾")
-            self.workspace_mode = "fennec"
-            self.nav_stack.setCurrentIndex(0)
-            self.workspace_stack.setCurrentIndex(0)
-            self._sync_nav_highlights()
+            self.navigate(self._last_lab if mode=="lab" else "Home")
 
-    def _show_more_menu(self) -> None:
-        m = QMenu(self)
-        m.setStyleSheet(
-            "QMenu{background:#262626;color:#ECECEC;border:1px solid #3C3C3C;border-radius:12px;padding:6px;}"
-            "QMenu::item{padding:7px 14px;border-radius:7px;}"
-            "QMenu::item:selected{background:#343434;}"
-            "QMenu::separator{height:1px;background:#363636;margin:4px 8px;}"
-        )
-        m.addAction("SIM Explorer (Ctrl+5)", lambda: self.navigate("SIM"))
-        m.addAction("Retrieval Lab (Ctrl+6)", lambda: self.navigate("Retrieval"))
-        m.addAction("Evaluation & Sealed (Ctrl+7)", lambda: self.navigate("Evaluation"))
-        m.addAction("Models & Budgets (Ctrl+8)", lambda: self.navigate("Models"))
-        m.addAction("Controls & Safety (Ctrl+9)", lambda: self.navigate("Automation"))
-        m.addSeparator()
-        m.addAction("Switch Sidebar to Harness Lab", lambda: self._set_sidebar_mode("lab"))
-        m.addAction("Switch to Local Tools (Neon)", lambda: self._set_sidebar_mode("neon"))
-        m.addSeparator()
-        m.addAction("Help & Walkthrough (Ctrl+0 / F1)", lambda: self.navigate("Help"))
-        m.exec(self.sender().mapToGlobal(QPoint(0, 34)) if isinstance(self.sender(), QWidget) else self.mapToGlobal(QPoint(240, 200)))
+    def new_thread(self):
+        self.navigate("Home",refresh=False)
+        self.screens["Home"].select_thread()
+
+    def open_thread(self,thread):
+        self.navigate("Home",refresh=False)
+        self.screens["Home"].select_thread(thread)
+
+    def render_threads(self,home):
+        while self.thread_list.count():
+            old=self.thread_list.takeAt(0).widget()
+            old.hide()
+            old.deleteLater()
+        if not home.threads:
+            self.thread_list.addWidget(make_label("   No threads yet",13,"#838383"))
+        for thread in home.threads:
+            name=short_text(" ".join(thread[0]["text"].split()),26)
+            b=btn("  "+name,lambda t=thread:self.open_thread(t),"navbutton")
+            b.setCheckable(True)
+            b.setChecked(thread is home._session_messages)
+            b.setFixedHeight(34)
+            self.thread_list.addWidget(b)
+        if self.active_screen=="Home" and self.workspace_mode=="fennec":
+            self.crumb_btn.setText("New thread" if not home._session_messages else short_text(" ".join(home._session_messages[0]["text"].split()),23).replace("&","&&")+"")
 
     def open_command_palette(self) -> None:
         dlg = _CommandPaletteDialog(self)
@@ -812,7 +656,8 @@ class FennecMainWindow(QMainWindow):
             ("F1", self.open_tutorial),
             ("F5", self.refresh_current),
             ("Ctrl+K", self.open_command_palette),
-            ("Ctrl+N", lambda: self.navigate("Builder")),
+            ("Ctrl+N", self.new_thread),
+            ("Ctrl+B", self.toggle_sidebar),
             ("Ctrl+O", self._choose_fennec_root_dialog),
         ]:
             sc = QShortcut(QKeySequence(seq), self)
@@ -849,13 +694,15 @@ class FennecMainWindow(QMainWindow):
         if self.workspace_mode == "fennec":
             if self.sidebar_mode == "neon":
                 self.sidebar_mode = "fennec"
-            self.mode_dropdown_btn.setText("Harness Lab  ▾" if self.sidebar_mode == "lab" else "Fennec  ▾")
+            self.mode_dropdown_btn.setText("Harness Lab" if self.sidebar_mode == "lab" else "Fennec")
             self.nav_stack.setCurrentIndex(1 if self.sidebar_mode == "lab" else 0)
             self.workspace_stack.setCurrentIndex(0)
             self.navigate(self.active_screen, refresh=refresh_active)
         else:
             self.sidebar_mode = "neon"
-            self.mode_dropdown_btn.setText("Local Tools  ▾")
+            self.mode_dropdown_btn.setText("Local Tools")
+            self.panel_button.hide()
+            self._toggle_right_panel("none")
             host = self.ensure_neon_mounted()
             self.nav_stack.setCurrentIndex(2)
             self.workspace_stack.setCurrentIndex(1)
@@ -874,26 +721,26 @@ class FennecMainWindow(QMainWindow):
     ) -> None:
         if screen_key not in self.screens:
             return
-        if self.workspace_mode != "fennec":
-            self.workspace_mode = "fennec"
-            self.sidebar_mode = "fennec"
-            self.mode_dropdown_btn.setText("Fennec  ▾")
-            self.nav_stack.setCurrentIndex(0)
-            self.workspace_stack.setCurrentIndex(0)
-
+        lab = screen_key != "Home"
+        self.workspace_mode = "fennec"
+        self.sidebar_mode = "lab" if lab else "fennec"
+        self.mode_dropdown_btn.setText("Harness Lab" if lab else "Fennec")
+        self.nav_stack.setCurrentIndex(int(lab))
+        self.workspace_stack.setCurrentIndex(0)
+        if lab:
+            self._last_lab = screen_key
+        self.panel_button.setVisible(not lab)
+        if lab:
+            self._toggle_right_panel("none")
         self.active_screen = screen_key
         idx = FENNEC_SCREEN_ORDER.index(screen_key)
         self.fennec_pages_stack.setCurrentIndex(idx)
         title_escaped = SCREEN_LABEL_MAP.get(screen_key, screen_key).replace("&", "&&")
-        self.crumb_btn.setText(f"{title_escaped}  ▾")
+        self.crumb_btn.setText(f"{title_escaped}")
         self._sync_nav_highlights()
 
-        # Auto-show floating Outputs/Subagents/Sources panel on Home when wide; hide on dense data screens to maximize room
-        if screen_key == "Home" and self.width() >= 1180 and self._right_panel_mode == "context":
-            self._right_panel.setVisible(True)
-        elif screen_key != "Home" and self._right_panel_mode == "context":
-            self._right_panel.setVisible(False)
-
+        if not lab:
+            self.render_threads(self.screens["Home"])
         scr = self.screens[screen_key]
         if screen_key == "Builder" and load_spec is not None and isinstance(scr, BuilderScreen):
             scr.load_spec(load_spec, banner_note=note)
@@ -903,21 +750,13 @@ class FennecMainWindow(QMainWindow):
             scr.refresh()
 
     def _sync_nav_highlights(self) -> None:
-        for k, b in self._fennec_nav_btns.items():
-            checked = k == self.active_screen
-            b.setChecked(checked)
-            b.setIcon(svg_icon(SCREEN_ICON_MAP[k], "#FFFFFF" if checked else "#BDBDBD", 15))
         for k, b in self._lab_nav_btns.items():
             checked = k == self.active_screen
             b.setChecked(checked)
             b.setIcon(svg_icon(SCREEN_ICON_MAP[k], "#FFFFFF" if checked else "#BDBDBD", 15))
 
     def open_recent_run(self, run_id: str) -> None:
-        home_scr = self.screens.get("Home")
-        if isinstance(home_scr, HomeScreen):
-            home_scr.focus_recent_run(run_id)
-        self.navigate("Home", refresh=False)
-        self.crumb_btn.setText(f"{short_text(run_id, 42).replace('&', '&&')}  ▾")
+        self.navigate("History",focus_run_id=run_id)
 
     def navigate_neon(self, module_name: str) -> None:
         if module_name not in NEON_MODULES:
@@ -930,7 +769,7 @@ class FennecMainWindow(QMainWindow):
     def _sync_neon_nav_state(self, module_name: str) -> None:
         self.active_neon_module = module_name
         if self.workspace_mode == "neon":
-            self.crumb_btn.setText(f"Local Tools · {module_name}  ▾")
+            self.crumb_btn.setText(f"Local Tools · {module_name}")
             self._right_panel.setVisible(False)
         for name, b in self._neon_nav_btns.items():
             checked = name == module_name
@@ -954,10 +793,10 @@ class FennecMainWindow(QMainWindow):
 
     def _update_projects_label(self) -> None:
         if self.adapter.project_root:
-            self.projects_btn.setText(f"Projects · {short_text(self.adapter.project_root.name, 15)}  ›")
+            self.projects_btn.setText(f"  {short_text(self.adapter.project_root.name, 22)}")
             self.projects_btn.setToolTip(f"Connected root: {self.adapter.project_root} (click to switch)")
         else:
-            self.projects_btn.setText("Projects · Disconnected  ›")
+            self.projects_btn.setText("  Choose folder")
             self.projects_btn.setToolTip("Click to select a valid Fennec repository root")
 
     def _choose_fennec_root_dialog(self) -> None:
@@ -969,6 +808,8 @@ class FennecMainWindow(QMainWindow):
     def set_fennec_root(self, folder: Path) -> None:
         self.root_generation += 1
         self.adapter.set_root(folder)
+        self.screens["Home"].reset_project()
+        self.on_runs_loaded([])
         if self.adapter.is_configured() and self.adapter.project_root:
             self.prefs.set("fennec_root", str(self.adapter.project_root))
             self.tutorial_path = discover_tutorial_path(None, self.adapter.project_root)
@@ -978,19 +819,23 @@ class FennecMainWindow(QMainWindow):
             self.on_health_updated({"connected": False})
             self.toast("Invalid Fennec root — showing explicit disconnected fixture state")
         self._update_projects_label()
+        if self.workspace_mode != "fennec" or self.active_screen != "Home":
+            self.screens["Home"].refresh()
         self.refresh_current()
 
     def on_runs_loaded(self, runs: List[Dict[str, Any]]) -> None:
         self._cached_runs = list(runs or [])
-        # Populate left sidebar `Recents` exactly like ChatGPT / Codex screenshots!
         while self._recents_layout.count():
             it = self._recents_layout.takeAt(0)
             if it.widget():
                 it.widget().deleteLater()
         for r in self._cached_runs[:12]:
             rid = str(r.get("run_id", ""))
-            b = btn(short_text(rid, 26), lambda r_id=rid: self.open_recent_run(r_id), "recentitem")
-            b.setFixedHeight(29)
+            name = rid.replace("_", " ")
+            if len(name)>28:
+                name = name[:17].rstrip()+"…"+name[-9:]
+            b = btn(name, lambda r_id=rid: self.open_recent_run(r_id), "recentitem")
+            b.setFixedHeight(35)
             b.setToolTip(f"{rid} ({r.get('track')} · {r.get('primary_score_pct')}% · ${float(r.get('cost_usd', 0.0)):.4f})")
             self._recents_layout.addWidget(b)
 
@@ -1032,7 +877,7 @@ class FennecMainWindow(QMainWindow):
         latest_sc = hero_s.get("last_score_pct")
         sc_txt = f"{latest_sc:.2f}%" if isinstance(latest_sc, (int, float)) else "—"
         self._ctx_output_lbl.setText(f"{short_text(latest_id, 30)}\n{sc_txt}  ·  {hero_s.get('latest_track', 'Harness')}")
-        self._ctx_subagents_lbl.setText(f"{workers} active · 4 roles ready" if connected else "disconnected")
+        self._ctx_subagents_lbl.setText(f"{workers} active" if connected else "disconnected")
         self._ctx_budget_lbl.setText(f"${budget_used:.4f} / ${budget_cap:.2f} (${budget_rem:.2f} left)")
         self._ctx_budget_bar.setValue(min(1000, int((budget_used / budget_cap) * 1000)))
         self._ctx_guards_lbl.setText(
@@ -1041,6 +886,9 @@ class FennecMainWindow(QMainWindow):
         )
 
         if not connected:
+            self._ctx_guards_lbl.setText("Controls unavailable")
+            self._ctx_output_lbl.setText("No connection")
+            self._ctx_budget_lbl.setText("Budget unavailable")
             self.sidebar_status_lbl.setText("disconnected")
             self._set_mode_pill("DISCONNECTED FIXTURE", "warn")
             return
@@ -1056,7 +904,7 @@ class FennecMainWindow(QMainWindow):
             self._set_mode_pill("PERSISTENT MODE", "good")
         else:
             self.sidebar_status_lbl.setText(f"fennec · ${budget_rem:.2f}")
-            self._set_mode_pill("OFFLINE SAFE $0", "good")
+            self._set_mode_pill("OFFLINE", "gray")
 
     def _set_mode_pill(self, text: str, tone: str) -> None:
         palettes = {
@@ -1072,10 +920,10 @@ class FennecMainWindow(QMainWindow):
             f"background:{bg};color:{fg};border:1px solid {bd};border-radius:10px;padding:2px 9px;font-size:11px;font-weight:650;"
         )
 
-    def resizeEvent(self, event: Any) -> None:
+    def resizeEvent(self,event):
         super().resizeEvent(event)
-        if self.active_screen == "Home" and self._right_panel_mode == "context":
-            self._right_panel.setVisible(self.width() >= 1180)
+        if hasattr(self,"_right_panel") and self.width()<1140 and self.sidebar.isVisible():
+            self._toggle_right_panel("none")
 
     def open_tutorial(self, fragment: Optional[str] = None) -> None:
         if not fragment:
@@ -1145,6 +993,8 @@ class FennecMainWindow(QMainWindow):
         event.accept()
 
     def shutdown_clean(self) -> None:
+        self.screens["Home"].learning.cancel()
+        self.screens["Home"]._stop()
         try:
             self._toast_timer.stop()
         except Exception:

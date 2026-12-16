@@ -220,13 +220,13 @@ class NeonLocalToolsHost(QWidget):
             # Keep Neon's original light-mode widget palette crisp & readable inside Fennec's dark shell
             win.setStyleSheet(
                 "QMainWindow,QWidget#page,QScrollArea{background:#F5F7FA;color:#162337;}"
-                "QFrame#card{background:#FFFFFF;border:1px solid #DFE5ED;border-radius:12px;}"
+                "QFrame#card{background:#FFFFFF;border:1px solid #DFE5ED;border-radius:25px;}"
                 "QFrame#bar{background:#FFFFFF;border-bottom:1px solid #E1E6EE;}"
-                "QFrame#hero{background:#123146;border-radius:12px;}"
-                "QPushButton{background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;border-radius:7px;padding:6px 12px;}"
+                "QFrame#hero{background:#123146;border-radius:25px;}"
+                "QPushButton{background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;border-radius:15px;padding:6px 12px;}"
                 "QPushButton#primary{background:#087862;color:#FFFFFF;border:1px solid #087862;}"
                 "QPushButton#link{background:transparent;border:0;color:#007660;}"
-                "QLineEdit,QPlainTextEdit,QComboBox,QSpinBox{background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;}"
+                "QComboBox::drop-down{border:none;background:transparent;width:24px;}QLineEdit,QPlainTextEdit,QComboBox,QSpinBox{border-radius:16px;background:#FFFFFF;color:#162337;border:1px solid #D4DDE6;}"
             )
             win.setWindowFlags(Qt.Widget)
             self._embedded_win = win
