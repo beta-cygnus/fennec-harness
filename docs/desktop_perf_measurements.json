@@ -10,10 +10,10 @@
     "original_neon_untouched_sha256": "PASS"
   },
   "performance": {
-    "startup_ms": 143.0,
-    "idle_ram_mb": 77.3,
-    "ui_responsiveness_max_tick_ms": 29.26,
-    "peak_replay_gui_ram_mb": 126.26
+    "startup_ms": 167.6,
+    "idle_ram_mb": 80.34,
+    "ui_responsiveness_max_tick_ms": 35.93,
+    "peak_replay_gui_ram_mb": 130.9
   },
   "passed": true
 }

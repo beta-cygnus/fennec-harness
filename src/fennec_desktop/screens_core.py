@@ -8,11 +8,12 @@
 from __future__ import annotations
 
 import json
+import time
 import uuid
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional
 
-from PySide6.QtCore import Qt, QUrl
+from PySide6.QtCore import Qt, QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -39,6 +40,7 @@ from PySide6.QtWidgets import (
 
 from fennec_desktop.theme import (
     AMBER,
+    AgentMessageBubble,
     COBALT,
     CRIMSON,
     ExpandableSection,
@@ -51,8 +53,11 @@ from fennec_desktop.theme import (
     SafeDoubleSpinBox,
     SafeSpinBox,
     SimpleBarChart,
+    StepDisclosure,
     TEAL,
+    UserActionBubble,
     add_items,
+    avatar_badge,
     badge,
     btn,
     card,
@@ -76,50 +81,196 @@ def _open_local_path(path_str: str) -> None:
 
 
 # =============================================================================
-# 1. Home & Connection Screen
+# 1. Home & Agent Thread Stream (CardBOT / Claude / Codex Desktop Style)
 # =============================================================================
+
+AGENT_PROFILES: Dict[str, Dict[str, str]] = {
+    "lead": {
+        "letter": "L",
+        "bg": "#CBE0F5",
+        "fg": "#27496D",
+        "name": "lead",
+        "role_tag": "optimizer · gpt-6.2-sol",
+        "meta": "gemini-4-neon (host) · optimizer: gpt-6.2-sol · track-a + agent",
+        "placeholder": "Message lead (/status, /budget, /replay, /sim, or any retrieval query — $0 offline)…",
+    },
+    "astra": {
+        "letter": "A",
+        "bg": "#CDE6D6",
+        "fg": "#215739",
+        "name": "astra-policy",
+        "role_tag": "frozen · gpt-6.2-astra",
+        "meta": "TextClsHarness · frozen solver: gpt-6.2-astra · champion: hybrid_word_dense_minmax",
+        "placeholder": "Probe Track A retrieval on banking77 (e.g. 'I see a withdrawal I did not make') — $0 local…",
+    },
+    "mini": {
+        "letter": "M",
+        "bg": "#DDD5F0",
+        "fg": "#47346E",
+        "name": "mini-agent",
+        "role_tag": "frozen · gpt-5.4-mini",
+        "meta": "AgentHarness · multi-step tool solver · latest verified: 100.0% (32/32)",
+        "placeholder": "Run /replay ($0 offline) or /status to check AgentHarness runs…",
+    },
+    "retrieval": {
+        "letter": "R",
+        "bg": "#F2DFC2",
+        "fg": "#7C4C10",
+        "name": "retrieval-lab",
+        "role_tag": "local onnx · bge-small",
+        "meta": "word BM25F + char 4/5-gram + local CPU ONNX bge-small-en-v1.5 (zero remote embed)",
+        "placeholder": "Type any unlabeled query to run a live $0 local hybrid retrieval probe…",
+    },
+}
 
 
 class HomeScreen(QWidget):
+    """Calm, thread-first Fennec agent stream with collapsible run traces & live $0 command composer."""
+
     def __init__(self, app_ctx: Any) -> None:
         super().__init__()
         self.ctx = app_ctx
-        self._root_layout = QVBoxLayout(self)
-        self._root_layout.setContentsMargins(0, 0, 0, 0)
+        self._health: Dict[str, Any] = {}
+        self._recent_runs: List[Dict[str, Any]] = []
+        self._agent_key: str = "lead"
+        self._session_messages: List[Dict[str, Any]] = []
+
+        root = QVBoxLayout(self)
+        root.setContentsMargins(0, 0, 0, 0)
+        root.setSpacing(0)
+
+        # ---- Centered Agent Header Strip (like CardBOT `[L] lead / ● idle · ...`) ----
+        self._header_wrap = QFrame()
+        self._header_wrap.setStyleSheet("QFrame{background:#F6F3EC;border-bottom:1px solid #EAE4D8;}")
+        hl = make_layout(True, 0, (20, 10, 20, 10))
+        self._agent_header_row = hrow(1)
+        self._agent_av = avatar_badge("L", "#CBE0F5", "#27496D", 32)
+        self._agent_title_lbl = make_label("lead", 15, INK, 700)
+        self._agent_meta_lbl = make_label("● connecting…", 12, MUTE, 400, mono=True)
+        self._agent_header_row.addWidget(self._agent_av)
+        self._agent_header_row.addSpacing(4)
+        self._agent_header_row.addLayout(vcol(self._agent_title_lbl, self._agent_meta_lbl, gap=1))
+        self._agent_header_row.addStretch(1)
+        hl.addLayout(self._agent_header_row)
+        self._header_wrap.setLayout(hl)
+        root.addWidget(self._header_wrap)
+
+        # ---- Main Scrollable Editorial Thread Canvas ----
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
-        self._root_layout.addWidget(self._scroll)
-        self._health: Dict[str, Any] = {}
+        self._scroll.setFrameShape(QFrame.NoFrame)
+        root.addWidget(self._scroll, 1)
+
+        # ---- Persistent Bottom Pill Composer (`— Message lead   [↑]`) ----
+        comp_outer = QFrame()
+        comp_outer.setStyleSheet("QFrame{background:#F6F3EC;border-top:1px solid #EAE4D8;}")
+        cl = make_layout(True, 5, (24, 10, 24, 12))
+
+        comp_row_wrap = hrow(1)
+        composer_frame = QFrame()
+        composer_frame.setObjectName("composer")
+        composer_frame.setMaximumWidth(820)
+        composer_frame.setMinimumWidth(460)
+        cf_ly = hrow(gap=8)
+        cf_ly.setContentsMargins(12, 6, 8, 6)
+
+        self._comp_mode_chip = make_label("$0 local", 11, "#246645", 650, mono=True)
+        self._comp_mode_chip.setStyleSheet(
+            "background:#E4F2EA;color:#246645;border:1px solid #C3E2CF;border-radius:10px;padding:2px 8px;font-family:'Cascadia Mono','Consolas',monospace;font-size:11px;font-weight:650;"
+        )
+        self._composer_input = QLineEdit()
+        self._composer_input.setObjectName("composerinput")
+        self._composer_input.setPlaceholderText(AGENT_PROFILES["lead"]["placeholder"])
+        self._composer_input.returnPressed.connect(self._on_composer_send)
+
+        self._send_btn = btn("", self._on_composer_send, "sendbtn", "Send")
+        self._send_btn.setToolTip("Run safe $0 local command or retrieval probe (Enter)")
+
+        cf_ly.addWidget(self._comp_mode_chip)
+        cf_ly.addWidget(self._composer_input, 1)
+        cf_ly.addWidget(self._send_btn)
+        composer_frame.setLayout(cf_ly)
+        comp_row_wrap.addWidget(composer_frame, 10)
+        comp_row_wrap.addStretch(1)
+        cl.addLayout(comp_row_wrap)
+
+        hint_row = hrow(
+            1,
+            make_label(
+                "$0 local commands:  /status  ·  /budget  ·  /replay  ·  /probe <text>  ·  /sim  ·  /compare",
+                11,
+                MUTE,
+                400,
+                mono=True,
+            ),
+            1,
+        )
+        cl.addLayout(hint_row)
+        comp_outer.setLayout(cl)
+        root.addWidget(comp_outer)
+
         self.render_loading()
+
+    def set_agent_focus(self, agent_key: str) -> None:
+        if agent_key not in AGENT_PROFILES:
+            agent_key = "lead"
+        self._agent_key = agent_key
+        prof = AGENT_PROFILES[agent_key]
+        self._agent_av.setText(prof["letter"])
+        self._agent_av.setStyleSheet(
+            f"background:{prof['bg']};color:{prof['fg']};border-radius:16px;font-size:14px;font-weight:700;border:none;"
+        )
+        self._agent_title_lbl.setText(prof["name"])
+        self._composer_input.setPlaceholderText(prof["placeholder"])
+        if self._health:
+            self._render_data({"health": self._health, "runs": self._recent_runs})
 
     def render_loading(self) -> None:
         page = QWidget()
         page.setObjectName("page")
-        ly = make_layout(True, 14, (24, 20, 24, 24))
-        ly.addWidget(card(heading("Connecting to Fennec Harness…"), hint("Checking trusted repository root, SQLite schema, control integrity, and budget ledger off the GUI thread.")))
+        outer = hrow(1)
+        col = QWidget()
+        col.setMaximumWidth(820)
+        ly = make_layout(True, 14, (20, 22, 20, 24))
+        ly.addWidget(
+            AgentMessageBubble(
+                avatar_letter="L",
+                title="Connecting to Fennec Harness…",
+                body_paragraphs=["Reading trusted repository state, SQLite WAL ledger, control hashes, and recent runs off the GUI thread."],
+                footer_meta="offline read-only · $0.00",
+            )
+        )
         ly.addStretch(1)
-        page.setLayout(ly)
+        col.setLayout(ly)
+        outer.addWidget(col, 10)
+        outer.addStretch(1)
+        page.setLayout(outer)
         self._scroll.setWidget(page)
 
     def refresh(self) -> None:
         gen = getattr(self.ctx, "root_generation", 0)
 
-        def _accept(res: Dict[str, Any]) -> None:
+        def _fetch() -> Dict[str, Any]:
+            h = self.ctx.adapter.call("health", timeout=25.0)
+            r = self.ctx.adapter.call("runs", {"limit": 8}, timeout=25.0)
+            return {"health": h, "runs": r.get("runs", []) if isinstance(r, dict) else []}
+
+        def _accept(bundle: Dict[str, Any]) -> None:
             if getattr(self.ctx, "root_generation", 0) != gen:
                 return
-            self._render_data(res)
+            self._render_data(bundle)
 
         self.ctx.runner.submit(
-            lambda: self.ctx.adapter.call("health", timeout=25.0),
+            _fetch,
             _accept,
-            lambda err: _accept({"connected": False, "error": err}),
+            lambda err: _accept({"health": {"connected": False, "error": err}, "runs": []}),
         )
 
-    def _render_data(self, data: Dict[str, Any]) -> None:
-        self._health = data or {}
-        page = QWidget()
-        page.setObjectName("page")
-        ly = make_layout(True, 16, (24, 20, 24, 24))
+    def _render_data(self, bundle: Dict[str, Any]) -> None:
+        data = (bundle.get("health") if isinstance(bundle, dict) and "health" in bundle else bundle) or {}
+        runs = bundle.get("runs", self._recent_runs) if isinstance(bundle, dict) else self._recent_runs
+        self._health = data
+        self._recent_runs = list(runs or [])
 
         connected = bool(data.get("connected", False))
         hero_s = data.get("hero_summary", {})
@@ -128,198 +279,442 @@ class HomeScreen(QWidget):
         ctrls = op.get("controls", {})
         cb = op.get("circuit_breaker", {})
 
-        # Top Title + Primary Beginner Actions (cleanly fits both compact 1000x660 and desktop 1310x860)
-        ly.addWidget(make_label("Home & Connection", 24, INK, 700))
-        ly.addWidget(hint("Beginner-friendly overview of your Fennec harness, latest verified run, safety state, and spending."))
+        used = float(budget.get("used_total_usd", 0.0))
+        rem = float(budget.get("remaining_day_usd", 25.0))
+        cap = float(budget.get("daily_cap_usd", 25.0))
+        workers = int(data.get("active_workers", 0))
+        p_on = bool(ctrls.get("persistent_mode", False))
+        ro_on = bool(ctrls.get("read_only_observer_mode", False))
+
+        # Update centered agent identity bar
+        prof = AGENT_PROFILES.get(self._agent_key, AGENT_PROFILES["lead"])
+        state_word = "disconnected" if not connected else ("halted" if cb.get("state") == "OPEN" else ("working" if workers > 0 else "idle"))
+        dot_color = CRIMSON if state_word in ("disconnected", "halted") else (AMBER if state_word == "working" else TEAL)
+        self._agent_meta_lbl.setText(f"● {state_word} · {prof['meta']} · ${rem:.2f} / ${cap:.0f} left")
+        self._agent_meta_lbl.setStyleSheet(
+            f"font-family:'Cascadia Mono','Consolas',monospace;color:{MUTE};font-size:11.5px;background:transparent;border:0;"
+        )
+
+        # Build centered editorial thread column (max-width 820px)
+        page = QWidget()
+        page.setObjectName("page")
+        center_row = hrow(1)
+        col_w = QWidget()
+        col_w.setMaximumWidth(820)
+        ly = make_layout(True, 12, (16, 14, 16, 20))
+
+        # Thread Controls Strip (`[ Main ▾ ]` on left, `[ + New experiment ]` + `[ Replay offline ($0) ]` on right)
+        thread_combo = SafeComboBox()
+        thread_combo.addItem("Main · All Harness Activity", "lead")
+        thread_combo.addItem("Astra · Track A Retrieval & Policy", "astra")
+        thread_combo.addItem("Mini · AgentHarness Tool Runs", "mini")
+        thread_combo.addItem("Retrieval · Local ONNX & BM25F", "retrieval")
+        idx_c = thread_combo.findData(self._agent_key)
+        if idx_c >= 0:
+            thread_combo.setCurrentIndex(idx_c)
+        thread_combo.currentIndexChanged.connect(lambda _i, c=thread_combo: self.set_agent_focus(str(c.currentData() or "lead")))
+
         ly.addLayout(
             hrow(
-                btn("Replay offline ($0)", self._quick_offline_replay, "primary", "Play"),
-                btn("Open latest run", self._open_latest_run, "button", "History"),
-                btn("New experiment", lambda: self.ctx.navigate("Builder"), "button", "Plus"),
+                thread_combo,
+                badge("PERSISTENT" if p_on else "OFFLINE SAFE $0", "blue" if p_on else "good"),
                 1,
-                gap=10,
+                btn("Replay offline ($0)", self._quick_offline_replay, "pill", "Play"),
+                btn("+ New experiment", lambda: self.ctx.navigate("Builder"), "primary"),
+                gap=8,
             )
         )
 
-        # Safe First-Launch Offline Walkthrough Banner
+        # Safe First-Launch Offline Walkthrough Banner (quiet parchment green strip)
         if not self.ctx.prefs.get("walkthrough_dismissed", False):
-            wb = card(
-                hrow(
-                    badge("SAFE OFFLINE WALKTHROUGH", "good"),
-                    make_label("First time? Start safely with $0 API spend", 13.5, INK, 650, wrap=True),
-                    1,
-                    btn("Guided tour (F1)", self.ctx.open_tutorial, "link"),
-                    btn("Dismiss", self._dismiss_walkthrough, "link"),
-                ),
-                hint(
-                    "1) Inspect your real completed run via 'Open latest run'   →   "
-                    "2) Compare two runs side by side in Run History   →   "
-                    "3) Run a $0 offline replay with 'Replay offline ($0)'. Live metered calls are disabled by default and always require explicit confirmation."
-                ),
-                pad=14,
-                gap=6,
-                style_name="offlinebanner",
+            ly.addWidget(
+                card(
+                    hrow(
+                        badge("SAFE OFFLINE WALKTHROUGH", "good"),
+                        make_label("First launch lands safely in $0 offline mode.", 13, INK, 650, wrap=True),
+                        1,
+                        btn("Guided tour (F1)", self.ctx.open_tutorial, "link"),
+                        btn("Dismiss", self._dismiss_walkthrough, "link"),
+                    ),
+                    hint(
+                        "Inspect real runs below, click 'Compare diff' on any run, or type /probe <query> or /replay in the composer below ($0 spend). Live metered API calls are always gated."
+                    ),
+                    pad=13,
+                    gap=5,
+                    style_name="offlinebanner",
+                )
             )
-            ly.addWidget(wb)
 
-        # Explicit Disconnected Banner if repo missing
+        # Explicit Disconnected Warning Card if repo missing
         if not connected:
             err = data.get("error") or ("Missing files: " + ", ".join(data.get("missing_required_files", [])))
             ly.addWidget(
                 card(
-                    hrow(badge("DISCONNECTED", "bad"), badge("FIXTURE PREVIEW", "purple"), make_label("No valid Fennec harness repository connected", 14, CRIMSON, 700), 1, btn("Select Fennec Root…", self._pick_root, "primary", "Folder")),
-                    hint(f"Details: {err}. Select your local Fennec checkout folder to enable live SQLite reads and offline replay. Sample cards below use explicitly labeled offline fixtures."),
-                    pad=14,
-                    gap=6,
+                    hrow(
+                        badge("DISCONNECTED", "bad"),
+                        badge("FIXTURE PREVIEW", "purple"),
+                        make_label("No valid Fennec harness checkout connected", 13.5, CRIMSON, 700, wrap=True),
+                        1,
+                        btn("Select Fennec Root…", self._pick_root, "primary", "Folder"),
+                    ),
+                    hint(f"Details: {err}. Select your Fennec checkout folder to enable live reads & $0 offline replay."),
+                    pad=13,
+                    gap=5,
                     style_name="dangerbanner",
                 )
             )
 
-        # Hero Card (Beginner Summary: Current Experiment, Stage, Elapsed, Last Iteration, Delta, Spend, Next Action)
-        score_val = hero_s.get("last_score_pct")
-        score_str = f"{score_val:.2f}%" if isinstance(score_val, (int, float)) else "No score yet"
-        delta_val = hero_s.get("delta_vs_parent_pts")
-        delta_str = f"{delta_val:+.2f} pts vs parent" if isinstance(delta_val, (int, float)) else "No parent delta"
-        elapsed_val = hero_s.get("elapsed_seconds")
-        elapsed_str = f"{elapsed_val:.1f}s" if isinstance(elapsed_val, (int, float)) else "—"
+        # ---- Real Historical Runs Rendered as Quiet Collapsible Steps + Warm Agent Bubbles ----
+        filtered_runs = self._runs_for_agent(self._recent_runs, self._agent_key)
+        for run in reversed(filtered_runs[:3]):
+            rid = str(run.get("run_id", "unknown"))
+            track = str(run.get("track", "Harness"))
+            model = str(run.get("model_id", "unknown"))
+            score = run.get("primary_score_pct")
+            delta = run.get("delta_vs_parent_pts")
+            cost = float(run.get("cost_usd", 0.0))
+            wall = run.get("wall_seconds")
+            n_samp = run.get("sample_count")
+            origin = str(run.get("data_origin", "measured_offline"))
+            ts_short = str(run.get("timestamp_utc", ""))[:16].replace("T", " ")
+
+            score_txt = f"{score:.2f}%" if isinstance(score, (int, float)) else "n/a"
+            delta_txt = f" ({delta:+.2f} pts vs parent)" if isinstance(delta, (int, float)) else ""
+            wall_txt = f"{float(wall):.1f}s" if isinstance(wall, (int, float)) and float(wall) > 0 else "recorded"
+
+            step_summary = f"Worked {wall_txt} · {track} · n={n_samp or '?'} · {score_txt}{delta_txt}"
+            step_detail = (
+                f"run_id:       {rid}\n"
+                f"track/model:  {track}  /  {model}\n"
+                f"dataset:      {run.get('dataset', '—')}\n"
+                f"config_hash:  {str(run.get('config_hash', '—'))[:18]}   parent: {str(run.get('parent_hash', '—'))[:14]}\n"
+                f"cost_usd:     ${cost:.4f}   origin: {origin}\n"
+                f"artifact:     {run.get('artifact_path', '—')}"
+            )
+            ly.addWidget(StepDisclosure(step_summary, step_detail, expanded=False))
+
+            av_key = "astra" if track == "TextClsHarness" else "mini"
+            av_p = AGENT_PROFILES[av_key]
+            bullets = [
+                f"Verified score: {score_txt}{delta_txt} across n={n_samp or '?'} tasks on {run.get('dataset', 'benchmark')}.",
+                f"Outcome: {run.get('outcome', 'completed')}  ·  Spend: ${cost:.4f}  ·  Immutable artifact archived on disk.",
+            ]
+            footer = f"{ts_short}  ·  {wall_txt}  ·  ${cost:.4f}  ·  {model}  ·  {origin}"
+            ly.addWidget(
+                AgentMessageBubble(
+                    avatar_letter=av_p["letter"],
+                    avatar_bg=av_p["bg"],
+                    avatar_fg=av_p["fg"],
+                    title=f"Completed run · {short_text(rid, 46)}",
+                    bullets=bullets,
+                    footer_meta=footer,
+                    origin=origin,
+                    action_buttons=[
+                        btn("Inspect & Compare", lambda r_id=rid: self.ctx.navigate("History", focus_run_id=r_id), "pill"),
+                        btn(
+                            "Open artifact",
+                            lambda p_str=str(run.get("artifact_path", "")): _open_local_path(p_str),
+                            "link",
+                        ),
+                    ],
+                )
+            )
+
+        # ---- Quiet Centered `Today` Divider (like CardBOT screenshot) ----
+        div_row = hrow(hr(), make_label("Today", 11.5, MUTE, 600), hr(), gap=12)
+        div_row.setStretch(0, 1)
+        div_row.setStretch(2, 1)
+        ly.addLayout(div_row)
+
+        # ---- Current Live Harness Status Bubble (always accurate to real bridge state) ----
         latest_id = hero_s.get("latest_run_id") or "No completed run yet"
-
-        hero_left = vcol(
-            hrow(make_label("ACTIVE EXPERIMENT & LATEST ITERATION", 11, "#90d9c5", 700), origin_badge(hero_s.get("data_origin", "missing")), 1, gap=8),
-            make_label(f"{short_text(latest_id, 40)}   ·   {score_str}", 19, "#ffffff", 700, wrap=True),
-            make_label(
-                f"Track: {hero_s.get('latest_track', '—')}  ·  Stage: {hero_s.get('active_stage', 'Idle')}  ·  Elapsed: {elapsed_str}  ·  {delta_str}",
-                12.5,
-                "#c7dee5",
-                wrap=True,
-            ),
-            make_label(f"Next action: {short_text(hero_s.get('next_action', 'Ready'), 96)}", 12.5, "#9fead2", 600, wrap=True),
-            gap=5,
-        )
-        hero_box = hrow(hero_left, MeshBanner(), gap=12)
-        hero_box.setContentsMargins(20, 14, 14, 14)
-        hero_box.setStretch(0, 7)
-        hero_box.setStretch(1, 2)
-        ly.addWidget(wrap_frame(hero_box, "hero"))
-
-        # 4 Key Metric Cards in responsive 2x2 grid (zero horizontal overflow at compact 1000x660 or desktop 1310x860)
-        metrics = QGridLayout()
-        metrics.setSpacing(12)
-        conn_tone = "good" if (connected and data.get("schema_compatible")) else "bad"
-        conn_txt = "Connected · WAL v" + str(data.get("db_schema_version", "?")) if connected else "Disconnected"
-        m1 = card(
-            hrow(make_label("Harness Engine", 12.5, MUTE, 650), 1, badge(conn_txt, conn_tone)),
-            make_label("Verified" if (data.get("control_integrity") or {}).get("ok") else "Check Controls", 19, INK, 700),
-            hint(short_text(data.get("project_root", "Not selected"), 52)),
-            pad=14, gap=4,
-        )
-        workers_txt = f"{data.get('active_workers', 0)} active  /  {data.get('queued_jobs', 0)} queued"
-        m2 = card(
-            hrow(make_label("Execution & Queue", 12.5, MUTE, 650), 1, badge("PAUSED" if data.get("paused") else "READY", "gold" if data.get("paused") else "good")),
-            make_label(workers_txt, 19, INK, 700),
-            hint(f"Quarantined failures: {data.get('quarantined_failures', 0)} · Breaker: {cb.get('state', 'CLOSED')}"),
-            pad=14, gap=4,
-        )
-        used = float(budget.get("used_total_usd", 0.0))
-        rem = float(budget.get("remaining_day_usd", 0.0))
-        cap = float(budget.get("daily_cap_usd", 25.0))
-        m3 = card(
-            hrow(make_label("API Spend (UTC Day)", 12.5, MUTE, 650), 1, badge(f"Cap ${cap:.0f}/day", "blue")),
-            make_label(f"${used:.4f} used", 19, INK, 700),
-            hint(f"${rem:.4f} remaining · Run cap ${budget.get('per_run_cap_usd', 2.5):.2f} · Calls: {budget.get('day_calls', 0)}"),
-            pad=14, gap=4,
-        )
-        p_on = bool(ctrls.get("persistent_mode", False))
-        ro_on = bool(ctrls.get("read_only_observer_mode", False))
-        m4 = card(
-            hrow(make_label("Safety & Persistence", 12.5, MUTE, 650), 1, badge("PERSISTENT" if p_on else "ATTACHED", "blue" if p_on else "gray")),
-            make_label("Observer Lock" if ro_on else ("Background Survives" if p_on else "Stops on Close"), 18, INK, 700),
-            hint("Evolution-proof controls (Automation tab)"),
-            pad=14, gap=4,
-        )
-        metrics.addWidget(m1, 0, 0)
-        metrics.addWidget(m2, 0, 1)
-        metrics.addWidget(m3, 1, 0)
-        metrics.addWidget(m4, 1, 1)
-        metrics.setColumnStretch(0, 1)
-        metrics.setColumnStretch(1, 1)
-        ly.addLayout(metrics)
-
-        # Explicit Closing Behavior & Quick Status Banner
+        latest_sc = hero_s.get("last_score_pct")
+        latest_sc_str = f"{latest_sc:.2f}%" if isinstance(latest_sc, (int, float)) else "—"
+        status_bullets = [
+            f"Engine: {'Connected · SQLite WAL v' + str(data.get('db_schema_version', '?')) if connected else 'Disconnected (Fixture Mode)'}  ·  Control SHA-256: {'Verified' if (data.get('control_integrity') or {}).get('ok') else 'Check'}",
+            f"Budget (UTC): ${used:.4f} spent / ${cap:.2f} daily cap (${rem:.4f} remaining · per-run cap ${budget.get('per_run_cap_usd', 2.5):.2f} · {budget.get('day_calls', 0)} calls)",
+            f"Workers & Safety: {workers} active / {data.get('queued_jobs', 0)} queued · Circuit Breaker {cb.get('state', 'CLOSED')} · Persistent Mode {'ON (survives close)' if p_on else 'OFF (stops on close)'}" + (" · OBSERVER LOCK" if ro_on else ""),
+            f"Latest verified result: {latest_id} ({latest_sc_str})  ·  Next: {short_text(hero_s.get('next_action', 'Ready for offline replay or inspection'), 82)}",
+        ]
         ly.addWidget(
-            card(
-                hrow(
-                    badge("CLOSE BEHAVIOR", "blue" if p_on else "gold"),
-                    make_label(data.get("closing_ui_behavior", ""), 13, INK, 550, wrap=True),
-                    1,
-                    btn("Manage controls", lambda: self.ctx.navigate("Automation"), "link"),
-                ),
-                pad=12, gap=4,
+            AgentMessageBubble(
+                avatar_letter=prof["letter"],
+                avatar_bg=prof["bg"],
+                avatar_fg=prof["fg"],
+                title=f"Quick status — {prof['name']} is {state_word}.",
+                body_paragraphs=["Everything on disk is verified and isolated. Pick an action below or message me in the composer (all composer commands run locally at $0)."],
+                bullets=status_bullets,
+                footer_meta=f"bridge v{data.get('bridge_version', '?')}  ·  config {str(data.get('config_hash', '—'))[:12]}  ·  closing UI: {'workers continue' if p_on else 'prompts if active'}",
+                origin=hero_s.get("data_origin", "measured_live" if connected else "fixture"),
+                action_buttons=[
+                    btn("Open latest run", self._open_latest_run, "pill", "History"),
+                    btn("Retrieval Lab", lambda: self.ctx.navigate("Retrieval"), "pill", "Retrieval"),
+                    btn("Operator Controls", lambda: self.ctx.navigate("Automation"), "pill", "Shield"),
+                ],
             )
         )
 
-        # Expandable Technical Diagnostics (Collapsed by default for beginners!)
+        # ---- Interactive Session Messages Added Via Composer ----
+        for msg in self._session_messages[-12:]:
+            if msg["role"] == "user":
+                ly.addWidget(UserActionBubble(msg["text"], msg.get("ts", ""), msg.get("status", "replied")))
+            else:
+                if msg.get("step_summary"):
+                    ly.addWidget(StepDisclosure(msg["step_summary"], msg.get("step_detail", ""), expanded=False))
+                ly.addWidget(
+                    AgentMessageBubble(
+                        avatar_letter=msg.get("letter", prof["letter"]),
+                        avatar_bg=msg.get("bg", prof["bg"]),
+                        avatar_fg=msg.get("fg", prof["fg"]),
+                        title=msg.get("title", ""),
+                        body_paragraphs=msg.get("paragraphs", ()),
+                        bullets=msg.get("bullets", ()),
+                        footer_meta=msg.get("footer", ""),
+                        origin=msg.get("origin"),
+                    )
+                )
+
+        # ---- Collapsible Technical Diagnostics (collapsed by default for calm minimal canvas) ----
         tech = ExpandableSection("Technical Diagnostics, Interpreter, Providers & Artifact Paths", expanded=not connected)
         root_row = hrow(
-            make_label("Trusted Fennec Root:", 13, MUTE, 650),
-            make_label(str(data.get("project_root", "")), 13, INK, 500),
+            make_label("Trusted Fennec Root:", 12.5, MUTE, 650),
+            make_label(str(data.get("project_root", "")), 12.5, INK, 500, wrap=True, mono=True),
             1,
-            btn("Select Fennec Root…", self._pick_root, "button", "Folder"),
-            btn("Recheck health", self.refresh, "button", "Refresh"),
+            btn("Select Root…", self._pick_root, "pill", "Folder"),
+            btn("Recheck", self.refresh, "pill", "Refresh"),
         )
         tech.body_layout.addLayout(root_row)
         tech.body_layout.addWidget(hr())
         tech.body_layout.addWidget(
             hint(
                 f"Bridge v{data.get('bridge_version', '?')}  ·  Harness Python: {data.get('interpreter', '—')} (Python {data.get('python_version', '—')})  ·  "
-                f"Config hash: {str(data.get('config_hash', '—'))[:16]}  ·  Lease: {(data.get('lease') or {}).get('owner_id', 'none')}"
+                f"Lease: {(data.get('lease') or {}).get('owner_id', 'none')}"
             )
         )
-
-        # Provider Readiness (NEVER shows secrets!)
         prov_map = data.get("provider_readiness", {})
         if prov_map:
-            tech.body_layout.addWidget(make_label("Provider Readiness (secret values are never read or displayed):", 13, INK, 650))
+            tech.body_layout.addWidget(make_label("Provider Readiness (secret values are never read or displayed):", 12.5, INK, 650))
             for pk, pv in prov_map.items():
-                tech.body_layout.addLayout(
-                    hrow(
-                        make_label(pk, 13, INK, 600),
-                        badge("READY" if pv.get("ready") else "UNAVAILABLE", "good" if pv.get("ready") else "gray"),
-                        badge("METERED" if pv.get("metered") else "FREE / LOCAL", "gold" if pv.get("metered") else "blue"),
-                        hint(pv.get("note", "")),
-                        1,
-                    )
+                r_p = hrow(
+                    make_label(pk, 12.5, INK, 600, mono=True),
+                    badge("READY" if pv.get("ready") else "UNAVAILABLE", "good" if pv.get("ready") else "gray"),
+                    badge("METERED" if pv.get("metered") else "FREE / LOCAL", "gold" if pv.get("metered") else "blue"),
+                    hint(pv.get("note", "")),
                 )
-
-        # Artifact paths with Open Folder buttons
+                r_p.setStretch(3, 1)
+                tech.body_layout.addLayout(r_p)
         art_paths = data.get("artifact_paths", {})
         if art_paths:
             tech.body_layout.addWidget(hr())
-            tech.body_layout.addWidget(make_label("Verified Artifact & Storage Paths:", 13, INK, 650))
             for ak, ap in art_paths.items():
                 tech.body_layout.addLayout(
                     hrow(
-                        make_label(ak, 12.5, MUTE, 600),
-                        make_label(ap, 12.5, INK, 400),
+                        make_label(ak, 12, MUTE, 600, mono=True),
+                        make_label(ap, 12, INK, 400, mono=True),
                         1,
                         btn("Open", lambda p=ap: _open_local_path(p), "link"),
                     )
                 )
-
-        cmds = data.get("available_commands", [])
-        if cmds:
-            tech.body_layout.addWidget(hr())
-            tech.body_layout.addWidget(hint("Available CLI commands: " + ", ".join(cmds)))
         ly.addWidget(tech)
 
         ly.addStretch(1)
-        page.setLayout(ly)
+        col_w.setLayout(ly)
+        center_row.addWidget(col_w, 10)
+        center_row.addStretch(1)
+        page.setLayout(center_row)
         self._scroll.setWidget(page)
+
+        # Scroll down cleanly when new session messages were appended
+        if self._session_messages:
+            QTimer.singleShot(30, lambda: self._scroll.verticalScrollBar().setValue(self._scroll.verticalScrollBar().maximum()))
+
         self.ctx.on_health_updated(data)
+
+    @staticmethod
+    def _runs_for_agent(runs: List[Dict[str, Any]], agent_key: str) -> List[Dict[str, Any]]:
+        if agent_key == "astra":
+            sub = [r for r in runs if r.get("track") == "TextClsHarness"]
+            return sub or runs
+        if agent_key == "mini":
+            sub = [r for r in runs if r.get("track") == "AgentHarness"]
+            return sub or runs
+        if agent_key == "retrieval":
+            sub = [r for r in runs if "retrieval" in str(r.get("run_id", "")).lower() or "lexical" in str(r.get("run_id", "")).lower() or "phase2" in str(r.get("run_id", "")).lower()]
+            return sub or runs
+        return runs
+
+    def _on_composer_send(self) -> None:
+        raw = self._composer_input.text().strip()
+        if not raw:
+            return
+        self._composer_input.clear()
+        ts = time.strftime("%H:%M")
+        self._session_messages.append({"role": "user", "text": raw, "ts": ts, "status": "running…"})
+        self._render_data({"health": self._health, "runs": self._recent_runs})
+        self._send_btn.setEnabled(False)
+
+        low = raw.lower()
+        t0 = time.perf_counter()
+
+        def _finish_reply(reply_msg: Dict[str, Any]) -> None:
+            self._send_btn.setEnabled(True)
+            if self._session_messages and self._session_messages[-1]["role"] == "user":
+                self._session_messages[-1]["status"] = "replied"
+            self._session_messages.append({"role": "agent", **reply_msg})
+            self._render_data({"health": self._health, "runs": self._recent_runs})
+
+        if low in ("/compare", "compare"):
+            _finish_reply({"title": "Opening Run History & Side-by-Side Comparison", "paragraphs": ["Switched to Runs & Diffs so you can inspect parent/child JSON patches and confounder warnings."], "footer": f"{ts} · $0.00 · local ui"})
+            self.ctx.navigate("History")
+            return
+
+        if low in ("/help", "help", "?"):
+            _finish_reply(
+                {
+                    "title": "Available $0 Local Thread Commands",
+                    "bullets": [
+                        "/status (or 'hi') — live health, active workers, Persistent Mode, and remaining UTC budget.",
+                        "/budget — exact SQLite API ledger, per-run caps, and verified role bindings.",
+                        "/replay — launches a safe $0 offline AgentHarness replay immediately.",
+                        "/probe <text> (or any plain question) — runs a live $0 local ONNX + BM25F retrieval probe on banking77.",
+                        "/sim — summarizes optimizer-only SIM root causes and separate rejected Proposal Audit Log.",
+                        "/compare — jumps to side-by-side parent/child comparison.",
+                    ],
+                    "footer": f"{ts} · $0.00 · zero network",
+                }
+            )
+            return
+
+        if low in ("/replay", "replay"):
+            self._send_btn.setEnabled(True)
+            if self._session_messages and self._session_messages[-1]["role"] == "user":
+                self._session_messages[-1]["status"] = "dispatched"
+            self._quick_offline_replay()
+            return
+
+        if low in ("/status", "status", "hi", "hello", "hey"):
+            def _run_status() -> Dict[str, Any]:
+                return self.ctx.adapter.call("health", timeout=20.0)
+
+            def _done_status(h: Dict[str, Any]) -> None:
+                dt = time.perf_counter() - t0
+                b = h.get("budget", {})
+                hs = h.get("hero_summary", {})
+                op = (h.get("operator_policy") or {}).get("controls", {})
+                _finish_reply(
+                    {
+                        "step_summary": f"Checked engine health in {dt:.2f}s · 1 read-only SQLite call",
+                        "step_detail": f"root: {h.get('project_root')}\nconfig_hash: {h.get('config_hash')}\ncontrol_integrity: {(h.get('control_integrity') or {}).get('ok')}",
+                        "title": "Quick status check",
+                        "body_paragraphs": [],
+                        "paragraphs": [f"Harness is {'connected and ready' if h.get('connected') else 'disconnected (fixture mode)'}."],
+                        "bullets": [
+                            f"Latest verified run: {hs.get('latest_run_id', 'none')} ({hs.get('last_score_pct', '—')}%).",
+                            f"UTC spend: ${float(b.get('used_total_usd', 0.0)):.4f} / ${float(b.get('daily_cap_usd', 25.0)):.2f} (${float(b.get('remaining_day_usd', 0.0)):.4f} remaining).",
+                            f"Persistent Mode: {'ON' if op.get('persistent_mode') else 'OFF'} · Observer Lock: {'ON' if op.get('read_only_observer_mode') else 'OFF'} · Active workers: {h.get('active_workers', 0)}.",
+                        ],
+                        "footer": f"{ts} · {dt:.2f}s · $0.00 · read-only bridge",
+                        "origin": "measured_offline",
+                    }
+                )
+
+            self.ctx.runner.submit(_run_status, _done_status, lambda e: _finish_reply({"title": "Status error", "paragraphs": [e], "footer": f"{ts} · error"}))
+            return
+
+        if low in ("/budget", "budget"):
+            def _done_budget(mb: Dict[str, Any]) -> None:
+                dt = time.perf_counter() - t0
+                led = mb.get("api_budget_ledger", {})
+                roles = mb.get("roles", {})
+                role_lines = [f"{rn}: requested={rv.get('requested_model_id')} · verified={rv.get('verified_model_id')} ({rv.get('verification_status')})" for rn, rv in roles.items()]
+                _finish_reply(
+                    {
+                        "step_summary": f"Audited SQLite budget ledger in {dt:.2f}s · read-only",
+                        "step_detail": json.dumps(led, indent=2)[:700],
+                        "title": f"Budget Ledger · ${float(led.get('remaining_day_usd', 0.0)):.4f} remaining today",
+                        "bullets": [
+                            f"Settled: ${float(led.get('settled_usd', 0.0)):.4f}  ·  Open reserved: ${float(led.get('reserved_open_usd', 0.0)):.4f}  ·  Caps: ${float(led.get('per_run_cap_usd', 2.5)):.2f}/run, ${float(led.get('daily_cap_usd', 25.0)):.2f}/day.",
+                            *role_lines[:5],
+                        ],
+                        "footer": f"{ts} · {dt:.2f}s · $0.00 · authoritative ledger",
+                    }
+                )
+
+            self.ctx.runner.submit(
+                lambda: self.ctx.adapter.call("models_budgets", timeout=20.0),
+                _done_budget,
+                lambda e: _finish_reply({"title": "Budget read error", "paragraphs": [e], "footer": f"{ts} · error"}),
+            )
+            return
+
+        if low in ("/sim", "sim"):
+            def _done_sim(s: Dict[str, Any]) -> None:
+                dt = time.perf_counter() - t0
+                probs = s.get("problems", [])
+                aud = s.get("proposal_audit_log", [])
+                _finish_reply(
+                    {
+                        "step_summary": f"Scanned isolated SIM archive in {dt:.2f}s",
+                        "step_detail": "Solver prompts, TaskMemory, and Neon local notes remain strictly isolated from SIM.",
+                        "title": f"SIM Archive · {len(probs)} root-cause problems · {len(aud)} audited rejected/screened proposals",
+                        "bullets": [
+                            f"{p.get('problem_id', 'problem')}: {short_text(p.get('diagnosis', ''), 95)} ({len(p.get('attempts', []))} attempts)"
+                            for p in probs[:4]
+                        ] or ["No SIM root-cause entries recorded yet."],
+                        "footer": f"{ts} · {dt:.2f}s · $0.00 · optimizer-only view",
+                    }
+                )
+
+            self.ctx.runner.submit(
+                lambda: self.ctx.adapter.call("sim", timeout=20.0),
+                _done_sim,
+                lambda e: _finish_reply({"title": "SIM read error", "paragraphs": [e], "footer": f"{ts} · error"}),
+            )
+            return
+
+        # Default or `/probe <query>`: Run genuine $0 local hybrid ONNX + BM25F retrieval probe!
+        query_text = raw[6:].strip() if low.startswith("/probe") else raw
+        if not query_text:
+            query_text = "I think I see a withdraw I did not make."
+
+        def _run_probe() -> Dict[str, Any]:
+            return self.ctx.adapter.call(
+                "retrieval_probe",
+                {"dataset": "banking77", "query_text": query_text, "profile_name": "hybrid_word_dense", "top_k": 4},
+                timeout=30.0,
+            )
+
+        def _done_probe(res: Dict[str, Any]) -> None:
+            dt = time.perf_counter() - t0
+            if not res.get("ok"):
+                _finish_reply({"title": "Local retrieval probe unavailable", "paragraphs": [str(res.get("error", "Disconnected"))], "footer": f"{ts} · {dt:.2f}s"})
+                return
+            cands = res.get("candidates", [])[:4]
+            bullets = [
+                f"#{c.get('rank')}  {c.get('stable_id')}  (fused {c.get('fused_score'):.4f} · channels: {c.get('channel_scores')})"
+                for c in cands
+            ]
+            fb_note = f"FALLBACK DEGRADED -> {res.get('fallback_profile')} ({res.get('fallback_reason')})" if res.get("degraded_fallback") else "Healthy hybrid (word BM25F + local CPU ONNX bge-small-en-v1.5)"
+            _finish_reply(
+                {
+                    "letter": "R",
+                    "bg": "#F2DFC2",
+                    "fg": "#7C4C10",
+                    "step_summary": f"Retrieved top-{len(cands)} from banking77 train_memory in {res.get('total_ms', dt * 1000):.1f} ms · {res.get('estimated_tokens', 0)} est. tokens",
+                    "step_detail": f"query: {query_text}\nroute_weights: {(res.get('route') or {}).get('channel_weights')}\nindex_versions: {res.get('index_versions')}\nstatus: {fb_note}",
+                    "title": f"Local Retrieval Probe · {fb_note}",
+                    "paragraphs": [f"Query: \"{short_text(query_text, 110)}\"  (authorized train_memory only; zero held-out access)"],
+                    "bullets": bullets,
+                    "footer": f"{ts} · {res.get('total_ms', 0):.1f} ms · {res.get('estimated_tokens', 0)} tok · $0.00 local ONNX",
+                    "origin": "fallback" if res.get("degraded_fallback") else "measured_offline",
+                }
+            )
+
+        self.ctx.runner.submit(_run_probe, _done_probe, lambda e: _finish_reply({"title": "Probe error", "paragraphs": [e], "footer": f"{ts} · error"}))
 
     def _dismiss_walkthrough(self) -> None:
         self.ctx.prefs.set("walkthrough_dismissed", True)
-        self._render_data(self._health)
+        self._render_data({"health": self._health, "runs": self._recent_runs})
 
     def _pick_root(self) -> None:
         start = str(self.ctx.adapter.project_root or Path.home())
@@ -1017,7 +1412,7 @@ class HistoryScreen(QWidget):
         self.confounder_box = QLabel("")
         self.confounder_box.setWordWrap(True)
         self.confounder_box.setVisible(False)
-        self.confounder_box.setStyleSheet("background:#fff6df;border:1px solid #ecc777;color:#7a4d04;padding:9px;border-radius:8px;font-weight:600;")
+        self.confounder_box.setStyleSheet("background:#FBF2E1;border:1px solid #E7D0A5;color:#7C4C10;padding:10px;border-radius:10px;font-weight:600;")
         self.cmp_output = QPlainTextEdit()
         self.cmp_output.setReadOnly(True)
         self.cmp_output.setMinimumHeight(175)

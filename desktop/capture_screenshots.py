@@ -39,18 +39,18 @@ def annotate_screenshot(
     w, h = orig.width(), orig.height()
     legend_h = 84
     canvas = QPixmap(w, h + legend_h)
-    canvas.fill(QColor("#101e30"))
+    canvas.fill(QColor("#24211E"))
 
     p = QPainter(canvas)
     p.setRenderHint(QPainter.Antialiasing)
     p.drawPixmap(0, 0, orig)
 
-    # Draw numbered highlight rectangles & badges
+    # Draw numbered highlight rectangles & badges harmonized to warm paper/espresso aesthetic
     colors = [
-        QColor("#007965"),
-        QColor("#d97706"),
-        QColor("#2c5aa0"),
-        QColor("#9d174d"),
+        QColor("#2F7D57"),
+        QColor("#A96816"),
+        QColor("#3A648F"),
+        QColor("#A63A4B"),
     ]
     for idx, (rx, ry, rw, rh, num, _desc) in enumerate(callouts):
         col = colors[idx % len(colors)]
@@ -69,7 +69,7 @@ def annotate_screenshot(
         p.drawText(QRectF(cx - 2, cy - 1, 28, 26), Qt.AlignCenter, num)
 
     # Bottom annotation legend strip
-    p.setPen(QColor("#51e1b0"))
+    p.setPen(QColor("#E8D9B5"))
     p.setFont(QFont("Segoe UI", 11, QFont.Bold))
     p.drawText(QRectF(18, h + 8, w - 36, 22), Qt.AlignLeft | Qt.AlignVCenter, f"ANNOTATED VIEW  •  {banner_title}")
 
@@ -124,7 +124,14 @@ def main() -> int:
         for screen_key, fname, wait_s in captures:
             win.navigate(screen_key)
             pump(app, wait_s)
-            if screen_key == "Retrieval":
+            if screen_key == "Home":
+                # Execute a live $0 composer check so the thread renders a real user pill + replied agent bubble
+                hscr = win.screens["Home"]
+                if hasattr(hscr, "_composer_input") and hasattr(hscr, "_on_composer_send"):
+                    hscr._composer_input.setText("hi")
+                    hscr._on_composer_send()
+                    pump(app, 2.0)
+            elif screen_key == "Retrieval":
                 # Execute an authorized local offline query probe so real per-channel matches show
                 scr = win.screens["Retrieval"]
                 if hasattr(scr, "_run_probe"):
@@ -162,12 +169,12 @@ def main() -> int:
         annotate_screenshot(
             out_dir / "01_home.png",
             out_dir / "01_home_annotated.png",
-            "Screen 1: Home & Connection (Beginner Safe Offline Entry)",
+            "Screen 1: Agent Thread Stream & Safe $0 Command Composer (Warm Paper-Stone UI)",
             [
-                (10, 62, 202, 46, "1", "Unified workspace switcher: Fennec (10 screens) & Local tools (10 Neon modules)"),
-                (244, 186, 1030, 86, "2", "First-launch Safe Offline Walkthrough banner ($0 spend by default)"),
-                (244, 286, 1030, 148, "3", "Live hero summary: latest verified run, score delta, and next action"),
-                (244, 448, 1030, 224, "4", "2x2 Engine, Queue, UTC Budget ($25/day) & Evolution-Proof Safety cards"),
+                (8, 52, 228, 300, "1", "Warm oat-stone Agent Rail (lead, astra, mini, retrieval) + '+ new experiment' pill"),
+                (260, 48, 1020, 62, "2", "Centered agent identity bar + live status, model bindings & remaining $25/day budget"),
+                (310, 126, 860, 620, "3", "Calm editorial thread: collapsible run traces, parchment agent cards & espresso user pills"),
+                (310, 774, 860, 74, "4", "Persistent $0 local command composer (/status, /budget, /replay, /probe) — zero paid calls"),
             ],
         )
         annotate_screenshot(
