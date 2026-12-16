@@ -1,4 +1,4 @@
-# Gemini 4 Neon | Configurable Agent Harness (`fennec-harness`)
+Fennec-harness
 
 Reproducible continual recursive self-improvement (CRSI) agent harness, hardened with **RRSI** screening, matched-budget controls, **PluginRSI** atomized plugins, worker routing.
 
