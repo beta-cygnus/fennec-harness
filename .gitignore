@@ -17,3 +17,6 @@ models/
 state/retrieval_indexes/*_train_memory/
 state/retrieval_indexes/**/vectors.npy
 state/retrieval_indexes/**/staging/
+desktop_state/
+state/active_runs/
+state/desktop_commands.json

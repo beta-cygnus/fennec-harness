@@ -20,6 +20,7 @@ from fennec_harness.amdahl import run_amdahl_pilot
 from fennec_harness.budget import BudgetManager
 from fennec_harness.config import load_effective_config, load_owner_limits, stable_hash
 from fennec_harness.control import is_paused, set_pause, utc_now_iso, verify_control_integrity
+from fennec_harness.desktop_bridge import dispatch_bridge_action
 from fennec_harness.env_loader import load_dotenv_file
 from fennec_harness.evaluator import compare_paired_runs, execute_suite
 from fennec_harness.harness import AgentHarness
@@ -591,6 +592,19 @@ def cmd_retrieval(args: argparse.Namespace) -> int:
     raise SystemExit(f"Unknown retrieval action: {action!r}")
 
 
+def cmd_bridge(args: argparse.Namespace) -> int:
+    root = _project_root(args.project_root)
+    payload: Dict[str, Any] = {}
+    if args.payload_json:
+        payload = json.loads(args.payload_json)
+    elif args.stdin:
+        raw = sys.stdin.read()
+        payload = json.loads(raw) if raw.strip() else {}
+    res = dispatch_bridge_action(root, args.action, payload)
+    print(json.dumps(res, indent=2, ensure_ascii=False))
+    return 0
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     root = _project_root(args.project_root)
     srv = create_app_server(root, host=args.host, port=int(args.port))
@@ -697,6 +711,11 @@ def build_parser() -> argparse.ArgumentParser:
     p_rb_roll.add_argument("--dataset", default=None)
     p_rb_roll.add_argument("--channel", default="dense_vector")
 
+    p_br = sub.add_parser("bridge", help="Versioned JSON bridge for desktop and external UI clients")
+    p_br.add_argument("action", help="Bridge action: health, runs, run_detail, compare, pipeline, sim, retrieval_status, retrieval_probe, evaluation, models_budgets, mutation_registry, automation, preview, launch, cancel, pause, emergency_stop, set_control, reset_breaker")
+    p_br.add_argument("--payload-json", default=None)
+    p_br.add_argument("--stdin", action="store_true")
+
     p_srv = sub.add_parser("serve", help="Start lightweight local HTTP API server")
     p_srv.add_argument("--host", default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)
@@ -722,6 +741,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "reproduce": cmd_reproduce,
         "list-models": cmd_list_models,
         "retrieval": cmd_retrieval,
+        "bridge": cmd_bridge,
         "serve": cmd_serve,
     }
     return dispatch[args.command](args)

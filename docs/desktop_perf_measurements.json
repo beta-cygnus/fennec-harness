@@ -1,0 +1,19 @@
+{
+  "checks": {
+    "first_launch_safe_offline": "PASS",
+    "real_sanitized_run_loaded": "PASS",
+    "sealed_human_only_zero_tuning_buttons": "PASS",
+    "keyboard_nav_and_scaling": "PASS",
+    "disconnected_fixture_and_reconnect": "PASS",
+    "neon_10_modules_regression_and_isolation": "PASS",
+    "offline_replay_branch_reopen_zero_spend": "PASS",
+    "original_neon_untouched_sha256": "PASS"
+  },
+  "performance": {
+    "startup_ms": 143.0,
+    "idle_ram_mb": 77.3,
+    "ui_responsiveness_max_tick_ms": 29.26,
+    "peak_replay_gui_ram_mb": 126.26
+  },
+  "passed": true
+}

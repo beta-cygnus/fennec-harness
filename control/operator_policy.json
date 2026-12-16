@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0.0",
+  "evolution_editable": false,
+  "owner_only": true,
+  "updated_utc": "2026-12-16T01:50:00Z",
+  "controls": {
+    "persistent_mode": false,
+    "read_only_observer_mode": false,
+    "dry_run_mode": false,
+    "require_live_approval_gate": true,
+    "circuit_breaker_max_consecutive_failures": 3,
+    "circuit_breaker_max_stagnant_rounds": 3,
+    "max_spend_usd_per_hour": 5.0,
+    "ram_watchdog_max_pct": 88,
+    "low_memory_safe_mode": false,
+    "idempotent_dispatch_lock": true,
+    "redact_exports": true,
+    "allow_background_schedule": false
+  },
+  "circuit_breaker": {
+    "state": "CLOSED",
+    "consecutive_failures": 0,
+    "last_trip_reason": null,
+    "last_trip_utc": null
+  },
+  "reference_patterns": {
+    "persistent_mode": "Temporal durable execution + OpenHands detached worker reconnect by run_id/cursor",
+    "circuit_breaker": "SWE-agent / distributed circuit breaker halting infinite error or stagnant loops",
+    "require_live_approval_gate": "LangGraph HITL interrupt() pre-dispatch cost/destination approval",
+    "read_only_observer_mode": "Inspect AI / production control-plane read-only audit lock",
+    "emergency_kill_switch": "Multi-layer hard stop (stop_flag + worker SIGTERM/kill + cancel reservations)"
+  }
+}

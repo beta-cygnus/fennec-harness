@@ -63,16 +63,20 @@ def verify_control_integrity(project_root: Path) -> Dict[str, Any]:
     fennec_md = project_root / "FENNEC.md"
     limits_json = project_root / "control" / "owner_limits.json"
     stop_json = project_root / "control" / "stop_flag.json"
+    op_json = project_root / "control" / "operator_policy.json"
     missing = [str(p) for p in [fennec_md, limits_json, stop_json] if not p.exists()]
     if missing:
         return {"ok": False, "missing": missing, "hashes": {}}
+    hashes = {
+        "FENNEC.md": file_sha256(fennec_md),
+        "control/owner_limits.json": file_sha256(limits_json),
+    }
+    if op_json.exists():
+        hashes["control/operator_policy.json"] = file_sha256(op_json)
     return {
         "ok": True,
         "missing": [],
-        "hashes": {
-            "FENNEC.md": file_sha256(fennec_md),
-            "control/owner_limits.json": file_sha256(limits_json),
-        },
+        "hashes": hashes,
         "paused": is_paused(project_root)[0],
     }
 
