@@ -83,6 +83,7 @@ ICON_PATHS: Dict[str, str] = {
     "Sliders": "M4 7h16M4 17h16M9 4v6M15 14v6",
     "Copy": "M8 8h11v11H8z M5 15H4V4h11v1",
     "Terminal": "M4 17l6-5-6-5M12 19h8",
+    "Check": "M5 13l4 4L19 7",
     # Neon Local Tools 10 module icons
     "Overview": "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
     "Router": "M4 6h4c5 0 4 12 9 12h4m-4-4 4 4-4 4M4 18h4l2-2m4-8 2-2h5m-4-4 4 4-4 4",

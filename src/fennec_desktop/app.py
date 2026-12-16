@@ -160,45 +160,73 @@ def discover_tutorial_path(explicit: Optional[str] = None, fennec_root: Optional
     return candidates[0] if candidates else Path("Fennec-Tutorial.html")
 
 
+class _ModePopupRow(QFrame):
+    """Uniform fixed-height clickable row inside the top-left mode dropdown."""
+
+    def __init__(self, title: str, subtitle: str, is_current: bool, on_click: Callable[[], None]) -> None:
+        super().__init__()
+        self._on_click = on_click
+        self.setCursor(Qt.PointingHandCursor)
+        self.setObjectName("modepoprow")
+        self.setFixedHeight(44)
+        bg = "#323232" if is_current else "transparent"
+        self.setStyleSheet(
+            f"QFrame#modepoprow{{background:{bg};border:none;border-radius:9px;}}"
+            "QFrame#modepoprow:hover{background:#363636;}"
+        )
+        chk_lbl = QLabel()
+        chk_lbl.setFixedSize(16, 16)
+        chk_lbl.setStyleSheet("background:transparent;border:none;")
+        if is_current:
+            chk_lbl.setPixmap(svg_icon("Check", "#ECECEC", 15).pixmap(15, 15))
+        ly = hrow(
+            vcol(
+                make_label(title, 13, "#FFFFFF", 650, wrap=False),
+                make_label(subtitle, 11.5, "#9A9A9A", 400, wrap=False),
+                gap=1,
+            ),
+            1,
+            chk_lbl,
+            gap=8,
+        )
+        ly.setContentsMargins(10, 5, 10, 5)
+        self.setLayout(ly)
+
+    def mousePressEvent(self, event: Any) -> None:
+        self._on_click()
+        super().mousePressEvent(event)
+
+
 class _ModeDropdownPopup(QFrame):
-    """Exact 1-for-1 replica of Screenshot 2's top-left `Codex ▾` floating switcher card
+    """Exact 1-for-1 tight replica of Screenshot 2's top-left `Codex ▾` floating switcher card
     with the extra `Harness Lab` item for SIM Explorer, Models & Budgets, Retrieval, Evaluation & Controls."""
 
     def __init__(self, active_mode: str, on_select: Callable[[str], None], parent: Optional[QWidget] = None) -> None:
         super().__init__(parent, Qt.Popup | Qt.FramelessWindowHint)
-        self.setObjectName("popover")
-        self.setFixedWidth(248)
-        ly = make_layout(True, 3, 7)
+        self.setAttribute(Qt.WA_TranslucentBackground, True)
+        self.setStyleSheet("background:transparent;border:none;")
+
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(0)
+
+        card_f = QFrame()
+        card_f.setObjectName("popover")
+        card_f.setStyleSheet("QFrame#popover{background:#262626;border:1px solid #3C3C3C;border-radius:12px;}")
+        ly = make_layout(True, 2, 6)
 
         modes = [
             ("fennec", "Fennec", "Run, inspect, and evolve"),
-            ("lab", "Harness Lab", "SIM, Models & Budgets, Retrieval, Safety"),
-            ("neon", "Local Tools", "Preserved Neon workspace (isolated)"),
+            ("lab", "Harness Lab", "SIM, Models, Retrieval & Controls"),
+            ("neon", "Local Tools", "Preserved Neon modules (isolated)"),
         ]
         for key, title, sub in modes:
-            row_btn = QPushButton()
-            row_btn.setCursor(Qt.PointingHandCursor)
-            is_cur = key == active_mode
-            row_btn.setStyleSheet(
-                "QPushButton{background:%s;border:none;border-radius:10px;padding:8px 10px;text-align:left;}"
-                "QPushButton:hover{background:#343434;}" % ("#303030" if is_cur else "transparent")
-            )
-            rl = hrow(
-                vcol(
-                    make_label(title, 13.5, "#FFFFFF", 650),
-                    make_label(sub, 11.5, "#9B9B9B", 400, wrap=True),
-                    gap=1,
-                ),
-                1,
-                make_label("✓" if is_cur else "", 14, "#ECECEC", 700),
-            )
-            rl.setContentsMargins(6, 4, 6, 4)
-            row_btn.setLayout(rl)
-            row_btn.setMinimumHeight(48)
-            row_btn.clicked.connect(lambda _=False, k=key: (self.close(), on_select(k)))
-            ly.addWidget(row_btn)
+            row = _ModePopupRow(title, sub, key == active_mode, lambda k=key: (self.close(), on_select(k)))
+            ly.addWidget(row)
 
-        self.setLayout(ly)
+        card_f.setLayout(ly)
+        outer.addWidget(card_f)
+        self.setFixedSize(256, 3 * 44 + 2 * 2 + 12)
 
 
 class _CommandPaletteDialog(QDialog):
