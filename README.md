@@ -1,6 +1,6 @@
 # Gemini 4 Neon | Configurable Agent Harness (`fennec-harness`)
 
-Reproducible continual recursive self-improvement (CRSI) agent harness anchored to **Yu et al., *Self-Improvement Memory Enables Continual Recursive Self-Improvement* (`arXiv:2611.18856v2`)**, hardened with **RRSI** screening (`arXiv:2609.24972`), **Wang et al.** matched-budget controls (`arXiv:2607.12227`), **PluginRSI** atomized plugins (`arXiv:2609.32423`), and **Amdahl's Law** worker routing.
+Reproducible continual recursive self-improvement (CRSI) agent harness, hardened with **RRSI** screening, matched-budget controls, **PluginRSI** atomized plugins, worker routing.
 
 ## Quick Start (Windows PowerShell)
 
