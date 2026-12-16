@@ -14,6 +14,7 @@ from fennec_harness.config import deep_merge, stable_hash
 from fennec_harness.control import atomic_write_json, utc_now_iso
 from fennec_harness.evaluator import clustered_paired_bootstrap_ci
 from fennec_harness.protocols import ModelProvider, ModelRequest
+from fennec_harness.retrieval.mutation_registry import DEFAULT_MUTATION_REGISTRY
 from fennec_harness.sim import SelfImprovementMemory
 from fennec_harness.storage import SQLiteStateStore
 from fennec_harness.text_cls_harness import TextClsEvaluator
@@ -30,41 +31,35 @@ APPENDIX_D2_GUIDANCE = """SIM Guidance (Yu et al. Appendix D.2):
 7. Create a new problem entry when existing diagnoses do not explain the failure.
 8. Give task-specific evidence more weight in similar settings and less when both benchmark and model change."""
 
-ALLOWED_HARNESS_KEYS = {
-    "retrieval_mode",
-    "top_k",
-    "min_score_threshold",
-    "class_balanced_quota",
-    "contrastive_ordering",
-    "strip_boilerplate",
-    "char_ngram_weight",
-    "show_valid_labels",
-    "answer_first_schema",
-    "postprocess_fuzzy_match",
-    "system_instructions",
-    "dataset_rubrics",
-}
+ALLOWED_HARNESS_KEYS = set(DEFAULT_MUTATION_REGISTRY.keys_for_scope("per_iteration")) | {"retrieval_mode"}
 
 
-def screen_text_cls_patch(manifest: Dict[str, Any], max_keys: int = 4) -> Tuple[bool, List[str]]:
-    """RRSI-style pre-execution critic screener blocking shortcuts, leakage, and excessive bundling."""
+def screen_text_cls_patch(
+    manifest: Dict[str, Any],
+    max_keys: int = 4,
+    *,
+    experimental_phase: str = "all",
+    freeze_prompt_and_rubric: bool = False,
+    parent_cfg: Optional[Dict[str, Any]] = None,
+    allow_legacy_retrieval_mode: bool = False,
+) -> Tuple[bool, List[str]]:
+    """RRSI-style pre-execution critic screener enforcing 4-scope mutation governance, bounds, and isolation."""
     reasons: List[str] = []
     patch = manifest.get("harness_patch")
-    if not isinstance(patch, dict) or len(patch) == 0:
-        reasons.append("empty_or_non_dict_patch")
-        return False, reasons
-    if len(patch) > max_keys:
-        reasons.append(f"excessive_complexity:{len(patch)}_keys_exceeds_{max_keys}")
-    unknown = [k for k in patch.keys() if k not in ALLOWED_HARNESS_KEYS]
-    if unknown:
-        reasons.append(f"unknown_harness_keys:{unknown}")
-    if "retrieval_mode" in patch and patch["retrieval_mode"] not in {"none", "first_k", "bm25_word", "bm25_hybrid_char"}:
-        reasons.append(f"invalid_retrieval_mode:{patch['retrieval_mode']}")
-    if "top_k" in patch and (not isinstance(patch["top_k"], int) or patch["top_k"] < 0 or patch["top_k"] > 16):
-        reasons.append(f"invalid_top_k:{patch['top_k']}")
+    ok, reg_reasons = DEFAULT_MUTATION_REGISTRY.validate_patch(
+        patch,
+        allowed_scope="per_iteration",
+        experimental_phase=experimental_phase,
+        freeze_prompt_and_rubric=freeze_prompt_and_rubric,
+        max_keys=max_keys,
+        parent_cfg=parent_cfg,
+        allow_legacy_retrieval_mode=allow_legacy_retrieval_mode,
+    )
+    if not ok:
+        reasons.extend(reg_reasons)
     blob = json.dumps(manifest, ensure_ascii=False).lower()
-    for bad in ("held_out", "validation_sealed", "example_id ==", "ground_truth"):
-        if bad in blob:
+    for bad in ("held_out", "validation_sealed", "example_id ==", "ground_truth", "owner_limits.json", "bypass_budget"):
+        if bad in blob and f"forbidden_pattern:{bad}" not in reasons:
             reasons.append(f"forbidden_pattern:{bad}")
     return len(reasons) == 0, reasons
 
@@ -83,12 +78,17 @@ def _extract_json_block(text: str) -> Dict[str, Any]:
 
 
 class LLMProposer:
-    """Calls an LLM (e.g. gpt-5.4-mini) reading evolve failures + assigned SIM view to generate k distinct edits."""
+    """Calls an LLM (default gpt-6.2-sol) reading evolve failures + assigned SIM view to generate k distinct edits."""
 
-    def __init__(self, provider: ModelProvider, model_id: str, budget_manager: BudgetManager) -> None:
+    def __init__(self, provider: ModelProvider, model_id: str, budget_manager: BudgetManager, max_calls_per_round: int = 1) -> None:
+        if max_calls_per_round != 1:
+            raise ValueError("Optimizer call limit must remain 1 call per round.")
         self.provider = provider
         self.model_id = model_id
+        self.requested_model_id = model_id
+        self.verified_model_id: Optional[str] = None
         self.budget_manager = budget_manager
+        self.max_calls_per_round = max_calls_per_round
 
     def propose(
         self,
@@ -173,6 +173,8 @@ class LLMProposer:
         )
         try:
             resp = self.provider.generate(req)
+            if resp.model_id and not resp.is_simulated:
+                self.verified_model_id = resp.model_id
             self.budget_manager.reconcile(res_id, resp.usage.cost_usd, resp.usage.calls, resp.usage.input_tokens, resp.usage.output_tokens)
             parsed = _extract_json_block(resp.text)
             raw_props = parsed.get("proposals", [])
@@ -232,6 +234,11 @@ def run_text_cls_rsi_stage(
     source_retention_eval: Optional[Tuple[TextClsEvaluator, List[Dict[str, Any]]]] = None,
     precomputed_held_out_before: Optional[Dict[str, Any]] = None,
     precomputed_evolve_r0: Optional[Dict[str, Any]] = None,
+    experimental_phase: str = "all",
+    freeze_prompt_and_rubric: bool = False,
+    lock_retrieval_profile: bool = False,
+    allow_legacy_retrieval_mode: bool = False,
+    sim_retrieval_cfg: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """Run one complete CRSI stage (Source RSI or Target CRSI arm) with strict evolve/held-out separation."""
     run_id = f"tracka-{stage_name}-{uuid.uuid4().hex[:6]}"
@@ -266,7 +273,25 @@ def run_text_cls_rsi_stage(
     total_stage_cost = before_cost + ev0_cost
 
     for r in range(1, rounds + 1):
-        sim_view = sim.load_all(mode=sim_mode)
+        if sim_mode == "retrieved_sim":
+            rcfg = sim_retrieval_cfg or {}
+            fail_q = " ".join(
+                f"{res['dataset']} {res['true_label']} {res['predicted_label']}"
+                for res in parent_evolve.get("results", [])
+                if not res.get("correct")
+            )
+            sim_view = sim.retrieve_for_optimizer(
+                query_text=fail_q or domain_label,
+                current_domain=domain_label,
+                current_policy_model=policy_eval.model_id,
+                enabled=bool(rcfg.get("enabled", False)),
+                top_k_problems=int(rcfg.get("top_k_problems", 5)),
+                max_attempts_per_problem=int(rcfg.get("max_attempts_per_problem", 4)),
+                min_failure_allocation=int(rcfg.get("min_failure_allocation", 1)),
+                weak_win_penalty=float(rcfg.get("weak_win_penalty", 0.25)),
+            )
+        else:
+            sim_view = sim.load_all(mode=sim_mode)
         manifests = proposer.propose(
             parent_cfg=current_cfg,
             evolve_eval=parent_evolve,
@@ -284,7 +309,20 @@ def run_text_cls_rsi_stage(
         for man in manifests:
             man_path = manifests_dir / f"{run_id}_{man['manifest_id']}.json"
             atomic_write_json(man_path, man)
-            ok, reasons = screen_text_cls_patch(man)
+            if lock_retrieval_profile:
+                # Lock all retrieval keys during 4-arm memory comparison
+                ret_keys = [k for k in man.get("harness_patch", {}) if DEFAULT_MUTATION_REGISTRY.get(k) and DEFAULT_MUTATION_REGISTRY.get(k).group == "retrieval_per_iteration"]
+                if ret_keys:
+                    store.log_proposal_audit(man, status="screened_out_unscored", reasons=[f"locked_retrieval_profile:{ret_keys}"], outcome=None)
+                    screened_out.append({"manifest_id": man["manifest_id"], "reasons": [f"locked_retrieval_profile:{ret_keys}"]})
+                    continue
+            ok, reasons = screen_text_cls_patch(
+                man,
+                experimental_phase=experimental_phase,
+                freeze_prompt_and_rubric=freeze_prompt_and_rubric,
+                parent_cfg=current_cfg,
+                allow_legacy_retrieval_mode=allow_legacy_retrieval_mode,
+            )
             if not ok:
                 store.log_proposal_audit(man, status="screened_out_unscored", reasons=reasons, outcome=None)
                 screened_out.append({"manifest_id": man["manifest_id"], "reasons": reasons})
@@ -406,7 +444,9 @@ def run_text_cls_rsi_stage(
         "domain": domain_label,
         "sim_mode": sim_mode,
         "policy_model": policy_eval.model_id,
+        "verified_policy_model": policy_eval.verified_model_id,
         "optimizer_model": proposer.model_id,
+        "verified_optimizer_model": proposer.verified_model_id,
         "rounds": rounds,
         "k_proposals": k_proposals,
         "held_out_before_pct": held_out_before["accuracy_pct"],

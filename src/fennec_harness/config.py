@@ -139,6 +139,73 @@ def validate_config_against_owner_limits(
             budgets[cap_key] = caps[cap_key]
             notes.append(f"Defaulted budgets.{cap_key} from owner conservative cap ({caps[cap_key]}).")
 
+    # Validate role bindings and guard against silent relabeling or unauthorized call limits
+    roles = cfg.get("roles", {})
+    for req_role in ("coordinator", "task_solver", "proposer", "selector"):
+        if req_role not in roles or not isinstance(roles[req_role], dict):
+            raise ConfigValidationError(f"Missing required roles.{req_role} configuration.")
+
+    for role_name, role_cfg in roles.items():
+        if not isinstance(role_cfg, dict):
+            continue
+        req_id = role_cfg.get("requested_model_id")
+        ver_id = role_cfg.get("verified_model_id")
+        v_status = str(role_cfg.get("verification_status", ""))
+        if ver_id is not None and v_status.startswith("pending"):
+            raise ConfigValidationError(
+                f"Role roles.{role_name} cannot set verified_model_id={ver_id!r} while verification_status={v_status!r}."
+            )
+        if role_name == "coordinator" and req_id == "gemini-4-neon" and ver_id == "gpt-6.2-sol":
+            raise ConfigValidationError("Refused silent relabeling of gemini-4-neon coordinator as gpt-6.2-sol.")
+        if role_name in {"proposer", "selector"} and "max_calls_per_round" in role_cfg:
+            if int(role_cfg["max_calls_per_round"]) < 1 or int(role_cfg["max_calls_per_round"]) > 1:
+                raise ConfigValidationError(
+                    f"Role roles.{role_name}.max_calls_per_round must stay 1 unless owner explicitly raises optimizer limit."
+                )
+
+    # Validate optional retrieval configuration compatibility at startup
+    retrieval_cfg = cfg.get("retrieval")
+    if isinstance(retrieval_cfg, dict):
+        allowed_profiles = {
+            "legacy_bm25_char4",
+            "lexical_word_only",
+            "lexical_char_only",
+            "lexical_optimized",
+            "dense_only",
+            "hybrid_word_dense",
+            "hybrid_char_dense",
+            "hybrid_all",
+        }
+        active_prof = str(retrieval_cfg.get("active_profile", "legacy_bm25_char4"))
+        if active_prof not in allowed_profiles:
+            raise ConfigValidationError(f"Invalid retrieval.active_profile: {active_prof!r}")
+        remote_emb = retrieval_cfg.get("remote_embeddings", {})
+        if isinstance(remote_emb, dict) and bool(remote_emb.get("enabled", False)):
+            if not caps.get("allow_external_release", False) and not bool(remote_emb.get("explicit_operator_authorization", False)):
+                raise ConfigValidationError(
+                    "retrieval.remote_embeddings.enabled=true is blocked by default; use local embeddings or provide explicit_operator_authorization."
+                )
+        if bool(retrieval_cfg.get("low_memory_mode", False)) and active_prof in {"dense_only", "hybrid_word_dense", "hybrid_char_dense", "hybrid_all"}:
+            raise ConfigValidationError(
+                f"Incompatible retrieval config: low_memory_mode=true cannot run dense profile {active_prof!r}."
+            )
+        res_lim = retrieval_cfg.get("resource_limits", {})
+        if isinstance(res_lim, dict):
+            ram_mb = int(res_lim.get("max_process_ram_mb", 2048))
+            if ram_mb < 128 or ram_mb > 16384:
+                raise ConfigValidationError(f"retrieval.resource_limits.max_process_ram_mb ({ram_mb}) out of safe bounds [128, 16384].")
+            batch_sz = int(res_lim.get("embed_batch_size", 32))
+            if batch_sz < 1 or batch_sz > 256:
+                raise ConfigValidationError(f"retrieval.resource_limits.embed_batch_size ({batch_sz}) out of safe bounds [1, 256].")
+        dense_cfg = retrieval_cfg.get("local_dense_encoder", {})
+        if isinstance(dense_cfg, dict):
+            metric = str(dense_cfg.get("similarity_metric", "cosine"))
+            if metric not in {"cosine", "dot", "l2"}:
+                raise ConfigValidationError(f"Invalid retrieval.local_dense_encoder.similarity_metric: {metric!r}")
+            backend = str(dense_cfg.get("vector_index_backend", "exact_numpy"))
+            if backend not in {"exact_numpy", "hnsw_optional"}:
+                raise ConfigValidationError(f"Invalid retrieval.local_dense_encoder.vector_index_backend: {backend!r}")
+
     return notes
 
 

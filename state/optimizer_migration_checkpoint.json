@@ -1,0 +1,74 @@
+{
+  "schema_version": "1.0.0",
+  "checkpoint_type": "optimizer_migration",
+  "created_utc": "2026-12-16T00:55:00Z",
+  "migration_summary": "Migrated Fennec Track A inner optimizer (proposer/selector) from gpt-5.4-mini to gpt-6.2-sol per owner directive. Outer coordinator remains Gemini 4 Neon (host Antigravity session). Policy solvers and embedding encoder remain independent and unchanged.",
+  "role_identities": {
+    "coordinator": {
+      "owned_by": "host_session",
+      "requested_model_id": "gemini-4-neon",
+      "verified_model_id": "gemini-4-neon",
+      "verification_status": "verified_host_session"
+    },
+    "track_a_policy": {
+      "owned_by": "fennec_config",
+      "requested_model_id": "gpt-6.2-astra",
+      "verified_model_id": "gpt-6.2-astra-2026-11-17",
+      "verification_status": "verified_live_pilot1"
+    },
+    "tool_use_solver": {
+      "owned_by": "fennec_config",
+      "requested_model_id": "gpt-5.4-mini",
+      "verified_model_id": "gpt-5.4-mini",
+      "verification_status": "verified_live_dev_evolve"
+    },
+    "proposer": {
+      "owned_by": "fennec_config",
+      "previous_model_id": "gpt-5.4-mini",
+      "requested_model_id": "gpt-6.2-sol",
+      "verified_model_id": "gpt-6.2-sol-2026-11-17",
+      "verification_status": "verified_live_azure",
+      "max_calls_per_round": 1
+    },
+    "selector": {
+      "owned_by": "fennec_config",
+      "previous_model_id": "gpt-5.4-mini",
+      "requested_model_id": "gpt-6.2-sol",
+      "verified_model_id": "gpt-6.2-sol-2026-11-17",
+      "verification_status": "verified_live_azure",
+      "max_calls_per_round": 1
+    },
+    "embedding_encoder": {
+      "owned_by": "fennec_retrieval_local",
+      "requested_model_id": "BAAI/bge-small-en-v1.5",
+      "verified_model_id": null,
+      "verification_status": "pending_local_weights",
+      "independent_of_llm_roles": true
+    }
+  },
+  "prior_series_references": {
+    "dev_evolve_run_id": "evolve-b09cc7f278",
+    "dev_parent_harness_hash": "f8fb4eeb5263d084ca182c11adbfb07baf4dbe02a59f4fde7d439d63f338a93e",
+    "track_a_pilot1_study_id": "track-a-gpt-6.2-astra",
+    "track_a_pilot1_source_hash": "994a88d60b8d445b8a431600d7acc0566283ae26be116ea0b3994444a663841d",
+    "track_a_pilot1_full_sim_hash": "3a43cbea1d47e4f147adf579e03ce34b97fdff3733c2363c37777c3b7eed5e1f",
+    "track_a_pilot1_scorecard": "experiments/scorecards/track_a_gpt-6.2-astra_scorecard.md"
+  },
+  "sim_pointers": {
+    "dev_sim_db": "state/fennec_state.db",
+    "dev_sim_archive": "experiments/sim_archive.jsonl",
+    "track_a_arm_dbs_dir": "state/track_a_arms",
+    "track_a_source_sim": "experiments/track_a_source_sim_gpt-6.2-astra.jsonl",
+    "track_a_full_sim": "experiments/track_a_sim_gpt-6.2-astra_full_sim.jsonl"
+  },
+  "budget_ledger_reference": {
+    "ledger_db": "state/fennec_state.db",
+    "table": "budget_reservations",
+    "accounting_reset": false,
+    "daily_cap_usd": 25.0,
+    "max_run_usd": 2.5
+  },
+  "next_action": "implement_mutation_registry_modular_retrieval_phase1_lexical_phase2_dense_then_verify_gpt_6_2_sol_on_authorized_finalist_run",
+  "live_verification_utc": "2026-12-16T01:16:59Z",
+  "live_verification_run_id": "opt-verify-sol-1797383810"
+}

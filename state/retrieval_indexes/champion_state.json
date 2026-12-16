@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "updated_utc": "2026-12-16T01:18:26Z",
+  "active": {
+    "phase": "phase2_live_promoted_champion",
+    "candidate_id": "hybrid_word_dense_minmax",
+    "profile_name": "hybrid_word_dense",
+    "verified_policy_model": "gpt-6.2-astra-2026-11-17",
+    "live_target_evolve_accuracy_pct": 69.05,
+    "gain_pts_vs_legacy": 2.38,
+    "promoted_utc": "2026-12-16T01:18:26Z"
+  },
+  "previous": {
+    "phase": "phase2_live_promoted_champion",
+    "candidate_id": "hybrid_word_dense_minmax",
+    "profile_name": "hybrid_word_dense",
+    "verified_policy_model": "gpt-6.2-astra-2026-11-17",
+    "live_target_evolve_accuracy_pct": 69.05,
+    "gain_pts_vs_legacy": 2.38,
+    "promoted_utc": "2026-12-16T01:16:50Z"
+  }
+}

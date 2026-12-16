@@ -224,12 +224,14 @@ class TextClsEvaluator:
         provider: ModelProvider,
         model_id: str,
         budget_manager: BudgetManager,
-        retriever: BM25ExampleRetriever,
+        retriever: Any,
         max_output_tokens: int = 128,
         reasoning_effort: Optional[str] = "low",
     ) -> None:
         self.provider = provider
         self.model_id = model_id
+        self.requested_model_id = model_id
+        self.verified_model_id: Optional[str] = None
         self.budget_manager = budget_manager
         self.retriever = retriever
         self.max_output_tokens = max_output_tokens
@@ -246,14 +248,20 @@ class TextClsEvaluator:
 
         valid_labels = ex["valid_labels"]
         labels_str = ", ".join(valid_labels)
-        exemplars = self.retriever.retrieve(ex, harness_cfg)
         user_lines = [f"Dataset: {ds}", f"Allowed labels ({len(valid_labels)}): {labels_str}"]
-        if exemplars:
-            user_lines.append("\nReference labeled examples (from training memory):")
-            for i, ref in enumerate(exemplars, 1):
-                snippet = ref["text"].replace("\n", " ")[:280]
-                user_lines.append(f"{i}. Text: {snippet}\n   Label: {ref['label']}")
-        q_text = _strip_boilerplate(ex["text"]) if harness_cfg.get("strip_boilerplate") else ex["text"]
+        if hasattr(self.retriever, "retrieve_with_result"):
+            ret_res = self.retriever.retrieve_with_result(ex, harness_cfg)
+            if ret_res.rendered.prompt_block:
+                user_lines.append(ret_res.rendered.prompt_block)
+        else:
+            exemplars = self.retriever.retrieve(ex, harness_cfg)
+            if exemplars:
+                user_lines.append("\nReference labeled examples (from training memory):")
+                for i, ref in enumerate(exemplars, 1):
+                    snippet = ref["text"].replace("\n", " ")[:280]
+                    user_lines.append(f"{i}. Text: {snippet}\n   Label: {ref['label']}")
+        is_legacy_ret = not hasattr(self.retriever, "profile_spec") or bool(self.retriever.profile_spec.get("legacy_exact", False))
+        q_text = (_strip_boilerplate(ex["text"]) if harness_cfg.get("strip_boilerplate") else ex["text"]) if is_legacy_ret else ex["text"]
         user_lines.append(f"\nClassify the following input text:\n{q_text}")
         return [
             {"role": "system", "content": "\n".join(sys_parts)},
@@ -292,6 +300,8 @@ class TextClsEvaluator:
         )
         try:
             resp = self.provider.generate(req)
+            if resp.model_id and not resp.is_simulated:
+                self.verified_model_id = resp.model_id
             self.budget_manager.reconcile(
                 reservation_id=res_id,
                 actual_usd=resp.usage.cost_usd,
@@ -313,6 +323,8 @@ class TextClsEvaluator:
                 "output_tokens": resp.usage.output_tokens,
                 "cost_usd": resp.usage.cost_usd,
                 "wall_seconds": resp.usage.wall_seconds,
+                "requested_model_id": self.requested_model_id,
+                "verified_model_id": resp.model_id if not resp.is_simulated else None,
                 "error": None,
             }
         except Exception as exc:

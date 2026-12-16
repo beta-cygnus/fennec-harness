@@ -1,0 +1,692 @@
+{
+  "schema_version": "1.0.0",
+  "timestamp_utc": "2026-12-16T01:18:26Z",
+  "evaluation_mode": "live_model_finalist_retrieval_benchmark",
+  "is_functional_simulation": false,
+  "held_out_accessed": false,
+  "split": "public_text_cls/target/evolve (n=42, 7 datasets)",
+  "config_hash": "dd0dd473cbba0bcc982635a8beab73974d53c512597651b00be24de3ccd4dca7",
+  "coordinator_model": "gemini-4-neon",
+  "policy_model_requested": "gpt-6.2-astra",
+  "policy_model_verified": "gpt-6.2-astra-2026-11-17",
+  "optimizer_verification": {
+    "requested_model_id": "gpt-6.2-sol",
+    "verified_model_id": "gpt-6.2-sol-2026-11-17",
+    "verification_status": "verified_live_azure",
+    "proposals_returned": 2,
+    "screening_results": [
+      {
+        "manifest_id": "tc-r1-p1-98dac8",
+        "patch": {
+          "dataset_rubrics": {
+            "amazon5": "Infer the overall rating from the balance and severity of the review. Use 3_star for mixed or qualified assessments with meaningful positives or remaining utility, 2_star for predominantly negative assessments short of outright rejection, and 1_star for severe failure or clear rejection. Do not let one strongly worded complaint determine the rating.",
+            "banking77": "Choose compromised_card when the central concern is suspected unauthorized access or use. Choose card_payment_not_recognised when the user mainly asks about an unfamiliar card charge without expressing broader concern about compromise.",
+            "financial_phrasebank": "Judge the reported financial implications for the focal company. Routine announcements and precautionary actions are neutral unless the text establishes a favorable or unfavorable business impact.",
+            "go_emotions": "Label the emotion the author expresses, not an emotion attributed to someone else or merely suggested by a loaded word. Use neutral for descriptions, observations, or preferences that do not clearly express a labeled emotion. If multiple emotions are present, choose the one most clearly expressed by the author.",
+            "tweeteval_hate": "Use hate for attacks on women or immigrants as groups, or on individuals because of that group membership. Profanity, personal insults, and slurs alone do not establish that the attack is directed at a benchmark target on that basis."
+          }
+        },
+        "screen_passed": true,
+        "reasons": []
+      },
+      {
+        "manifest_id": "tc-r1-p2-25c596",
+        "patch": {
+          "class_balanced_quota": 2,
+          "contrastive_ordering": true
+        },
+        "screen_passed": true,
+        "reasons": []
+      }
+    ],
+    "call_cost_usd": 0.05638
+  },
+  "promotion_criteria": {
+    "min_accuracy_gain_pts": 2.0,
+    "max_single_dataset_regression_pts": 17.0,
+    "max_input_token_ratio_vs_legacy": 1.15,
+    "max_retrieval_p95_ms": 50.0,
+    "max_peak_ram_mb": 2048.0,
+    "require_zero_degraded_queries": true
+  },
+  "promoted_champion_id": "hybrid_word_dense_minmax",
+  "finalists": {
+    "legacy_bm25_char4": {
+      "finalist_id": "legacy_bm25_char4",
+      "profile_name": "legacy_bm25_char4",
+      "run_id": "ret-finalist-legacy_bm25_char4-1797383620",
+      "micro_accuracy_pct": 66.67,
+      "macro_accuracy_pct": 66.67,
+      "passed": 28,
+      "total": 42,
+      "errors_count": 1,
+      "input_tokens": 15231,
+      "output_tokens": 543,
+      "mean_input_tokens": 362.6,
+      "cost_usd": 0.143568,
+      "solver_p50_wall_s": 1.889,
+      "solver_p95_wall_s": 3.999,
+      "retrieval_p50_ms": 0.567,
+      "retrieval_p95_ms": 0.964,
+      "build_ms": 96.98,
+      "index_memory_kb": 2498.25,
+      "peak_ram_mb": 62.71,
+      "degraded_count": 0,
+      "per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        },
+        "banking77": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "financial_phrasebank": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "go_emotions": {
+          "passed": 1,
+          "total": 6,
+          "accuracy_pct": 16.67
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        }
+      },
+      "per_example_scores": {
+        "target-ag_news-evo-000": 1.0,
+        "target-ag_news-evo-001": 1.0,
+        "target-ag_news-evo-002": 1.0,
+        "target-ag_news-evo-003": 1.0,
+        "target-ag_news-evo-004": 1.0,
+        "target-ag_news-evo-005": 1.0,
+        "target-amazon5-evo-000": 0.0,
+        "target-amazon5-evo-001": 1.0,
+        "target-amazon5-evo-002": 0.0,
+        "target-amazon5-evo-003": 0.0,
+        "target-amazon5-evo-004": 0.0,
+        "target-amazon5-evo-005": 1.0,
+        "target-banking77-evo-000": 1.0,
+        "target-banking77-evo-001": 1.0,
+        "target-banking77-evo-002": 1.0,
+        "target-banking77-evo-003": 1.0,
+        "target-banking77-evo-004": 1.0,
+        "target-banking77-evo-005": 0.0,
+        "target-financial_phrasebank-evo-000": 0.0,
+        "target-financial_phrasebank-evo-001": 1.0,
+        "target-financial_phrasebank-evo-002": 0.0,
+        "target-financial_phrasebank-evo-003": 1.0,
+        "target-financial_phrasebank-evo-004": 1.0,
+        "target-financial_phrasebank-evo-005": 1.0,
+        "target-go_emotions-evo-000": 0.0,
+        "target-go_emotions-evo-001": 1.0,
+        "target-go_emotions-evo-002": 0.0,
+        "target-go_emotions-evo-003": 0.0,
+        "target-go_emotions-evo-004": 0.0,
+        "target-go_emotions-evo-005": 0.0,
+        "target-scitail-evo-000": 1.0,
+        "target-scitail-evo-001": 1.0,
+        "target-scitail-evo-002": 1.0,
+        "target-scitail-evo-003": 1.0,
+        "target-scitail-evo-004": 1.0,
+        "target-scitail-evo-005": 1.0,
+        "target-tweeteval_hate-evo-000": 0.0,
+        "target-tweeteval_hate-evo-001": 1.0,
+        "target-tweeteval_hate-evo-002": 1.0,
+        "target-tweeteval_hate-evo-003": 1.0,
+        "target-tweeteval_hate-evo-004": 0.0,
+        "target-tweeteval_hate-evo-005": 1.0
+      }
+    },
+    "lexical_optimized": {
+      "finalist_id": "lexical_optimized",
+      "profile_name": "lexical_optimized",
+      "run_id": "ret-finalist-lexical_optimized-fixed-1797383886",
+      "micro_accuracy_pct": 69.05,
+      "macro_accuracy_pct": 69.05,
+      "passed": 29,
+      "total": 42,
+      "errors_count": 0,
+      "input_tokens": 15519,
+      "output_tokens": 512,
+      "mean_input_tokens": 369.5,
+      "cost_usd": 0.144632,
+      "solver_p50_wall_s": 1.715,
+      "solver_p95_wall_s": 2.492,
+      "retrieval_p50_ms": 0.788,
+      "retrieval_p95_ms": 1.876,
+      "build_ms": 256.258,
+      "index_memory_kb": 2955.96,
+      "peak_ram_mb": 69.15,
+      "degraded_count": 0,
+      "per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        },
+        "banking77": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 1,
+          "total": 6,
+          "accuracy_pct": 16.67
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        }
+      },
+      "per_example_scores": {
+        "target-ag_news-evo-000": 1.0,
+        "target-ag_news-evo-001": 1.0,
+        "target-ag_news-evo-002": 1.0,
+        "target-ag_news-evo-003": 1.0,
+        "target-ag_news-evo-004": 1.0,
+        "target-ag_news-evo-005": 1.0,
+        "target-amazon5-evo-000": 0.0,
+        "target-amazon5-evo-001": 1.0,
+        "target-amazon5-evo-002": 0.0,
+        "target-amazon5-evo-003": 0.0,
+        "target-amazon5-evo-004": 0.0,
+        "target-amazon5-evo-005": 1.0,
+        "target-banking77-evo-000": 1.0,
+        "target-banking77-evo-001": 1.0,
+        "target-banking77-evo-002": 1.0,
+        "target-banking77-evo-003": 1.0,
+        "target-banking77-evo-004": 1.0,
+        "target-banking77-evo-005": 0.0,
+        "target-financial_phrasebank-evo-000": 0.0,
+        "target-financial_phrasebank-evo-001": 1.0,
+        "target-financial_phrasebank-evo-002": 1.0,
+        "target-financial_phrasebank-evo-003": 1.0,
+        "target-financial_phrasebank-evo-004": 1.0,
+        "target-financial_phrasebank-evo-005": 1.0,
+        "target-go_emotions-evo-000": 0.0,
+        "target-go_emotions-evo-001": 1.0,
+        "target-go_emotions-evo-002": 0.0,
+        "target-go_emotions-evo-003": 0.0,
+        "target-go_emotions-evo-004": 0.0,
+        "target-go_emotions-evo-005": 0.0,
+        "target-scitail-evo-000": 1.0,
+        "target-scitail-evo-001": 1.0,
+        "target-scitail-evo-002": 1.0,
+        "target-scitail-evo-003": 1.0,
+        "target-scitail-evo-004": 1.0,
+        "target-scitail-evo-005": 1.0,
+        "target-tweeteval_hate-evo-000": 0.0,
+        "target-tweeteval_hate-evo-001": 1.0,
+        "target-tweeteval_hate-evo-002": 1.0,
+        "target-tweeteval_hate-evo-003": 1.0,
+        "target-tweeteval_hate-evo-004": 0.0,
+        "target-tweeteval_hate-evo-005": 1.0
+      }
+    },
+    "dense_only_balanced_q2": {
+      "finalist_id": "dense_only_balanced_q2",
+      "profile_name": "dense_only",
+      "run_id": "ret-finalist-dense_only_balanced_q2-1797383719",
+      "micro_accuracy_pct": 66.67,
+      "macro_accuracy_pct": 66.67,
+      "passed": 28,
+      "total": 42,
+      "errors_count": 0,
+      "input_tokens": 15229,
+      "output_tokens": 507,
+      "mean_input_tokens": 362.6,
+      "cost_usd": 0.142112,
+      "solver_p50_wall_s": 1.764,
+      "solver_p95_wall_s": 2.824,
+      "retrieval_p50_ms": 6.882,
+      "retrieval_p95_ms": 11.889,
+      "build_ms": 165.614,
+      "index_memory_kb": 1101.07,
+      "peak_ram_mb": 251.23,
+      "degraded_count": 0,
+      "per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        },
+        "banking77": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "financial_phrasebank": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "go_emotions": {
+          "passed": 1,
+          "total": 6,
+          "accuracy_pct": 16.67
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        }
+      },
+      "per_example_scores": {
+        "target-ag_news-evo-000": 1.0,
+        "target-ag_news-evo-001": 1.0,
+        "target-ag_news-evo-002": 1.0,
+        "target-ag_news-evo-003": 1.0,
+        "target-ag_news-evo-004": 1.0,
+        "target-ag_news-evo-005": 1.0,
+        "target-amazon5-evo-000": 0.0,
+        "target-amazon5-evo-001": 1.0,
+        "target-amazon5-evo-002": 0.0,
+        "target-amazon5-evo-003": 0.0,
+        "target-amazon5-evo-004": 0.0,
+        "target-amazon5-evo-005": 1.0,
+        "target-banking77-evo-000": 1.0,
+        "target-banking77-evo-001": 1.0,
+        "target-banking77-evo-002": 1.0,
+        "target-banking77-evo-003": 1.0,
+        "target-banking77-evo-004": 1.0,
+        "target-banking77-evo-005": 0.0,
+        "target-financial_phrasebank-evo-000": 0.0,
+        "target-financial_phrasebank-evo-001": 1.0,
+        "target-financial_phrasebank-evo-002": 0.0,
+        "target-financial_phrasebank-evo-003": 1.0,
+        "target-financial_phrasebank-evo-004": 1.0,
+        "target-financial_phrasebank-evo-005": 1.0,
+        "target-go_emotions-evo-000": 0.0,
+        "target-go_emotions-evo-001": 1.0,
+        "target-go_emotions-evo-002": 0.0,
+        "target-go_emotions-evo-003": 0.0,
+        "target-go_emotions-evo-004": 0.0,
+        "target-go_emotions-evo-005": 0.0,
+        "target-scitail-evo-000": 1.0,
+        "target-scitail-evo-001": 1.0,
+        "target-scitail-evo-002": 1.0,
+        "target-scitail-evo-003": 1.0,
+        "target-scitail-evo-004": 1.0,
+        "target-scitail-evo-005": 1.0,
+        "target-tweeteval_hate-evo-000": 0.0,
+        "target-tweeteval_hate-evo-001": 1.0,
+        "target-tweeteval_hate-evo-002": 1.0,
+        "target-tweeteval_hate-evo-003": 1.0,
+        "target-tweeteval_hate-evo-004": 0.0,
+        "target-tweeteval_hate-evo-005": 1.0
+      }
+    },
+    "hybrid_word_dense_minmax": {
+      "finalist_id": "hybrid_word_dense_minmax",
+      "profile_name": "hybrid_word_dense",
+      "run_id": "ret-finalist-hybrid_word_dense_minmax-1797383747",
+      "micro_accuracy_pct": 69.05,
+      "macro_accuracy_pct": 69.05,
+      "passed": 29,
+      "total": 42,
+      "errors_count": 1,
+      "input_tokens": 14978,
+      "output_tokens": 502,
+      "mean_input_tokens": 356.6,
+      "cost_usd": 0.139904,
+      "solver_p50_wall_s": 1.762,
+      "solver_p95_wall_s": 2.318,
+      "retrieval_p50_ms": 7.111,
+      "retrieval_p95_ms": 13.035,
+      "build_ms": 35.559,
+      "index_memory_kb": 1559.29,
+      "peak_ram_mb": 252.42,
+      "degraded_count": 0,
+      "per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        },
+        "banking77": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "financial_phrasebank": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "go_emotions": {
+          "passed": 1,
+          "total": 6,
+          "accuracy_pct": 16.67
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        }
+      },
+      "per_example_scores": {
+        "target-ag_news-evo-000": 1.0,
+        "target-ag_news-evo-001": 1.0,
+        "target-ag_news-evo-002": 1.0,
+        "target-ag_news-evo-003": 1.0,
+        "target-ag_news-evo-004": 1.0,
+        "target-ag_news-evo-005": 1.0,
+        "target-amazon5-evo-000": 0.0,
+        "target-amazon5-evo-001": 1.0,
+        "target-amazon5-evo-002": 0.0,
+        "target-amazon5-evo-003": 0.0,
+        "target-amazon5-evo-004": 0.0,
+        "target-amazon5-evo-005": 1.0,
+        "target-banking77-evo-000": 1.0,
+        "target-banking77-evo-001": 1.0,
+        "target-banking77-evo-002": 1.0,
+        "target-banking77-evo-003": 1.0,
+        "target-banking77-evo-004": 1.0,
+        "target-banking77-evo-005": 0.0,
+        "target-financial_phrasebank-evo-000": 0.0,
+        "target-financial_phrasebank-evo-001": 1.0,
+        "target-financial_phrasebank-evo-002": 1.0,
+        "target-financial_phrasebank-evo-003": 1.0,
+        "target-financial_phrasebank-evo-004": 1.0,
+        "target-financial_phrasebank-evo-005": 1.0,
+        "target-go_emotions-evo-000": 0.0,
+        "target-go_emotions-evo-001": 1.0,
+        "target-go_emotions-evo-002": 0.0,
+        "target-go_emotions-evo-003": 0.0,
+        "target-go_emotions-evo-004": 0.0,
+        "target-go_emotions-evo-005": 0.0,
+        "target-scitail-evo-000": 1.0,
+        "target-scitail-evo-001": 1.0,
+        "target-scitail-evo-002": 1.0,
+        "target-scitail-evo-003": 1.0,
+        "target-scitail-evo-004": 1.0,
+        "target-scitail-evo-005": 1.0,
+        "target-tweeteval_hate-evo-000": 0.0,
+        "target-tweeteval_hate-evo-001": 1.0,
+        "target-tweeteval_hate-evo-002": 1.0,
+        "target-tweeteval_hate-evo-003": 1.0,
+        "target-tweeteval_hate-evo-004": 0.0,
+        "target-tweeteval_hate-evo-005": 1.0
+      }
+    },
+    "no_memory_zero_shot_ref": {
+      "finalist_id": "no_memory_zero_shot_ref",
+      "profile_name": "none (zero-shot reference)",
+      "run_id": "ret-finalist-lexical_optimized-1797383685",
+      "micro_accuracy_pct": 66.67,
+      "macro_accuracy_pct": 66.67,
+      "passed": 28,
+      "total": 42,
+      "errors_count": 1,
+      "input_tokens": 8025,
+      "output_tokens": 496,
+      "mean_input_tokens": 191.1,
+      "cost_usd": 0.08404,
+      "solver_p50_wall_s": 1.745,
+      "solver_p95_wall_s": 2.906,
+      "retrieval_p50_ms": 0.216,
+      "retrieval_p95_ms": 0.626,
+      "build_ms": 137.712,
+      "index_memory_kb": 2955.96,
+      "peak_ram_mb": 80.07,
+      "degraded_count": 0,
+      "per_dataset": {
+        "ag_news": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "amazon5": {
+          "passed": 2,
+          "total": 6,
+          "accuracy_pct": 33.33
+        },
+        "banking77": {
+          "passed": 5,
+          "total": 6,
+          "accuracy_pct": 83.33
+        },
+        "financial_phrasebank": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        },
+        "go_emotions": {
+          "passed": 1,
+          "total": 6,
+          "accuracy_pct": 16.67
+        },
+        "scitail": {
+          "passed": 6,
+          "total": 6,
+          "accuracy_pct": 100.0
+        },
+        "tweeteval_hate": {
+          "passed": 4,
+          "total": 6,
+          "accuracy_pct": 66.67
+        }
+      },
+      "per_example_scores": {
+        "target-ag_news-evo-000": 1.0,
+        "target-ag_news-evo-001": 1.0,
+        "target-ag_news-evo-002": 1.0,
+        "target-ag_news-evo-003": 1.0,
+        "target-ag_news-evo-004": 1.0,
+        "target-ag_news-evo-005": 1.0,
+        "target-amazon5-evo-000": 0.0,
+        "target-amazon5-evo-001": 1.0,
+        "target-amazon5-evo-002": 0.0,
+        "target-amazon5-evo-003": 0.0,
+        "target-amazon5-evo-004": 0.0,
+        "target-amazon5-evo-005": 1.0,
+        "target-banking77-evo-000": 1.0,
+        "target-banking77-evo-001": 1.0,
+        "target-banking77-evo-002": 1.0,
+        "target-banking77-evo-003": 1.0,
+        "target-banking77-evo-004": 1.0,
+        "target-banking77-evo-005": 0.0,
+        "target-financial_phrasebank-evo-000": 0.0,
+        "target-financial_phrasebank-evo-001": 1.0,
+        "target-financial_phrasebank-evo-002": 0.0,
+        "target-financial_phrasebank-evo-003": 1.0,
+        "target-financial_phrasebank-evo-004": 1.0,
+        "target-financial_phrasebank-evo-005": 1.0,
+        "target-go_emotions-evo-000": 0.0,
+        "target-go_emotions-evo-001": 1.0,
+        "target-go_emotions-evo-002": 0.0,
+        "target-go_emotions-evo-003": 0.0,
+        "target-go_emotions-evo-004": 0.0,
+        "target-go_emotions-evo-005": 0.0,
+        "target-scitail-evo-000": 1.0,
+        "target-scitail-evo-001": 1.0,
+        "target-scitail-evo-002": 1.0,
+        "target-scitail-evo-003": 1.0,
+        "target-scitail-evo-004": 1.0,
+        "target-scitail-evo-005": 1.0,
+        "target-tweeteval_hate-evo-000": 0.0,
+        "target-tweeteval_hate-evo-001": 1.0,
+        "target-tweeteval_hate-evo-002": 1.0,
+        "target-tweeteval_hate-evo-003": 1.0,
+        "target-tweeteval_hate-evo-004": 0.0,
+        "target-tweeteval_hate-evo-005": 1.0
+      }
+    }
+  },
+  "contrasts_vs_legacy": {
+    "lexical_optimized": {
+      "gain_pts_vs_legacy": 2.38,
+      "paired_ci95": {
+        "mean_diff": 0.0238,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0714,
+        "n_clusters": 42
+      },
+      "per_dataset_diff_pts": {
+        "ag_news": 0.0,
+        "amazon5": 0.0,
+        "banking77": 0.0,
+        "financial_phrasebank": 16.66,
+        "go_emotions": 0.0,
+        "scitail": 0.0,
+        "tweeteval_hate": 0.0
+      },
+      "worst_dataset_regression": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "best_dataset_gain": {
+        "dataset": "financial_phrasebank",
+        "diff_pts": 16.66
+      },
+      "input_token_ratio_vs_legacy": 1.019,
+      "meets_promotion_gate": true
+    },
+    "dense_only_balanced_q2": {
+      "gain_pts_vs_legacy": 0.0,
+      "paired_ci95": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 42
+      },
+      "per_dataset_diff_pts": {
+        "ag_news": 0.0,
+        "amazon5": 0.0,
+        "banking77": 0.0,
+        "financial_phrasebank": 0.0,
+        "go_emotions": 0.0,
+        "scitail": 0.0,
+        "tweeteval_hate": 0.0
+      },
+      "worst_dataset_regression": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "best_dataset_gain": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "input_token_ratio_vs_legacy": 1.0,
+      "meets_promotion_gate": false
+    },
+    "hybrid_word_dense_minmax": {
+      "gain_pts_vs_legacy": 2.38,
+      "paired_ci95": {
+        "mean_diff": 0.0238,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0714,
+        "n_clusters": 42
+      },
+      "per_dataset_diff_pts": {
+        "ag_news": 0.0,
+        "amazon5": 0.0,
+        "banking77": 0.0,
+        "financial_phrasebank": 16.66,
+        "go_emotions": 0.0,
+        "scitail": 0.0,
+        "tweeteval_hate": 0.0
+      },
+      "worst_dataset_regression": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "best_dataset_gain": {
+        "dataset": "financial_phrasebank",
+        "diff_pts": 16.66
+      },
+      "input_token_ratio_vs_legacy": 0.983,
+      "meets_promotion_gate": true
+    },
+    "no_memory_zero_shot_ref": {
+      "gain_pts_vs_legacy": 0.0,
+      "paired_ci95": {
+        "mean_diff": 0.0,
+        "ci95_low": 0.0,
+        "ci95_high": 0.0,
+        "n_clusters": 42
+      },
+      "per_dataset_diff_pts": {
+        "ag_news": 0.0,
+        "amazon5": 0.0,
+        "banking77": 0.0,
+        "financial_phrasebank": 0.0,
+        "go_emotions": 0.0,
+        "scitail": 0.0,
+        "tweeteval_hate": 0.0
+      },
+      "worst_dataset_regression": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "best_dataset_gain": {
+        "dataset": "ag_news",
+        "diff_pts": 0.0
+      },
+      "input_token_ratio_vs_legacy": 0.527,
+      "meets_promotion_gate": false
+    }
+  },
+  "total_live_cost_usd": 0.710636,
+  "budget_after": {
+    "utc_day": "2026-12-16",
+    "daily_cap_usd": 25.0,
+    "used_day_usd": 0.710636,
+    "remaining_day_usd": 24.289364,
+    "day_calls": 208
+  }
+}

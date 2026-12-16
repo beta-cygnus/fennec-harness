@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fennec-harness.local/schemas/mutation_registry.schema.json",
+  "title": "FennecMutationRegistry",
+  "schema_version": "1.0.0",
+  "type": "object",
+  "required": ["schema_version", "scopes", "entries"],
+  "properties": {
+    "schema_version": {"type": "string", "const": "1.0.0"},
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["per_query", "per_iteration", "between_series", "protected"]
+      }
+    },
+    "entries": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "key",
+          "value_type",
+          "default",
+          "ownership",
+          "scope",
+          "group",
+          "dependencies",
+          "requires_rebuild",
+          "query_time_tunable",
+          "description"
+        ],
+        "properties": {
+          "key": {"type": "string"},
+          "value_type": {"type": "string", "enum": ["int", "float", "bool", "str", "enum", "dict", "list"]},
+          "min_value": {"type": ["number", "null"]},
+          "max_value": {"type": ["number", "null"]},
+          "allowed_values": {"type": ["array", "null"]},
+          "default": {},
+          "ownership": {"type": "string"},
+          "scope": {"type": "string", "enum": ["per_query", "per_iteration", "between_series", "protected"]},
+          "group": {"type": "string"},
+          "dependencies": {"type": "array", "items": {"type": "string"}},
+          "requires_rebuild": {"type": "boolean"},
+          "query_time_tunable": {"type": "boolean"},
+          "allowed_phases": {"type": ["array", "null"], "items": {"type": "string"}},
+          "description": {"type": "string"}
+        }
+      }
+    }
+  }
+}

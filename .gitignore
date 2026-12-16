@@ -13,3 +13,7 @@ state/leases/
 benchmarks/public_text_cls/_parquet_cache/
 research/fulltext/*.html
 state/track_a_arms/
+models/
+state/retrieval_indexes/*_train_memory/
+state/retrieval_indexes/**/vectors.npy
+state/retrieval_indexes/**/staging/

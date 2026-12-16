@@ -5,7 +5,7 @@
 # Changes to budgets, permissions, protected rules, and release criteria require owner approval.
 
 schema_version: "1.0.0"
-config_version: "2026.12.14-r1"
+config_version: "2026.12.16-r2"
 
 project:
   name: "fennec-harness"
@@ -17,23 +17,59 @@ project:
 
 roles:
   coordinator:
+    owned_by: "host_session"
+    requested_model_id: "gemini-4-neon"
+    verified_model_id: "gemini-4-neon"
+    verification_status: "verified_host_session"
     model_id: "gemini-4-neon"
     reported_runtime: "Gemini 4 Neon (Antigravity session)"
     pinned_version: "unpinned-session"
   task_solver:
+    owned_by: "fennec_config"
     provider: "offline_replay"    # offline_replay | azure_openai | gemini | openai_compat
-    model_id: "offline-replay-v1" # switch to Azure deployment or gemini-4-neon once credentials + budget authorized
+    requested_model_id: "offline-replay-v1"
+    verified_model_id: "offline-replay-v1"
+    verification_status: "verified_local_offline"
+    model_id: "offline-replay-v1" # dev tool-use frozen live solver: azure_openai / gpt-5.4-mini
     temperature: 0.0
     max_output_tokens: 1024
     reasoning_effort: "medium"    # low | medium | high (negotiated per provider)
+  track_a_policy:
+    owned_by: "fennec_config"
+    provider: "azure_openai"
+    requested_model_id: "gpt-6.2-astra"
+    verified_model_id: "gpt-6.2-astra-2026-11-17"
+    verification_status: "verified_live_pilot1"
+    model_id: "gpt-6.2-astra"
+    temperature: 0.0
+    max_output_tokens: 160
+    reasoning_effort: "low"
   proposer:
-    provider: "offline_replay"
-    model_id: "offline-optimizer-v1"
-    temperature: 0.0
+    owned_by: "fennec_config"
+    provider: "azure_openai"
+    requested_model_id: "gpt-6.2-sol"
+    verified_model_id: "gpt-6.2-sol-2026-11-17"
+    verification_status: "verified_live_azure"
+    model_id: "gpt-6.2-sol"
+    temperature: 0.2
+    max_calls_per_round: 1
   selector:
-    provider: "offline_replay"
-    model_id: "offline-optimizer-v1"
+    owned_by: "fennec_config"
+    provider: "azure_openai"
+    requested_model_id: "gpt-6.2-sol"
+    verified_model_id: "gpt-6.2-sol-2026-11-17"
+    verification_status: "verified_live_azure"
+    model_id: "gpt-6.2-sol"
     temperature: 0.0
+    max_calls_per_round: 1
+  embedding_encoder:
+    owned_by: "fennec_retrieval_local"
+    provider: "local_onnx"
+    requested_model_id: "BAAI/bge-small-en-v1.5"
+    verified_model_id: "BAAI/bge-small-en-v1.5@5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    verification_status: "verified_local_onnx"
+    model_id: "BAAI/bge-small-en-v1.5"
+    independent_of_llm_roles: true
 
 budgets:
   # Hard owner caps enforced atomically before every dispatch.
@@ -94,7 +130,43 @@ presets:
     roles:
       task_solver:
         provider: "offline_replay"
+        requested_model_id: "offline-replay-v1"
+        verified_model_id: "offline-replay-v1"
+        verification_status: "verified_local_offline"
         model_id: "offline-replay-v1"
+      proposer:
+        provider: "offline_replay"
+        requested_model_id: "offline-optimizer-v1"
+        verified_model_id: "offline-optimizer-v1"
+        verification_status: "verified_local_offline"
+        model_id: "offline-optimizer-v1"
+      selector:
+        provider: "offline_replay"
+        requested_model_id: "offline-optimizer-v1"
+        verified_model_id: "offline-optimizer-v1"
+        verification_status: "verified_local_offline"
+        model_id: "offline-optimizer-v1"
+    experiment:
+      default_rounds_per_experiment: 3
+      proposals_per_round: 2
+      rollouts_per_task: 2
+  track_a_live:
+    description: "Track A public text-classification live profile: frozen gpt-6.2-astra policy + gpt-6.2-sol optimizer."
+    roles:
+      track_a_policy:
+        provider: "azure_openai"
+        requested_model_id: "gpt-6.2-astra"
+        model_id: "gpt-6.2-astra"
+      proposer:
+        provider: "azure_openai"
+        requested_model_id: "gpt-6.2-sol"
+        model_id: "gpt-6.2-sol"
+        max_calls_per_round: 1
+      selector:
+        provider: "azure_openai"
+        requested_model_id: "gpt-6.2-sol"
+        model_id: "gpt-6.2-sol"
+        max_calls_per_round: 1
     experiment:
       default_rounds_per_experiment: 3
       proposals_per_round: 2
@@ -228,3 +300,46 @@ providers:
       context_length: 128000
       caching: false
       modalities: ["text"]
+
+# Modular Track A Retrieval Configuration (validated at startup; rollback-safe)
+retrieval:
+  schema_version: "1.0.0"
+  active_profile: "legacy_bm25_char4"   # legacy_bm25_char4 | lexical_word_only | lexical_char_only | lexical_optimized | dense_only | hybrid_word_dense | hybrid_char_dense | hybrid_all
+  index_store_dir: "state/retrieval_indexes"
+  previous_champion_profile: null
+  fallback_profile: "lexical_optimized" # validated Phase 1 lexical champion (automatic logged fallback)
+  low_memory_mode: false                # forces lexical-only execution on constrained systems
+  remote_embeddings:
+    enabled: false                      # strictly disabled by default; requires explicit operator authorization
+    provider: "azure_openai"
+    model_id: "text-embedding-3-large"
+  resource_limits:
+    max_process_ram_mb: 2048            # conservative cap for shared 32 GB Windows PC
+    max_cpu_threads: 4
+    embed_batch_size: 32
+    max_query_timeout_seconds: 5.0
+    idle_unload_seconds: 300
+    max_cache_entries: 2048
+    enable_concurrent_channels: false   # enable ONLY if measured end-to-end Amdahl latency improves
+  local_dense_encoder:
+    adapter: "local_onnx"               # local_onnx | fixture_deterministic
+    model_id: "BAAI/bge-small-en-v1.5"
+    model_revision: "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    license: "MIT"
+    dimensions: 384
+    pooling: "cls"
+    normalize_embeddings: true
+    similarity_metric: "cosine"         # cosine | dot | l2
+    query_prefix: "Represent this sentence for searching relevant passages: "
+    document_prefix: ""
+    max_seq_length: 512
+    vector_index_backend: "exact_numpy" # exact_numpy | hnsw_optional
+
+# Independent Optimizer-Only SIM Retrieval Experiment (strictly disabled by default; never alters Full SIM)
+sim_retrieval_experiment:
+  enabled: false
+  arm_name: "retrieved_sim"
+  top_k_problems: 5
+  max_attempts_per_problem: 4
+  min_failure_allocation: 1
+  weak_win_penalty: 0.25

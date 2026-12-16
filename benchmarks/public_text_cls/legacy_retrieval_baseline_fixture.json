@@ -1,0 +1,1793 @@
+{
+  "schema_version": "1.0.0",
+  "created_utc": "2026-12-16T01:01:16Z",
+  "git_head": "49a3a70",
+  "seed": 20261214,
+  "profile_name": "legacy_bm25_char4",
+  "tokenizer": "legacy_alnum + char4_220_clip",
+  "base_cfg": {
+    "harness_name": "NoMemory",
+    "retrieval_mode": "bm25_hybrid_char",
+    "top_k": 4,
+    "min_score_threshold": 0.0,
+    "class_balanced_quota": 0,
+    "contrastive_ordering": false,
+    "strip_boilerplate": false,
+    "char_ngram_weight": 0.35,
+    "show_valid_labels": "all",
+    "answer_first_schema": true,
+    "postprocess_fuzzy_match": true,
+    "system_instructions": "You are an accurate text classifier. Read the input text and choose the single best label from the allowed label list. Return strictly valid JSON: {\"label\": \"<exact_label>\"}.",
+    "dataset_rubrics": {}
+  },
+  "corpus_hashes": {
+    "ag_news": "81093e6d0364a7e5e13f6723",
+    "amazon5": "c7db8e2ae5a637cb56fd5023",
+    "banking77": "9bd884fd6eac9850dcfbbf56",
+    "financial_phrasebank": "69432e1451c64b67c0ca2799",
+    "go_emotions": "62aba093d749b963a1e1fd30",
+    "ledgar_legal": "10e0f582c117333b79c930eb",
+    "qnli_source": "6a0cb8b52286e6b3b70d3662",
+    "scitail": "926d054bf582780eec2dab91",
+    "symptom2disease": "96c40a11f85fa70572db9584",
+    "tweeteval_hate": "a44d2b1a006b8296a44f7523"
+  },
+  "build_report": {
+    "profile_name": "legacy_bm25_char4",
+    "enabled_channels": [
+      "word_bm25",
+      "char_ngram"
+    ],
+    "total_build_ms": 164.193,
+    "total_memory_bytes": 3974685,
+    "process_ram_mb": 0.0,
+    "datasets": {
+      "ag_news": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:a272ade39319",
+          "doc_count": 100,
+          "vocab_size": 1631,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 3.949,
+          "memory_bytes": 102831
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:279f9a371200",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 8154,
+          "pruned_common_grams": 0,
+          "build_ms": 13.343,
+          "memory_bytes": 479916
+        }
+      },
+      "amazon5": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:590e7d88fe4b",
+          "doc_count": 100,
+          "vocab_size": 967,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 1.669,
+          "memory_bytes": 67163
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:52667a16b2e4",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 5032,
+          "pruned_common_grams": 0,
+          "build_ms": 13.32,
+          "memory_bytes": 301032
+        }
+      },
+      "banking77": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:b0e6cd0a025d",
+          "doc_count": 100,
+          "vocab_size": 292,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 0.949,
+          "memory_bytes": 26963
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:904cf6131c84",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 1910,
+          "pruned_common_grams": 0,
+          "build_ms": 3.377,
+          "memory_bytes": 120120
+        }
+      },
+      "financial_phrasebank": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:736eec9c557e",
+          "doc_count": 100,
+          "vocab_size": 961,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 1.96,
+          "memory_bytes": 65741
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:abbee6be1afb",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 5662,
+          "pruned_common_grams": 0,
+          "build_ms": 7.12,
+          "memory_bytes": 334072
+        }
+      },
+      "go_emotions": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:104a35c2b806",
+          "doc_count": 100,
+          "vocab_size": 578,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 1.088,
+          "memory_bytes": 41883
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:931279220680",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 3622,
+          "pruned_common_grams": 0,
+          "build_ms": 4.822,
+          "memory_bytes": 208381
+        }
+      },
+      "ledgar_legal": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:73fc14f42e00",
+          "doc_count": 120,
+          "vocab_size": 1621,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 12.043,
+          "memory_bytes": 126875
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:444419046e33",
+          "doc_count": 120,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 5270,
+          "pruned_common_grams": 0,
+          "build_ms": 15.294,
+          "memory_bytes": 377382
+        }
+      },
+      "qnli_source": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:92d2d572fcac",
+          "doc_count": 120,
+          "vocab_size": 1723,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 3.88,
+          "memory_bytes": 113500
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:439e0796bc54",
+          "doc_count": 120,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 7962,
+          "pruned_common_grams": 0,
+          "build_ms": 12.048,
+          "memory_bytes": 490896
+        }
+      },
+      "scitail": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:6b81c215c5b0",
+          "doc_count": 100,
+          "vocab_size": 898,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 9.991,
+          "memory_bytes": 63862
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:f5df8ce0f2ae",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 5202,
+          "pruned_common_grams": 0,
+          "build_ms": 10.88,
+          "memory_bytes": 326526
+        }
+      },
+      "symptom2disease": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:00dc745ffd12",
+          "doc_count": 120,
+          "vocab_size": 506,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 1.95,
+          "memory_bytes": 50551
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:580bb3a1cfcf",
+          "doc_count": 120,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 3394,
+          "pruned_common_grams": 0,
+          "build_ms": 7.357,
+          "memory_bytes": 257274
+        }
+      },
+      "tweeteval_hate": {
+        "word_bm25": {
+          "channel": "word_bm25",
+          "index_version": "word_bm25:legacy:a75db81f56e6",
+          "doc_count": 100,
+          "vocab_size": 953,
+          "multifield_bm25f": false,
+          "fields": [
+            "body"
+          ],
+          "build_ms": 1.756,
+          "memory_bytes": 65524
+        },
+        "char_ngram": {
+          "channel": "char_ngram",
+          "index_version": "char_ngram:legacy4:f7d221356b15",
+          "doc_count": 100,
+          "ngram_sizes": [
+            4
+          ],
+          "vocab_size": 6084,
+          "pruned_common_grams": 0,
+          "build_ms": 9.824,
+          "memory_bytes": 354193
+        }
+      }
+    }
+  },
+  "total_cases": 78,
+  "exact_parity_matches": 78,
+  "cases": [
+    {
+      "example_id": "source-symptom2disease-evo-000",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-090",
+        "source-symptom2disease-tra-055",
+        "source-symptom2disease-tra-116",
+        "source-symptom2disease-tra-087"
+      ],
+      "legacy_scores": [
+        83.482,
+        74.471,
+        61.816,
+        43.535
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I was in the middle of a workout when I suddenly felt lightheaded and dizzy. I also had a headache and chest pain. I've been having trouble balancing myself since then.\n   Label: hypertension\n2. Text: I've been having trouble concentrating and focusing. I've also been having headaches, chest pain, and dizziness. I feel like I'm off balance.\n   Label: hypertension\n3. Text: I've been having a headache all day, and I feel sick to my stomach. I'm also having trouble concentrating and focusing on my work.\n   Label: hypertension\n4. Text: I've been feeling lightheaded and dizzy, and I've also been having trouble concentrating.\n   Label: hypertension",
+      "estimated_tokens": 205,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-001",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-095",
+        "source-symptom2disease-tra-065",
+        "source-symptom2disease-tra-018",
+        "source-symptom2disease-tra-019"
+      ],
+      "legacy_scores": [
+        90.286,
+        72.007,
+        53.328,
+        25.523
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have pain in my legs that is worse when I stand or walk for long periods of time. I also have cramps and can't run for long periods of time.\n   Label: varicose veins\n2. Text: I have swelling in my legs that makes it hard to fit into my shoes. I can't sprint or stand for long periods of time. I can see some swollen blood vessels.\n   Label: varicose veins\n3. Text: I have a lot of varicose veins on my legs and they are really painful. I also get cramps in my legs a lot.\n   Label: varicose veins\n4. Text: I have noticed that the blood vessels in my legs are getting more noticeable than usual. It is a little concerning to me. Moreover, I am experiencing cramps every day.\n   Label: varicose veins",
+      "estimated_tokens": 218,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-002",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-099",
+        "source-symptom2disease-tra-108",
+        "source-symptom2disease-tra-083",
+        "source-symptom2disease-tra-023"
+      ],
+      "legacy_scores": [
+        83.521,
+        44.977,
+        30.458,
+        26.083
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have trouble breathing and get short of breath. I have a dry, hacking cough, itchy eyes, and swelling all over my face and body. I also have a runny nose and sneezing.\n   Label: allergy\n2. Text: I have red, watery eyes and my sinuses are tight. I have trouble breathing and I'm tired. My lymph nodes are swollen and I have a lot of throat mucous.\n   Label: common cold\n3. Text: I'm tired and my neck feels swollen. My eyes are bloodshot and my throat is scratchy. My nose is stuffed up and my face feels like it's under pressure. I can't smell anything and my chest hurts.\n   Label: common cold\n4. Text: I've been having back pain, a hacking cough, and numbness in my arms and legs. My neck hurts too, and I've been having trouble staying balanced and without getting lightheaded.\n   Label: cervical spondylosis",
+      "estimated_tokens": 250,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-003",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-026",
+        "source-symptom2disease-tra-002",
+        "source-symptom2disease-tra-052",
+        "source-symptom2disease-tra-101"
+      ],
+      "legacy_scores": [
+        25.546,
+        24.926,
+        24.798,
+        23.518
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have no appetite and I feel like vomiting. I am also very tired. I have rashes on my skin that are really concerning me.\n   Label: chicken pox\n2. Text: I have rashes on my arms and neck that itch when I scratch them. I also have a fever. I don't know what is causing it. The itching is really bothering me.\n   Label: chicken pox\n3. Text: I have a rash on my skin that is itchy and irritating. It is also flaky. It has spread to other areas of my body, including my chest and belly. It is worse at night.\n   Label: psoriasis\n4. Text: I have a chronic dry cough. I have palpitations and my infections don't seem to be getting better. I also have a sore throat that comes and goes.\n   Label: diabetes",
+      "estimated_tokens": 218,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-004",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-079",
+        "source-symptom2disease-tra-021",
+        "source-symptom2disease-tra-026",
+        "source-symptom2disease-tra-016"
+      ],
+      "legacy_scores": [
+        41.37,
+        32.78,
+        28.588,
+        27.268
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I feel really sick. I have no energy and have lost my appetite. I also have small red spots on my skin.\n   Label: chicken pox\n2. Text: I've been feeling really sick lately. I've been having a lot of nausea and I feel really uneasy. I've also noticed some rashes on my arms and legs. I've lost my appetite and I feel exhausted every day.\n   Label: chicken pox\n3. Text: I have no appetite and I feel like vomiting. I am also very tired. I have rashes on my skin that are really concerning me.\n   Label: chicken pox\n4. Text: I have a pain in my lower abdomen and I feel like I have to pee all the time. When I do pee, it burns and I feel like I'm not getting everything out. I've also been feeling really cold and weak.\n   Label: urinary tract infection",
+      "estimated_tokens": 233,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-005",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-095",
+        "source-symptom2disease-tra-065",
+        "source-symptom2disease-tra-072",
+        "source-symptom2disease-tra-068"
+      ],
+      "legacy_scores": [
+        83.215,
+        48.995,
+        48.195,
+        31.389
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have pain in my legs that is worse when I stand or walk for long periods of time. I also have cramps and can't run for long periods of time.\n   Label: varicose veins\n2. Text: I have swelling in my legs that makes it hard to fit into my shoes. I can't sprint or stand for long periods of time. I can see some swollen blood vessels.\n   Label: varicose veins\n3. Text: I have a lot of heartburn, especially after eating spicy or fatty foods. My chest pain is worse when I hunch over or lie down.\n   Label: gastroesophageal reflux disease\n4. Text: I have a silver like dusting on my skin and the skin on my arms and back is starting to peel off. This is strange and really concerning me.\n   Label: psoriasis",
+      "estimated_tokens": 219,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-006",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-078",
+        "source-symptom2disease-tra-028",
+        "source-symptom2disease-tra-030",
+        "source-symptom2disease-tra-001"
+      ],
+      "legacy_scores": [
+        117.335,
+        57.318,
+        50.866,
+        41.472
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I've been having a lot of itching on my skin, and sometimes it turns into a rash. There are also some weird patches of skin that are a different color than the rest of me, and sometimes I get little pimples that look like nodules.\n   Label: fungal infection\n2. Text: I have noticed that my skin has been dry and itchy. There are some red patches on my skin that are covered in a silver like dusting.\n   Label: psoriasis\n3. Text: I have a rash on my skin that looks like dischromic patches, and I also have a lot of nodular eruptions and really bad itching. It has gotten worse over the last week.\n   Label: fungal infection\n4. Text: I have small red spots all over my body. I'm worried about them. I'm also very tired and have a mild fever every night.\n   Label: chicken pox",
+      "estimated_tokens": 238,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-007",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-100",
+        "source-symptom2disease-tra-057",
+        "source-symptom2disease-tra-040",
+        "source-symptom2disease-tra-071"
+      ],
+      "legacy_scores": [
+        77.226,
+        35.893,
+        35.06,
+        34.701
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I've been feeling really weak in my muscles lately and my neck has been really stiff. My joints have been swollen and it's hard for me to move around. It's also been painful to walk.\n   Label: arthritis\n2. Text: I've been feeling really tired and weak, and I have a cough that won't go away. My fever is really high, and it's hard to breathe. I've been coughing up a lot of mucus.\n   Label: bronchial asthma\n3. Text: My muscles are weak and my neck is stiff. My joints are swollen, which makes it hard for me to walk without feeling stiff. Walking is also uncomfortable.\n   Label: arthritis\n4. Text: I've been having trouble breathing, and I've been coughing a lot. I'm also really tired. I've been coughing up a lot of thick, mucusy stuff. It's been really hard to deal with all of this.\n   Label: bronchial asthma",
+      "estimated_tokens": 251,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-008",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-035",
+        "source-symptom2disease-tra-048",
+        "source-symptom2disease-tra-080",
+        "source-symptom2disease-tra-025"
+      ],
+      "legacy_scores": [
+        36.136,
+        32.887,
+        32.553,
+        31.366
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have red spots on my arms and legs that are really itchy. I can't sleep at night because of the itching. I also have a headache and a fever.\n   Label: chicken pox\n2. Text: I have been getting blood in my pee. Sometimes I get nauseous while peeing. This often almost coincides with me having a high temperature. I also feel like I have to pee all the time.\n   Label: urinary tract infection\n3. Text: I have a fever and my stomach hurts. I have to pee all the time, and it hurts when I do. The pain is always there, and it gets worse at night. My pee smells bad.\n   Label: urinary tract infection\n4. Text: I have a rash that is itchy and it is making it hard to sleep at night. I have also lost my appetite and feel lethargic.\n   Label: chicken pox",
+      "estimated_tokens": 233,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-009",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-095",
+        "source-symptom2disease-tra-031",
+        "source-symptom2disease-tra-070",
+        "source-symptom2disease-tra-111"
+      ],
+      "legacy_scores": [
+        32.148,
+        26.918,
+        25.24,
+        25.112
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have pain in my legs that is worse when I stand or walk for long periods of time. I also have cramps and can't run for long periods of time.\n   Label: varicose veins\n2. Text: I have a gnawing hunger and apetite. Sometimes I get abdominal cramps and spasms. There is bloating and gas after eating which causes me a great deal of uneasiness\n   Label: peptic ulcer disease\n3. Text: I have blurry vision and it's getting worse. I'm always tired and I get dizzy and lightheaded sometimes.\n   Label: diabetes\n4. Text: I've been having headaches and chest pain for a while now, and it's been getting worse. I also feel dizzy and lightheaded sometimes. I'm not sure what's going on, but I'm worried.\n   Label: hypertension",
+      "estimated_tokens": 223,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-010",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-055",
+        "source-symptom2disease-tra-012",
+        "source-symptom2disease-tra-090",
+        "source-symptom2disease-tra-083"
+      ],
+      "legacy_scores": [
+        40.99,
+        32.781,
+        28.016,
+        26.969
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I've been having trouble concentrating and focusing. I've also been having headaches, chest pain, and dizziness. I feel like I'm off balance.\n   Label: hypertension\n2. Text: I've been having coughing fits, back pain, and weakness in my arms and legs. I've also been having neck pain and dizziness.\n   Label: cervical spondylosis\n3. Text: I was in the middle of a workout when I suddenly felt lightheaded and dizzy. I also had a headache and chest pain. I've been having trouble balancing myself since then.\n   Label: hypertension\n4. Text: I'm tired and my neck feels swollen. My eyes are bloodshot and my throat is scratchy. My nose is stuffed up and my face feels like it's under pressure. I can't smell anything and my chest hurts.\n   Label: common cold",
+      "estimated_tokens": 235,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-symptom2disease-evo-011",
+      "dataset": "symptom2disease",
+      "selected_ids": [
+        "source-symptom2disease-tra-076",
+        "source-symptom2disease-tra-011",
+        "source-symptom2disease-tra-041",
+        "source-symptom2disease-tra-015"
+      ],
+      "legacy_scores": [
+        45.275,
+        42.896,
+        42.282,
+        29.682
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I have to go to the bathroom all the time, but I only pee a little bit. My stomach hurts a lot and I can't seem to control my urges to pee.\n   Label: urinary tract infection\n2. Text: I've been feeling really tired and weak, and I can't seem to shake it. I've also lost my appetite because of the vomiting and nausea. My stomach is also hurting me.\n   Label: typhoid\n3. Text: I have been having a lot of stomach pain and heartburn. I also have been feeling very tired and have no appetite.\n   Label: peptic ulcer disease\n4. Text: I have a constant hunger and appetite. Sometimes my stomach will cramp and spasm. After I eat, I feel bloated and gassy.\n   Label: peptic ulcer disease",
+      "estimated_tokens": 212,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-000",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-025",
+        "source-ledgar_legal-tra-001",
+        "source-ledgar_legal-tra-040",
+        "source-ledgar_legal-tra-070"
+      ],
+      "legacy_scores": [
+        79.926,
+        75.927,
+        73.903,
+        51.9
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Borrower shall reimburse Lender upon receipt of written notice from Lender for (i) all documented and reasonable out-of-pocket costs and expenses incurred by Lender (or any of its Affiliates) in connection with the origination of the Loan, including reasonable legal fees and disb\n   Label: Expenses\n2. Text: Each Credit Party will maintain in effect and enforce policies and procedures designed to ensure compliance by each Credit Party, their Subsidiaries, and their respective directors, officers, employees and agents with Anti-Corruption Laws and Sanctions.\n   Label: Sanctions\n3. Text: The Obligors shall jointly and severally reimburse and indemnify each Recipient, within 10 days after demand therefor, for the full amount of any Indemnified Taxes (including Indemnified Taxes imposed or asserted on or attributable to amounts payable under this Section 5 ) payabl\n   Label: Indemnifications\n4. Text: The Borrower has disclosed to the Administrative Agent and the Lenders all agreements, instruments and corporate or other restrictions to which it or any of its Subsidiaries is subject, and all other matters known to it, that, individually or in the aggregate, could reasonably be\n   Label: Disclosures",
+      "estimated_tokens": 364,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-001",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-088",
+        "source-ledgar_legal-tra-015",
+        "source-ledgar_legal-tra-071",
+        "source-ledgar_legal-tra-005"
+      ],
+      "legacy_scores": [
+        51.959,
+        45.59,
+        40.102,
+        36.286
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: From and after the Effective Date, the Agent shall make all payments in respect of [the][each] Assigned Interest (including payments of principal, interest, fees and other amounts) to [the][the relevant] Assignor for amounts which have accrued to but excluding the Effective Date \n   Label: Payments\n2. Text: The Borrower acknowledges that all reasonable costs and expenses of the Administrative Agent incurred in connection with this Amendment will be paid by the Borrower in accordance with Section 10.5 of the Credit Agreement.\n   Label: Expenses\n3. Text: The validity, construction, operation and effect of any and all of the terms and provisions of this Agreement shall be determined and enforced in accordance with the internal laws of the State of Delaware without giving effect to conflicts of laws principles that would result in \n   Label: Governing Laws\n4. Text: The Employer may withhold from any and all amounts payable under this Agreement such federal, state, and local taxes or other withholdings as may be required to be withheld pursuant to any applicable law or regulation.\n   Label: Withholdings",
+      "estimated_tokens": 337,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-002",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-069",
+        "source-ledgar_legal-tra-089",
+        "source-ledgar_legal-tra-094",
+        "source-ledgar_legal-tra-070"
+      ],
+      "legacy_scores": [
+        108.554,
+        86.329,
+        68.78,
+        64.91
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: The Investor is a corporation, limited liability company, limited partnership or partnership duly incorporated or organized, validly existing and in good standing under the laws of the jurisdiction of its incorporation or organization.\n   Label: Organizations\n2. Text: FCX will, and will cause each of its Subsidiaries to, do or cause to be done all things necessary to preserve, renew and keep in full force and effect (a) its legal existence, except in the case of any Subsidiary other than PTFI, to the extent the failure to do so would not reaso\n   Label: Existence\n3. Text: Each Loan Party has the corporate or other organizational power and authority, and the legal right, to make, deliver and perform the Loan Documents to which it is a party and, in the case of the Borrower, to obtain Extensions of Credit hereunder, and each such Loan Party has take\n   Label: Authorizations\n4. Text: The Borrower has disclosed to the Administrative Agent and the Lenders all agreements, instruments and corporate or other restrictions to which it or any of its Subsidiaries is subject, and all other matters known to it, that, individually or in the aggregate, could reasonably be\n   Label: Disclosures",
+      "estimated_tokens": 360,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-003",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-003",
+        "source-ledgar_legal-tra-029",
+        "source-ledgar_legal-tra-095",
+        "source-ledgar_legal-tra-035"
+      ],
+      "legacy_scores": [
+        127.893,
+        88.488,
+        49.492,
+        48.359
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: All of the terms and provisions of this Agreement shall be binding upon, and shall inure to the benefit of and be enforceable by, the Parties hereto and their respective successors, assigns, heirs, executors, administrators and legal representatives.  The Corporation shall requir\n   Label: Successors\n2. Text: This Agreement shall become effective upon the satisfaction (or waiver in accordance with Section 9.01) of the conditions set forth in Section 3.01 and, thereafter, shall be binding upon and inure to the benefit of, and be enforceable by, the Loan Parties, the Administrative Agen\n   Label: Binding Effects\n3. Text: The Parties acknowledge and agree that the confidentiality obligations of the Parties and their respective Affiliates from and after the Closing shall be governed solely by the Management Agreement; provided , that, (a) any Confidential Information received by Buyer or any of its\n   Label: Confidentiality\n4. Text: The representations, warranties and covenants of the Company and the Holder contained herein shall survive the closing and delivery of the Exchange Note.\n   Label: Survival",
+      "estimated_tokens": 336,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-004",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-057",
+        "source-ledgar_legal-tra-070",
+        "source-ledgar_legal-tra-036",
+        "source-ledgar_legal-tra-042"
+      ],
+      "legacy_scores": [
+        171.414,
+        72.954,
+        56.534,
+        55.906
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Except as set forth on Schedule 7.1.(i), there are no actions, suits or proceedings pending (or, to the knowledge of any Loan Party, are there any actions, suits or proceedings threatened, nor is there any basis therefor) against or in any other way relating adversely to or affec\n   Label: Litigations\n2. Text: The Borrower has disclosed to the Administrative Agent and the Lenders all agreements, instruments and corporate or other restrictions to which it or any of its Subsidiaries is subject, and all other matters known to it, that, individually or in the aggregate, could reasonably be\n   Label: Disclosures\n3. Text: The Seller has made available to Buyer true, complete and correct copies of all Contracts and documents concerning all litigation and administrative proceedings, licenses, insurance policies, lists of suppliers and customers, and records relating to the Business, and such informa\n   Label: Disclosures\n4. Text: In the event of any actual or threatened breach of the provisions of this Agreement or any separation and release agreement, the party who claims such breach or threatened breach shall give the other party written notice and, except in the case of a breach which is not susceptibl\n   Label: Remedies",
+      "estimated_tokens": 370,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-005",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-094",
+        "source-ledgar_legal-tra-059",
+        "source-ledgar_legal-tra-044",
+        "source-ledgar_legal-tra-047"
+      ],
+      "legacy_scores": [
+        58.647,
+        53.537,
+        52.654,
+        48.44
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Each Loan Party has the corporate or other organizational power and authority, and the legal right, to make, deliver and perform the Loan Documents to which it is a party and, in the case of the Borrower, to obtain Extensions of Credit hereunder, and each such Loan Party has take\n   Label: Authorizations\n2. Text: The parties hereto recognize that the Company or an Affiliate may be obligated to withhold federal and state taxes or other taxes upon the vesting of the Performance Share Units or Restricted Stock or, in the event that the Chairman elects under Code Section 83(b) to report the r\n   Label: Tax Withholdings\n3. Text: For avoidance of doubt, the terms of this Agreement and all obligations of the Borrower, the Administrative Agent and the Lenders with regard to the Letters of Credit shall continue after the Revolving Credit Maturity Date until the payment in full of all Secured Obligations rela\n   Label: Survival\n4. Text: All information (other than periodic reports filed by Borrower with the Securities and Exchange Commission) disclosed by Borrower to Collateral Agent or Lender in writing or through inspection pursuant to this Agreement that is marked confidential shall be considered confidential\n   Label: Confidentiality",
+      "estimated_tokens": 374,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-006",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-025",
+        "source-ledgar_legal-tra-046",
+        "source-ledgar_legal-tra-085",
+        "source-ledgar_legal-tra-015"
+      ],
+      "legacy_scores": [
+        52.788,
+        43.706,
+        40.917,
+        38.663
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Borrower shall reimburse Lender upon receipt of written notice from Lender for (i) all documented and reasonable out-of-pocket costs and expenses incurred by Lender (or any of its Affiliates) in connection with the origination of the Loan, including reasonable legal fees and disb\n   Label: Expenses\n2. Text: The Company, whether or not the transactions contemplated hereunder are consummated or this Agreement is terminated, will pay all expenses incident to the performance of its obligations hereunder, including but not limited to (i) the preparation, printing and filing of the Regist\n   Label: Expenses\n3. Text: All fees and expenses incident to the performance of or compliance with this Agreement by the Company shall be borne by the Company, whether or not any Registrable Securities are sold pursuant to the Registration Statement. The fees and expenses referred to in the foregoing sente\n   Label: Expenses\n4. Text: The Borrower acknowledges that all reasonable costs and expenses of the Administrative Agent incurred in connection with this Amendment will be paid by the Borrower in accordance with Section 10.5 of the Credit Agreement.\n   Label: Expenses",
+      "estimated_tokens": 351,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-007",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-063",
+        "source-ledgar_legal-tra-073",
+        "source-ledgar_legal-tra-104",
+        "source-ledgar_legal-tra-009"
+      ],
+      "legacy_scores": [
+        85.672,
+        48.975,
+        42.19,
+        40.64
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Either Party’s failure to enforce any provision of this Agreement shall not act as a waiver of that or any other provision. Either Party’s waiver of any breach of this Agreement shall not act as a waiver of any other breach.\n   Label: Waivers\n2. Text: This Plan and any agreements governing the grant of Awards hereunder to any Participant constitute the entire agreement with respect to the subject matter hereof with respect to such Participant, provided that in the event of any inconsistency between the Plan and any such agreem\n   Label: Entire Agreements\n3. Text: Neither this Agreement nor any other Loan Document nor any provision hereof or thereof may be waived, amended or modified except in the case of this Agreement, pursuant to an agreement or agreements in writing entered into by the Borrower and the Required Lenders or, in the case \n   Label: Amendments\n4. Text: Except as provided in Section 36.2, if any controversy arises between the parties hereto as to any of the provisions of this Lease or the performance thereof, and if the parties are unable to settle the controversy by agreement or as otherwise provided herein, the controversy sha\n   Label: Arbitration",
+      "estimated_tokens": 356,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-008",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-113",
+        "source-ledgar_legal-tra-018",
+        "source-ledgar_legal-tra-094",
+        "source-ledgar_legal-tra-032"
+      ],
+      "legacy_scores": [
+        104.241,
+        80.672,
+        73.61,
+        72.383
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Each Loan Document is the legal, valid and binding obligation of the Loan Party thereto enforceable against such Loan Party in accordance with its terms, except as limited by bankruptcy, insolvency or other laws of general application relating to or affecting the enforcement of c\n   Label: Binding Effects\n2. Text: Except for any approval of the Comptroller of the Currency or Federal Reserve System or resolution of any objection of either of them to consummation by Purchaser of the transactions contemplated hereby, the execution and delivery of this Agreement by Purchaser does not, and (ass\n   Label: Approvals\n3. Text: Each Loan Party has the corporate or other organizational power and authority, and the legal right, to make, deliver and perform the Loan Documents to which it is a party and, in the case of the Borrower, to obtain Extensions of Credit hereunder, and each such Loan Party has take\n   Label: Authorizations\n4. Text: Each Seller and each of the Company Entities has all necessary power, authority and legal capacity to execute and deliver this Agreement and each other agreement, document, instrument or certificate contemplated by this Agreement to be executed by such Seller, as applicable, in c\n   Label: Authorizations",
+      "estimated_tokens": 374,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-009",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-014",
+        "source-ledgar_legal-tra-090",
+        "source-ledgar_legal-tra-091",
+        "source-ledgar_legal-tra-079"
+      ],
+      "legacy_scores": [
+        139.272,
+        102.411,
+        95.981,
+        85.242
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: This Agreement and the Promotion Letter, which is incorporated by reference herein and made a part hereof, embody the entire agreement and understanding among the parties relative to subject matter hereof and supersede all prior agreements and understandings relating to such subj\n   Label: Integration\n2. Text: This Agreement represents the entire understanding and agreement between the parties with respect to the subject matter of this Agreement and supersedes and replaces all previous agreements, arrangements, understandings, rights, obligations and liabilities between the parties in \n   Label: Entire Agreements\n3. Text: The Plan and this Agreement constitute the entire agreement of the parties and supersede in their entirety all prior undertakings and agreements of the Company and the Participant with respect to the subject matter hereof. Without limiting the generality of the foregoing, the par\n   Label: Entire Agreements\n4. Text: This Agreement contains the entire understanding of the parties with respect to the subject matter hereof and supersedes any prior communication or agreement with respect thereto.\n   Label: Entire Agreements",
+      "estimated_tokens": 348,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-010",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-092",
+        "source-ledgar_legal-tra-045",
+        "source-ledgar_legal-tra-103",
+        "source-ledgar_legal-tra-073"
+      ],
+      "legacy_scores": [
+        107.137,
+        28.551,
+        25.368,
+        25.129
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: This Fifth Amendment may be executed in any number of counterparts and by different parties on separate counterparts, each of which, when executed and delivered, shall be deemed to be an original, and all of which, when taken together, shall constitute but one and the same Fifth \n   Label: Counterparts\n2. Text: Whenever used in the Original Agreement or this Amendment, the term “Agreement” shall hereinafter refer to the Original Agreement, as amended by this Amendment.\n   Label: Agreements\n3. Text: The amount “200%” set forth in Section 4(k) of the January Securities Purchase Agreement is hereby amended to be “100%” (equal to 3,407,654 shares of Common Stock (subject to proportionate adjustment for any stock split, dividend, stock combination, recapitalization or other simi\n   Label: Waivers\n4. Text: This Plan and any agreements governing the grant of Awards hereunder to any Participant constitute the entire agreement with respect to the subject matter hereof with respect to such Participant, provided that in the event of any inconsistency between the Plan and any such agreem\n   Label: Entire Agreements",
+      "estimated_tokens": 339,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-ledgar_legal-evo-011",
+      "dataset": "ledgar_legal",
+      "selected_ids": [
+        "source-ledgar_legal-tra-015",
+        "source-ledgar_legal-tra-044",
+        "source-ledgar_legal-tra-070",
+        "source-ledgar_legal-tra-029"
+      ],
+      "legacy_scores": [
+        64.337,
+        51.331,
+        46.706,
+        41.531
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: The Borrower acknowledges that all reasonable costs and expenses of the Administrative Agent incurred in connection with this Amendment will be paid by the Borrower in accordance with Section 10.5 of the Credit Agreement.\n   Label: Expenses\n2. Text: For avoidance of doubt, the terms of this Agreement and all obligations of the Borrower, the Administrative Agent and the Lenders with regard to the Letters of Credit shall continue after the Revolving Credit Maturity Date until the payment in full of all Secured Obligations rela\n   Label: Survival\n3. Text: The Borrower has disclosed to the Administrative Agent and the Lenders all agreements, instruments and corporate or other restrictions to which it or any of its Subsidiaries is subject, and all other matters known to it, that, individually or in the aggregate, could reasonably be\n   Label: Disclosures\n4. Text: This Agreement shall become effective upon the satisfaction (or waiver in accordance with Section 9.01) of the conditions set forth in Section 3.01 and, thereafter, shall be binding upon and inure to the benefit of, and be enforceable by, the Loan Parties, the Administrative Agen\n   Label: Binding Effects",
+      "estimated_tokens": 354,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-000",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-072",
+        "source-qnli_source-tra-042",
+        "source-qnli_source-tra-096",
+        "source-qnli_source-tra-066"
+      ],
+      "legacy_scores": [
+        26.78,
+        25.896,
+        24.643,
+        24.403
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: Which team won Super Bowl 50. Sentence: Super Bowl 50 was an American football game to determine the champion of the National Football League (NFL) for the 2015 season.\n   Label: not entailment\n2. Text: Question: What occurs when electron clouds overlap from different atoms? Sentence: When their electron clouds overlap, Pauli repulsion (due to fermionic nature of electrons) follows resulting in the force that acts in a direction normal to the surface interface between two object\n   Label: entailment\n3. Text: Question: What was the premise of Woodrow Wilson's inquiry? Sentence: The point of this inquiry was to build a premise that would allow for U.S authorship of a 'new world' which was to be characterized by geographical order.\n   Label: entailment\n4. Text: Question: What was the tribe of the woman Temüjin married when he was around 16 years old? Sentence: As previously arranged by his father, Temüjin married Börte of the Onggirat tribe when he was around 16 in order to cement alliances between their respective tribes.\n   Label: entailment",
+      "estimated_tokens": 323,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-001",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-008",
+        "source-qnli_source-tra-083",
+        "source-qnli_source-tra-097",
+        "source-qnli_source-tra-080"
+      ],
+      "legacy_scores": [
+        22.705,
+        21.457,
+        19.749,
+        18.569
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: When did he first mention wireless communication? Sentence: He also built a wireless controlled boat, one of the first ever exhibited.\n   Label: not entailment\n2. Text: Question: From whom were the movement that Eliot followed derived? Sentence: Derived from William Ellery Channing and Ralph Waldo Emerson, these convictions were focused on the dignity and worth of human nature, the right and ability of each person to perceive truth, and the indw\n   Label: entailment\n3. Text: Question: How many invertebrate species are known in Brazil alone? Sentence: One in five of all the bird species in the world live in the rainforests of the Amazon, and one in five of the fish species live in Amazonian rivers and streams.\n   Label: not entailment\n4. Text: Question: When was the Upper Rhine sold to Burgundy? Sentence: The Alsace on the left banks of the Upper Rhine was sold to Burgundy by Archduke Sigismund of Austria in 1469 and eventually fell to France in the Thirty Years' War.\n   Label: entailment",
+      "estimated_tokens": 307,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-002",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-051",
+        "source-qnli_source-tra-030",
+        "source-qnli_source-tra-094",
+        "source-qnli_source-tra-036"
+      ],
+      "legacy_scores": [
+        38.137,
+        24.394,
+        23.653,
+        23.555
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: What are incompetent government's commitment to social justice limited to? Sentence: Islamist movements such as the Muslim Brotherhood, \"are well known for providing shelters, educational assistance, free or low cost medical clinics, housing assistance to students from \n   Label: not entailment\n2. Text: Question: what did tesla note the hazards of working with? Sentence: In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes.\n   Label: not entailment\n3. Text: Question: What did Tesla think could improve the brain's intelligence? Sentence: The whole room will thus, Mr. Tesla claims, be converted into a health-giving and stimulating electromagnetic field or 'bath.'\n   Label: not entailment\n4. Text: Question: A function problem is an example of what? Sentence: A function problem is a computational problem where a single output (of a total function) is expected for every input, but the output is more complex than that of a decision problem, that is, it isn't just yes or no.\n   Label: entailment",
+      "estimated_tokens": 324,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-003",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-059",
+        "source-qnli_source-tra-005",
+        "source-qnli_source-tra-072",
+        "source-qnli_source-tra-046"
+      ],
+      "legacy_scores": [
+        162.115,
+        49.827,
+        44.969,
+        19.926
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: In what city is SAP Center located? Sentence: The event was held on February 1, 2016 at SAP Center in San Jose.\n   Label: entailment\n2. Text: Question: What was the average cost for a TV ad lasting 30 seconds during Super Bowl 50? Sentence: CBS broadcast Super Bowl 50 in the U.S., and charged an average of $5 million for a 30-second commercial during the game.\n   Label: entailment\n3. Text: Question: Which team won Super Bowl 50. Sentence: Super Bowl 50 was an American football game to determine the champion of the National Football League (NFL) for the 2015 season.\n   Label: not entailment\n4. Text: Question: In which city was Tesla's consultant job for Westinghouse? Sentence: Westinghouse also hired Tesla for one year for the large fee of $2,000 ($52,700 in today's dollars) per month to be a consultant at the Westinghouse Electric & Manufacturing Company's Pittsburgh labs.\n   Label: entailment",
+      "estimated_tokens": 281,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-004",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-083",
+        "source-qnli_source-tra-098",
+        "source-qnli_source-tra-077",
+        "source-qnli_source-tra-074"
+      ],
+      "legacy_scores": [
+        23.367,
+        21.898,
+        21.884,
+        19.885
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: From whom were the movement that Eliot followed derived? Sentence: Derived from William Ellery Channing and Ralph Waldo Emerson, these convictions were focused on the dignity and worth of human nature, the right and ability of each person to perceive truth, and the indw\n   Label: entailment\n2. Text: Question: Where did HT fail to pull off a bloodless coup in 1974? Sentence: It allegedly attempted and failed such coups in 1968 and 1969 in Jordan, and in 1974 in Egypt, and is now banned in both countries.\n   Label: entailment\n3. Text: Question: When did Luther's writings to spread to France, England and Italy? Sentence: To the Christian Nobility of the German Nation, On the Babylonian Captivity of the Church, and On the Freedom of a Christian.\n   Label: not entailment\n4. Text: Question: Who receives higher salaries at private schools that charge higher tuition? Sentence: Tuition at private secondary schools varies from school to school and depends on many factors, including the location of the school, the willingness of parents to pay, peer tuitions an\n   Label: not entailment",
+      "estimated_tokens": 333,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-005",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-119",
+        "source-qnli_source-tra-049",
+        "source-qnli_source-tra-116",
+        "source-qnli_source-tra-071"
+      ],
+      "legacy_scores": [
+        31.609,
+        25.19,
+        25.156,
+        23.255
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: What was the Italian title of Polo's book? Sentence: The most famous traveler of the period was the Venetian Marco Polo, whose account of his trip to \"Cambaluc,\" the capital of the Great Khan, and of life there astounded the people of Europe.\n   Label: not entailment\n2. Text: Question: What is the Mongolian name for the original place of the Genghis Khan mausoleum? Sentence: In early 1954, Genghis Khan's bier and relics were returned to the Lord's Enclosure in Mongolia.\n   Label: not entailment\n3. Text: Question: What fields of study were advanced during the Yuan? Sentence: Confucian governmental practices and examinations based on the Classics, which had fallen into disuse in north China during the period of disunity, were reinstated by the Yuan court, probably in the hope of m\n   Label: not entailment\n4. Text: Question: Why did Kublai's successors lose control of the rest of the Mongol empire? Sentence: In time, Kublai Khan's successors lost all influence on other Mongol lands across Asia, while the Mongols beyond the Middle Kingdom saw them as too Chinese.\n   Label: entailment",
+      "estimated_tokens": 334,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-006",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-038",
+        "source-qnli_source-tra-103",
+        "source-qnli_source-tra-073",
+        "source-qnli_source-tra-084"
+      ],
+      "legacy_scores": [
+        32.132,
+        26.474,
+        25.002,
+        24.09
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: D'Olier Street is named after whom? Sentence: Examples include the Huguenot District and French Church Street in Cork City; and D'Olier Street in Dublin, named after a High Sheriff and one of the founders of the Bank of Ireland.\n   Label: entailment\n2. Text: Question: What did Watt add to Newcomen's engine between 1763 and 1775? Sentence: Boulton and Watt's early engines used half as much coal as John Smeaton's improved version of Newcomen's.\n   Label: not entailment\n3. Text: Question: What is  the time rate of change of electric charge? Sentence: The connection between electricity and magnetism allows for the description of a unified electromagnetic force that acts on a charge.\n   Label: not entailment\n4. Text: Question: How many large public parks does Fresno have? Sentence: Fresno has three large public parks, two in the city limits and one in county land to the southwest.\n   Label: entailment",
+      "estimated_tokens": 281,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-007",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-084",
+        "source-qnli_source-tra-035",
+        "source-qnli_source-tra-093",
+        "source-qnli_source-tra-082"
+      ],
+      "legacy_scores": [
+        33.578,
+        29.176,
+        29.141,
+        24.826
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: How many large public parks does Fresno have? Sentence: Fresno has three large public parks, two in the city limits and one in county land to the southwest.\n   Label: entailment\n2. Text: Question: How many households has kids under the age of 18 living in them? Sentence: There were 158,349 households, of which 68,511 (43.3%) had children under the age of 18 living in them, 69,284 (43.8%) were opposite-sex married couples living together, 30,547 (19.3%) had a fema\n   Label: entailment\n3. Text: Question: How many miners died in the typhoid outbreak of 1854? Sentence: Although there was some racism directed at them, there was not the level of anti-Chinese violence that was seen at the Lambing Flat riots in New South Wales.\n   Label: not entailment\n4. Text: Question: How many pages was the Kalven Report statement? Sentence: The report, a two-page statement of the university's policy in \"social and political action,\" declared that \"To perform its mission in the society, a university must sustain an extraordinary environment of freedo\n   Label: entailment",
+      "estimated_tokens": 325,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-008",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-084",
+        "source-qnli_source-tra-007",
+        "source-qnli_source-tra-008",
+        "source-qnli_source-tra-061"
+      ],
+      "legacy_scores": [
+        23.572,
+        20.512,
+        19.292,
+        16.932
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: How many large public parks does Fresno have? Sentence: Fresno has three large public parks, two in the city limits and one in county land to the southwest.\n   Label: entailment\n2. Text: Question: What country did ABC expand in to in the mid-1960s? Sentence: Goldenson also invested in broadcasting properties in Beirut in the mid-1960s.\n   Label: entailment\n3. Text: Question: When did he first mention wireless communication? Sentence: He also built a wireless controlled boat, one of the first ever exhibited.\n   Label: not entailment\n4. Text: Question: What was AUSTPAC Sentence: Started by Telecom Australia in the early 1980s, AUSTPAC was Australia's first public packet-switched data network, supporting applications such as on-line betting, financial applications — the Australian Tax Office made use of AUSTPAC — and r\n   Label: not entailment",
+      "estimated_tokens": 264,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-009",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-030",
+        "source-qnli_source-tra-054",
+        "source-qnli_source-tra-019",
+        "source-qnli_source-tra-031"
+      ],
+      "legacy_scores": [
+        32.185,
+        28.309,
+        27.678,
+        27.282
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: what did tesla note the hazards of working with? Sentence: In his many notes on the early investigation of this phenomenon, he attributed the skin damage to various causes.\n   Label: not entailment\n2. Text: Question: What subatomic particle did Tesla deny the existence of? Sentence: He was a believer in the 19th century concept of an all pervasive \"ether\" that transmitted electrical energy.\n   Label: not entailment\n3. Text: Question: What can a principal make, if he/she works for a big school? Sentence: A principal of a large school with many years experience and several qualifications (M.A., H.Dip., etc.) could earn over €90,000.\n   Label: entailment\n4. Text: Question: What was the year when Tesla went back to Smiljan? Sentence: In 1873, Tesla returned to his birthtown, Smiljan.\n   Label: entailment",
+      "estimated_tokens": 253,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-010",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-096",
+        "source-qnli_source-tra-073",
+        "source-qnli_source-tra-068",
+        "source-qnli_source-tra-015"
+      ],
+      "legacy_scores": [
+        26.4,
+        25.981,
+        25.086,
+        21.916
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: What was the premise of Woodrow Wilson's inquiry? Sentence: The point of this inquiry was to build a premise that would allow for U.S authorship of a 'new world' which was to be characterized by geographical order.\n   Label: entailment\n2. Text: Question: What is  the time rate of change of electric charge? Sentence: The connection between electricity and magnetism allows for the description of a unified electromagnetic force that acts on a charge.\n   Label: not entailment\n3. Text: Question: How many times has Doctor Who won the Hugo for Best Dramatic Presentation? Sentence: Doctor Who has been nominated for over 200 awards and has won over a hundred of them.\n   Label: not entailment\n4. Text: Question: Why must one be excluded in order to preserve the uniqueness of the fundamental theorem? Sentence: The fundamental theorem of arithmetic establishes the central role of primes in number theory: any integer greater than 1 can be expressed as a product of primes that is u\n   Label: not entailment",
+      "estimated_tokens": 309,
+      "parity_exact": true
+    },
+    {
+      "example_id": "source-qnli_source-evo-011",
+      "dataset": "qnli_source",
+      "selected_ids": [
+        "source-qnli_source-tra-118",
+        "source-qnli_source-tra-106",
+        "source-qnli_source-tra-085",
+        "source-qnli_source-tra-045"
+      ],
+      "legacy_scores": [
+        265.113,
+        47.746,
+        36.493,
+        26.883
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Question: What public policy school found it's home in the building that Ludwig Mies van der Rohe designed? Sentence: In 1955, Eero Saarinen was contracted to develop a second master plan, which led to the construction of buildings both north and south of the Midway, including th\n   Label: entailment\n2. Text: Question: What is issued once construction is complete and a final inspection has been passed? Sentence: During the construction of a building, the municipal building inspector inspects the building periodically to ensure that the construction adheres to the approved plans and th\n   Label: not entailment\n3. Text: Question: How many phases was the Metro opened in between 1980 and 1984? Sentence: It was developed from a combination of existing and newly built tracks and stations, with deep-level tunnels constructed through Newcastle city centre.\n   Label: not entailment\n4. Text: Question: From where was von Braun transferred to go to NASA? Sentence: In the midst of these plans, von Braun was transferred from the Army to NASA, and made Director of the Marshall Space Flight Center.\n   Label: entailment",
+      "estimated_tokens": 338,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-000",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-003",
+        "target-ag_news-tra-060",
+        "target-ag_news-tra-081",
+        "target-ag_news-tra-093"
+      ],
+      "legacy_scores": [
+        53.583,
+        37.931,
+        35.311,
+        24.029
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Israel Accelerates Settlement Drive As Sharon Pushes On With Gaza &lt;b&gt;...&lt;/b&gt; The Israeli government was accelerating its settlement program Monday with plans to build hundreds of new homes in the West Bank, bolstered by a US softening of opposition to new construction\n   Label: World\n2. Text: Stanford ties Arizona in poll Media splits on who #39;s favorite in &lt;b&gt;...&lt;/b&gt; The two teams that shared the Pac-10 women #39;s basketball title last season -- Stanford and Arizona -- are primed to share it again, according to the annual poll released at Pac-10 media \n   Label: Sports\n3. Text: Microsoft's Legal Cleanup Day Perhaps Microsoft was hoping for all eyes to be on the much-ballyhooed launch Tuesday of its \"Halo 2\" video game, but the company's efforts to clean up its lawsuit headaches can't be overshadowed by virtual gunslinging.  &lt;FONT face=\"verdana,MS San\n   Label: Sci/Tech\n4. Text: Gates: Microsoft to offer anti-spyware Company Chairman Bill Gates says \"this malware thing is so bad\" the software giant plans to offer its own tools.\n   Label: Sci/Tech",
+      "estimated_tokens": 331,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-001",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-046",
+        "target-ag_news-tra-080",
+        "target-ag_news-tra-065",
+        "target-ag_news-tra-058"
+      ],
+      "legacy_scores": [
+        30.101,
+        27.744,
+        24.589,
+        24.057
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Afghan Militants Say Drop Some Hostage Demands  KABUL (Reuters) - Afghan militants holding three U.N.  workers hostage began talks with the government and the United  Nations on Sunday and the kidnappers have dropped some of their  demands, a militant spokesman said.\n   Label: World\n2. Text: Pfizer: Celebrex Safe After News Report  NEW YORK/OTTAWA (Reuters) - Pfizer Inc. &lt;A HREF=\"http://www.investor.reuters.com/FullQuote.aspx?ticker=PFE.N target=/stocks/quickinfo/fullquote\"&gt;PFE.N&lt;/A&gt; said on  Thursday its arthritis drug Celebrex was safe after a report in\n   Label: Business\n3. Text: CA aquires computer security firm Computer Associates International Inc., as promised, is back in the acquisition game, scooping up its second computer security company in as many months with an agreement to buy Netegrity Inc.\n   Label: Business\n4. Text: Drastic UAL cuts United Airlines, trying to further pare costs so it can emerge from bankruptcy, said Thursday it is seeking about \\$725 million in annual savings through proposed pay\n   Label: Business",
+      "estimated_tokens": 321,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-002",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-060",
+        "target-ag_news-tra-022",
+        "target-ag_news-tra-087",
+        "target-ag_news-tra-001"
+      ],
+      "legacy_scores": [
+        27.179,
+        26.162,
+        23.351,
+        22.784
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Stanford ties Arizona in poll Media splits on who #39;s favorite in &lt;b&gt;...&lt;/b&gt; The two teams that shared the Pac-10 women #39;s basketball title last season -- Stanford and Arizona -- are primed to share it again, according to the annual poll released at Pac-10 media \n   Label: Sports\n2. Text: NASA  #39;scramjet #39; makes historic flight off California LOS ANGELES NASA #39;s unmanned  quot;scramjet quot; proved it #39;s small but it #39;s fast -- in a record-breaking demonstration above the Pacific Ocean.\n   Label: Sci/Tech\n3. Text: Nhl Players Still Express Solidarity The cracks that were appearing in the NHL Players #39; Association #39;s resolve in the last two weeks were apparently smoothed over during a meeting Tuesday in Toronto.\n   Label: Sports\n4. Text: Freeze on anti-spam campaign A campaign by Lycos Europe to target spam-related websites appears to have been put on hold. Earlier this week the company released a screensaver that bombarded the sites with data to try to bump up the running costs of the websites.\n   Label: Sci/Tech",
+      "estimated_tokens": 323,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-003",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-010",
+        "target-ag_news-tra-016",
+        "target-ag_news-tra-081",
+        "target-ag_news-tra-015"
+      ],
+      "legacy_scores": [
+        19.078,
+        18.255,
+        16.952,
+        16.741
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Third Month of Slow Sales for Retailers The August start of the back-to-school shopping season was a disappointment for major retailers.\n   Label: Business\n2. Text: Former Louisville Basketball Player Dies (AP) AP - Former University of Louisville basketball player Larry Williams has died. He was 48.\n   Label: Sports\n3. Text: Microsoft's Legal Cleanup Day Perhaps Microsoft was hoping for all eyes to be on the much-ballyhooed launch Tuesday of its \"Halo 2\" video game, but the company's efforts to clean up its lawsuit headaches can't be overshadowed by virtual gunslinging.  &lt;FONT face=\"verdana,MS San\n   Label: Sci/Tech\n4. Text: Geiberger joins father as a winner in Greensboro When it was over, after Brent Geiberger made his final putt, he finally got to talk to his father, Al, about their latest achievement.\n   Label: Sports",
+      "estimated_tokens": 257,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-004",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-005",
+        "target-ag_news-tra-074",
+        "target-ag_news-tra-080",
+        "target-ag_news-tra-006"
+      ],
+      "legacy_scores": [
+        69.834,
+        46.564,
+        45.481,
+        34.889
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Stocks Seen Stymied by Oil, Earnings  NEW YORK (Reuters) - Record crude oil prices, a tidal wave  of quarterly earnings reports and anxiety ahead of the  presidential election may pin U.S. stocks down this week.\n   Label: Business\n2. Text: Consumer Prices Rise 0.2 in November Consumer prices rose by a mild 0.2 percent in November as costs for gasoline and food products calmed down after posting sharp increases the month before.\n   Label: Business\n3. Text: Pfizer: Celebrex Safe After News Report  NEW YORK/OTTAWA (Reuters) - Pfizer Inc. &lt;A HREF=\"http://www.investor.reuters.com/FullQuote.aspx?ticker=PFE.N target=/stocks/quickinfo/fullquote\"&gt;PFE.N&lt;/A&gt; said on  Thursday its arthritis drug Celebrex was safe after a report in\n   Label: Business\n4. Text: Dow falls on Wal-Mart update and rise in producer costs DISAPPOINTMENT over Wal-Marts third-quarter sales performance and news of a sharp rise in October producer prices sent shares in the United States on a downward path yesterday.\n   Label: Business",
+      "estimated_tokens": 310,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-ag_news-evo-005",
+      "dataset": "ag_news",
+      "selected_ids": [
+        "target-ag_news-tra-060",
+        "target-ag_news-tra-081",
+        "target-ag_news-tra-045",
+        "target-ag_news-tra-007"
+      ],
+      "legacy_scores": [
+        21.807,
+        18.831,
+        18.089,
+        17.753
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Stanford ties Arizona in poll Media splits on who #39;s favorite in &lt;b&gt;...&lt;/b&gt; The two teams that shared the Pac-10 women #39;s basketball title last season -- Stanford and Arizona -- are primed to share it again, according to the annual poll released at Pac-10 media \n   Label: Sports\n2. Text: Microsoft's Legal Cleanup Day Perhaps Microsoft was hoping for all eyes to be on the much-ballyhooed launch Tuesday of its \"Halo 2\" video game, but the company's efforts to clean up its lawsuit headaches can't be overshadowed by virtual gunslinging.  &lt;FONT face=\"verdana,MS San\n   Label: Sci/Tech\n3. Text: Four players shoot opening-round 66 SEMMES, Ala. -- Grace Park, looking to clinch second place in the Player of the Year race, birdied the final hole Thursday to gain a share of the lead after the first round of the Tournament of Champions.\n   Label: Sports\n4. Text: Napster Offers Music to Go This service leverages new Windows Media 10 technologies to enable Napster subscribers to download music to portable devices, a technology called Janus.\n   Label: Sci/Tech",
+      "estimated_tokens": 327,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-000",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-090",
+        "target-go_emotions-tra-051",
+        "target-go_emotions-tra-033",
+        "target-go_emotions-tra-077"
+      ],
+      "legacy_scores": [
+        14.539,
+        14.447,
+        14.268,
+        13.525
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Ironic, since cleaning your room is what [NAME] is always on about.\n   Label: neutral\n2. Text: If we're talking about the person in the middle, that's a man. [NAME].\n   Label: neutral\n3. Text: Lucky for me the yellow ones are my favourite\n   Label: love\n4. Text: Huge office fan and I agree. [NAME] and [NAME] are annoying.\n   Label: annoyance",
+      "estimated_tokens": 116,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-001",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-096",
+        "target-go_emotions-tra-023",
+        "target-go_emotions-tra-054",
+        "target-go_emotions-tra-082"
+      ],
+      "legacy_scores": [
+        6.91,
+        6.522,
+        6.301,
+        5.746
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Your username makes me think you would appreciate this joke of mine.\n   Label: amusement\n2. Text: Loathing Big Pharma has nothing to do with being anti-vax.\n   Label: disapproval\n3. Text: Honestly his post was a little sad. The fact that it got upvotes makes me want to avoid this sub over the summer.\n   Label: sadness\n4. Text: Don’t tempt me!\n   Label: disapproval",
+      "estimated_tokens": 123,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-002",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-020",
+        "target-go_emotions-tra-091",
+        "target-go_emotions-tra-076",
+        "target-go_emotions-tra-090"
+      ],
+      "legacy_scores": [
+        11.733,
+        11.392,
+        10.773,
+        10.412
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Politicians be like yo we cant raise minimum wage because then companies will just replace all their workers with robots...\n   Label: neutral\n2. Text: It looks like how [NAME] is introducing the comedians in \"Whose line is it anyway ?\"\n   Label: neutral\n3. Text: Nope, not a [NAME] fan at all.\n   Label: disapproval\n4. Text: Ironic, since cleaning your room is what [NAME] is always on about.\n   Label: neutral",
+      "estimated_tokens": 135,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-003",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-087",
+        "target-go_emotions-tra-084",
+        "target-go_emotions-tra-056",
+        "target-go_emotions-tra-026"
+      ],
+      "legacy_scores": [
+        17.567,
+        15.042,
+        11.348,
+        10.803
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Why so much green though lol\n   Label: amusement\n2. Text: Apparently, they couldn't believe a massive corporation (that they're loyal to) finally called them out.\n   Label: neutral\n3. Text: I enjoyed this nearly as much as I enjoy too many pints.\n   Label: joy\n4. Text: Tell him his Gospels lack integrity due to their anonymity 😭😭😭😭😭😭😭😭\n   Label: neutral",
+      "estimated_tokens": 120,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-004",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-025",
+        "target-go_emotions-tra-052",
+        "target-go_emotions-tra-064",
+        "target-go_emotions-tra-088"
+      ],
+      "legacy_scores": [
+        17.781,
+        15.818,
+        11.734,
+        11.673
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I’d say her knee is more done, ankle looks ok but I’m n doctor lol\n   Label: amusement\n2. Text: Still awesome. I skateboard, ride bikes, and hang out with my friends. Edit: I'm 40\n   Label: admiration\n3. Text: Op you're fine, anyone who's actually been in your situation would have reacted the same. This commentor is just trying to make you feel bad.\n   Label: caring\n4. Text: Please post any news you may find about her fate. This is so sad and so wrong. We need to know what happens to her.\n   Label: sadness",
+      "estimated_tokens": 165,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-go_emotions-evo-005",
+      "dataset": "go_emotions",
+      "selected_ids": [
+        "target-go_emotions-tra-007",
+        "target-go_emotions-tra-077",
+        "target-go_emotions-tra-051",
+        "target-go_emotions-tra-078"
+      ],
+      "legacy_scores": [
+        22.542,
+        20.954,
+        18.73,
+        16.025
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I’d go [NAME]. [NAME] gets raked on any mistake I throw personally\n   Label: neutral\n2. Text: Huge office fan and I agree. [NAME] and [NAME] are annoying.\n   Label: annoyance\n3. Text: If we're talking about the person in the middle, that's a man. [NAME].\n   Label: neutral\n4. Text: [NAME] and [NAME]? High five on the cheers tho\n   Label: curiosity",
+      "estimated_tokens": 118,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-000",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-068",
+        "target-banking77-tra-079",
+        "target-banking77-tra-027",
+        "target-banking77-tra-030"
+      ],
+      "legacy_scores": [
+        24.46,
+        17.0,
+        12.689,
+        12.639
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I did not make this card payment.\n   Label: card_payment_not_recognised\n2. Text: I think I want AUD and not GBP, can you help?\n   Label: exchange_via_app\n3. Text: I want to withdraw money, where can I go?\n   Label: atm_support\n4. Text: I think someone is using my card to make transactions I don't remember.\n   Label: compromised_card",
+      "estimated_tokens": 114,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-001",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-042",
+        "target-banking77-tra-014",
+        "target-banking77-tra-048",
+        "target-banking77-tra-013"
+      ],
+      "legacy_scores": [
+        18.62,
+        9.028,
+        8.412,
+        7.458
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I need it delivered on a certain date.\n   Label: card_delivery_estimate\n2. Text: Can I have it add money at certain time intervals when I travel?\n   Label: automatic_top_up\n3. Text: The app reverted my action when I topped up.\n   Label: top_up_reverted\n4. Text: When I try and to buy something using my card it keeps getting declined.\n   Label: declined_transfer",
+      "estimated_tokens": 122,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-002",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-031",
+        "target-banking77-tra-035",
+        "target-banking77-tra-029",
+        "target-banking77-tra-024"
+      ],
+      "legacy_scores": [
+        19.356,
+        18.868,
+        11.483,
+        11.024
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: How do I pay by check?\n   Label: top_up_by_cash_or_cheque\n2. Text: I would like to not have to do the identity verification.\n   Label: why_verify_identity\n3. Text: I need AUD not GBP, how do I change it?\n   Label: exchange_via_app\n4. Text: I am having trouble verifying my identity.\n   Label: unable_to_verify_identity",
+      "estimated_tokens": 109,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-003",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-053",
+        "target-banking77-tra-058",
+        "target-banking77-tra-039",
+        "target-banking77-tra-044"
+      ],
+      "legacy_scores": [
+        30.332,
+        18.422,
+        17.334,
+        15.233
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I'm trying to figure out the current exchange rate.\n   Label: exchange_rate\n2. Text: The exchange rate for my withdrawal isn't correct and doesn't match the actual exchange rate.\n   Label: wrong_exchange_rate_for_cash_withdrawal\n3. Text: What are the fees for top ups?\n   Label: top_up_by_card_charge\n4. Text: Why is the exchange rate wrong for my international withdrawal?\n   Label: wrong_exchange_rate_for_cash_withdrawal",
+      "estimated_tokens": 139,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-004",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-036",
+        "target-banking77-tra-072",
+        "target-banking77-tra-097",
+        "target-banking77-tra-059"
+      ],
+      "legacy_scores": [
+        18.606,
+        14.91,
+        13.557,
+        11.413
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: How do I top up? Can I use my apple watch?\n   Label: apple_pay_or_google_pay\n2. Text: What are the charges for US cards with top up.\n   Label: top_up_by_card_charge\n3. Text: How can I tell what the limit is to top-ups?\n   Label: top_up_limits\n4. Text: How can I order virtual cards?\n   Label: getting_virtual_card",
+      "estimated_tokens": 107,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-banking77-evo-005",
+      "dataset": "banking77",
+      "selected_ids": [
+        "target-banking77-tra-008",
+        "target-banking77-tra-067",
+        "target-banking77-tra-005",
+        "target-banking77-tra-032"
+      ],
+      "legacy_scores": [
+        13.097,
+        12.011,
+        11.475,
+        11.275
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I see a charge on my account that I don't recall making. I feel like my account may have been compromised.\n   Label: card_payment_not_recognised\n2. Text: Are cheques accepted to my account? Mine didn't seem to work.\n   Label: balance_not_updated_after_cheque_or_cash_deposit\n3. Text: What do I need to do to transfer money into my account?\n   Label: transfer_into_account\n4. Text: How do I deposit cash into my account?\n   Label: top_up_by_cash_or_cheque",
+      "estimated_tokens": 148,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-000",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-065",
+        "target-financial_phrasebank-tra-014",
+        "target-financial_phrasebank-tra-028",
+        "target-financial_phrasebank-tra-051"
+      ],
+      "legacy_scores": [
+        54.224,
+        36.131,
+        34.103,
+        30.673
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Tectia Corporation HEL : TEC1V , a provider of real-time security solutions , today announced that it has appointed LAN2LAN , a provider of IT services in the UK , to distribute its data security and manage file transfer software .\n   Label: positive\n2. Text: Mika Stahlberg , VP F-Secure Labs , said , `` We are excited and proud that F-Secure has been recognized by AV-Comparatives as the Product of the Year .\n   Label: positive\n3. Text: FinancialWire tm is not a press release service , and receives no compensation for its news , opinions or distributions .\n   Label: neutral\n4. Text: The acquired plant has an annual capacity of some 300,000 tonnes and most of its production is sold to domestic customers .\n   Label: neutral",
+      "estimated_tokens": 227,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-001",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-066",
+        "target-financial_phrasebank-tra-039",
+        "target-financial_phrasebank-tra-073",
+        "target-financial_phrasebank-tra-068"
+      ],
+      "legacy_scores": [
+        25.758,
+        17.793,
+        17.661,
+        15.1
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: The services also give the supplier opportunity to key-in invoices , receive orders electronically , to send order confirmations and to upload and create electronic catalogues .\n   Label: positive\n2. Text: Last year , Lemminkainen completed the Kouvola K-supermarket contract .\n   Label: positive\n3. Text: Ramirent s Danish subsidiary Ramirent A-S has today signed an agreement to acquire the business assets of the machinery rental company Jydsk Materiel Udlejning located in West Jutland .\n   Label: positive\n4. Text: `` The margarine business has been put into good shape in the last two years , making it a natural addition to Bunge , which is looking to leverage its position in the Central and Northern European markets , '' Raisio CEO Matti Rihko said in a statement .\n   Label: positive",
+      "estimated_tokens": 245,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-002",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-060",
+        "target-financial_phrasebank-tra-002",
+        "target-financial_phrasebank-tra-036",
+        "target-financial_phrasebank-tra-079"
+      ],
+      "legacy_scores": [
+        73.533,
+        22.786,
+        20.786,
+        18.709
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Earnings per share ( EPS ) amounted to EUR0 .98 , up from the loss of EUR0 .02 .\n   Label: positive\n2. Text: Loss for the period totalled EUR 15.6 mn compared to a profit of EUR 6.3 mn in 2008 .\n   Label: negative\n3. Text: In 2009 , Fiskars ' cash flow from operating activities amounted to EUR121m , up from EUR97m in the previous year .\n   Label: positive\n4. Text: Finnish dental care group Oral Hammaslaakarit Oyj posted a total net profit of 849,000 euro $ 1.1 mln in the first nine months of 2006 versus a net loss of 331,000 euro $ 421,000 in the same period of 2005 .\n   Label: positive",
+      "estimated_tokens": 188,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-003",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-065",
+        "target-financial_phrasebank-tra-094",
+        "target-financial_phrasebank-tra-009",
+        "target-financial_phrasebank-tra-028"
+      ],
+      "legacy_scores": [
+        46.766,
+        45.315,
+        35.762,
+        28.337
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Tectia Corporation HEL : TEC1V , a provider of real-time security solutions , today announced that it has appointed LAN2LAN , a provider of IT services in the UK , to distribute its data security and manage file transfer software .\n   Label: positive\n2. Text: `` We continued actively to focus R&D and to position our offering away from point solutions towards dynamic end-to-end solutions , '' Ervio stated .\n   Label: positive\n3. Text: The Basware Connectivity services allow companies to handle purchase to pay processes online and make their internal processes more efficient , '' said CEO Ilkka Sihvo , Basware Corporation .\n   Label: positive\n4. Text: FinancialWire tm is not a press release service , and receives no compensation for its news , opinions or distributions .\n   Label: neutral",
+      "estimated_tokens": 246,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-004",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-002",
+        "target-financial_phrasebank-tra-036",
+        "target-financial_phrasebank-tra-055",
+        "target-financial_phrasebank-tra-097"
+      ],
+      "legacy_scores": [
+        36.614,
+        36.575,
+        32.876,
+        27.114
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Loss for the period totalled EUR 15.6 mn compared to a profit of EUR 6.3 mn in 2008 .\n   Label: negative\n2. Text: In 2009 , Fiskars ' cash flow from operating activities amounted to EUR121m , up from EUR97m in the previous year .\n   Label: positive\n3. Text: 1 February 2011 - Finnish textile and clothing company Marimekko Oyj HEL : MMO1V said today its preliminary operating profit grew to EUR8 .2 m in 2010 from EUR6 .3 m in 2009 .\n   Label: positive\n4. Text: Finnish aluminium products manufacturer Nordic Aluminium Plc ( OMX Helsinki : NOA1V ) reported on Monday ( 18 August ) an operating profit of EUR7 .9 m on net sales of EUR55 .2 m for the period January-June 2008 .\n   Label: neutral",
+      "estimated_tokens": 216,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-financial_phrasebank-evo-005",
+      "dataset": "financial_phrasebank",
+      "selected_ids": [
+        "target-financial_phrasebank-tra-052",
+        "target-financial_phrasebank-tra-031",
+        "target-financial_phrasebank-tra-010",
+        "target-financial_phrasebank-tra-069"
+      ],
+      "legacy_scores": [
+        36.557,
+        27.371,
+        21.579,
+        21.018
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: By cutting the number of plants , the group will trim fixed costs .\n   Label: positive\n2. Text: The production capacity can be tripled without any major additional investments , the company said .\n   Label: positive\n3. Text: According to the company , in addition to normal seasonal fluctuation the market situation has weakened during autumn 2008 .\n   Label: negative\n4. Text: Nokia will certainly disagree with Qualcomm 's views on the patent situation .\n   Label: negative",
+      "estimated_tokens": 155,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-000",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-067",
+        "target-tweeteval_hate-tra-064",
+        "target-tweeteval_hate-tra-065",
+        "target-tweeteval_hate-tra-083"
+      ],
+      "legacy_scores": [
+        15.949,
+        14.644,
+        14.394,
+        14.211
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: @user Nigga ! That's what I'm saying . This white dude really raped and nearly killed a bitch and got probation…\n   Label: non-hate\n2. Text: @user bitch we are getting this okay\n   Label: non-hate\n3. Text: Calling me a \"bitch\" and a \"ratchet ass whore\" out of the window as you drive by, is honestly so ridiculous. Please grow up.\n   Label: non-hate\n4. Text: @user Is even more funny when u say it loud and when u cursing like bitch bitchy Bitch ahhh Bitch lmao\n   Label: non-hate",
+      "estimated_tokens": 156,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-001",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-040",
+        "target-tweeteval_hate-tra-049",
+        "target-tweeteval_hate-tra-092",
+        "target-tweeteval_hate-tra-057"
+      ],
+      "legacy_scores": [
+        29.294,
+        24.328,
+        24.179,
+        20.077
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Bitch I ain't got no hoes, why do you think I have to settle and hangout w you on my days off?!?!\n   Label: hate\n2. Text: Love it when people try to talk to me and I don't realise what a bitchy moody cunt I am that doesny stop ranting like\n   Label: non-hate\n3. Text: I love when needy bitches block me so I don't have to.     Like hello cunt I have a life\n   Label: hate\n4. Text: \"In the end, according to United States LAW, 8 U.S. Code 1325 - Improper entry by alienthey ARE considered \"\"illegal aliens\"\". YOU don't get to change our laws or vernacular because it hurts YOUR feelings. You don't know @user\n   Label: non-hate",
+      "estimated_tokens": 197,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-002",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-013",
+        "target-tweeteval_hate-tra-024",
+        "target-tweeteval_hate-tra-086",
+        "target-tweeteval_hate-tra-051"
+      ],
+      "legacy_scores": [
+        24.551,
+        24.19,
+        22.599,
+        22.057
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: @user @user If he's being a little bitch then he needs to be treated like one. He's an absolute cunt.\n   Label: non-hate\n2. Text: Fuck fuck ffuck shit piss ass faggot fucking fuck bitch cunt suck my dick fucking fuck\n   Label: hate\n3. Text: The next person to call me a fat bitch or a fat cunt is getting their fucking teeth knocked down their throat .. I am not the one ‼️😊\n   Label: non-hate\n4. Text: Fucking cunt ass bitches!\n   Label: hate",
+      "estimated_tokens": 144,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-003",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-022",
+        "target-tweeteval_hate-tra-038",
+        "target-tweeteval_hate-tra-052",
+        "target-tweeteval_hate-tra-051"
+      ],
+      "legacy_scores": [
+        22.482,
+        21.869,
+        20.462,
+        19.657
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Ok bitch nigga. You don't even watch basketball! Stfu. Who was the laker coach this year? Bet yo hoe ass look it up…\n   Label: non-hate\n2. Text: toe up ass hoe stop worrying bout me and get them roaches out yo baby bed punk bitch🗣️you wan me clean yo house for you??\n   Label: non-hate\n3. Text: These niggas fuck 12 bitches, but call you a whore for liking another niggas post\n   Label: hate\n4. Text: Fucking cunt ass bitches!\n   Label: hate",
+      "estimated_tokens": 144,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-004",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-067",
+        "target-tweeteval_hate-tra-086",
+        "target-tweeteval_hate-tra-092",
+        "target-tweeteval_hate-tra-044"
+      ],
+      "legacy_scores": [
+        22.436,
+        21.169,
+        20.536,
+        20.465
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: @user Nigga ! That's what I'm saying . This white dude really raped and nearly killed a bitch and got probation…\n   Label: non-hate\n2. Text: The next person to call me a fat bitch or a fat cunt is getting their fucking teeth knocked down their throat .. I am not the one ‼️😊\n   Label: non-hate\n3. Text: I love when needy bitches block me so I don't have to.     Like hello cunt I have a life\n   Label: hate\n4. Text: When is enough. When is congress going to get rid of this asshole Trump. This son of a bitch is bad news\n   Label: non-hate",
+      "estimated_tokens": 171,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-tweeteval_hate-evo-005",
+      "dataset": "tweeteval_hate",
+      "selected_ids": [
+        "target-tweeteval_hate-tra-003",
+        "target-tweeteval_hate-tra-044",
+        "target-tweeteval_hate-tra-060",
+        "target-tweeteval_hate-tra-077"
+      ],
+      "legacy_scores": [
+        21.74,
+        21.011,
+        20.245,
+        19.785
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: How are you gonna yell through the whole house cause you heard someone rolling over and the bed creaked. Bitch what?\n   Label: non-hate\n2. Text: When is enough. When is congress going to get rid of this asshole Trump. This son of a bitch is bad news\n   Label: non-hate\n3. Text: my manager just asked me why i seem so depressed like bitch i been this way my whole life\n   Label: non-hate\n4. Text: Miami was my whole life a bitch will.be back next month real live lol\n   Label: non-hate",
+      "estimated_tokens": 157,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-000",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-062",
+        "target-scitail-tra-078",
+        "target-scitail-tra-045",
+        "target-scitail-tra-061"
+      ],
+      "legacy_scores": [
+        134.88,
+        39.595,
+        39.251,
+        23.074
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: Since metal conducting wires have an almost fixed electrical resistance, some power will be wasted as heat in the wires. Hypothesis: In relation to electrical current, a narrow wire will have more resistance than a wide wire.\n   Label: neutral\n2. Text: Premise: Rubber is a good insulator, and that's why rubber is used to cover wires in an electric cord. Hypothesis: Electrical wires are usually covered with plastic or rubber to insulate the electrical wire.\n   Label: entailment\n3. Text: Premise: The rubber or plastic cover is usually in different colors, but inside, the wire itself is golden. Hypothesis: Electrical wires are usually covered with plastic or rubber to insulate the electrical wire.\n   Label: neutral\n4. Text: Premise: Mychorrizal Fungi is a beneficial fungus that forms a relationship with the plants' root system. Hypothesis: A(n) beneficial relationship exists when a certain type of tree’s roots need a fungus present in order to grow normally.\n   Label: entailment",
+      "estimated_tokens": 304,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-001",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-093",
+        "target-scitail-tra-075",
+        "target-scitail-tra-063",
+        "target-scitail-tra-008"
+      ],
+      "legacy_scores": [
+        155.813,
+        24.211,
+        21.817,
+        14.386
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: Jet stream (atmosphere) Jet stream is a band of fast-moving air currents that occur at high altitudes. Hypothesis: Jet streams are fast moving rivers of air that are going in opposite directions called.\n   Label: entailment\n2. Text: Premise: A front is the boundary between two masses of moving air with different temperatures and humidity. Hypothesis: In weather terms, the boundary between two air masses is called front.\n   Label: entailment\n3. Text: Premise: Fronts are boundaries between air masses of different             temperatures. Hypothesis: In weather terms, the boundary between two air masses is called front.\n   Label: entailment\n4. Text: Premise: Reversible reactions are symbolized in chemical equations by a double-headed arrow, but the standard remains to call the materials on the left the reactants and the materials on the right the products. Hypothesis: Reversible reactions are indicated by opposite-headed kin\n   Label: entailment",
+      "estimated_tokens": 294,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-002",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-096",
+        "target-scitail-tra-053",
+        "target-scitail-tra-012",
+        "target-scitail-tra-079"
+      ],
+      "legacy_scores": [
+        17.811,
+        14.793,
+        14.302,
+        14.072
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: The layers are parallel to each other because they were formed by sediments falling to the bottom of the seas in horizontal layers (see above), but when the continents crashed together at a convergent boundary, the rocks and sediment under the sea were squished and folde\n   Label: entailment\n2. Text: Premise: Its speed in any given medium depends on its wavelength and the properties of that medium. Hypothesis: The speed of sound depends on medium.\n   Label: entailment\n3. Text: Premise: I may not be as personally involved in the campers lives but it takes each one of us to do our part, to fill our niche that we have been called to. Hypothesis: Each species has a particular way of making a living, which is called its niche.\n   Label: neutral\n4. Text: Premise: Left of the gut two developing embryos can be seen. Hypothesis: Invertebrates (and higher animals) can also be placed in one of two groups based on how they develop as embryos.\n   Label: neutral",
+      "estimated_tokens": 296,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-003",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-010",
+        "target-scitail-tra-087",
+        "target-scitail-tra-047",
+        "target-scitail-tra-074"
+      ],
+      "legacy_scores": [
+        159.132,
+        24.492,
+        21.22,
+        20.159
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: The long ears of rabbits are most likely an adaptation for detecting predators. Hypothesis: A fewer predators is most likely to cause the number of rabbits living in an area to increase.\n   Label: neutral\n2. Text: Premise: Ocean acidification is a lowered pH of ocean waters caused by increased carbon dioxide emissions into the atmosphere, which results in more CO2 dissolving into the ocean. Hypothesis: Ocean acidification occurs when excess carbon dioxide in the atmosphere causes the ocean\n   Label: entailment\n3. Text: Premise: That date will offer every location on earth, except the north and south poles approximately 12 hours of daylight and 12 hours without it. Hypothesis: The number of daylight hours each day would be greatest during the summer near the north pole.\n   Label: neutral\n4. Text: Premise: The sun is the ultimate source of energy in most ecosystems and for almost all living things. Hypothesis: Most of the energy used by living things comes either directly or indirectly from the sun.\n   Label: entailment",
+      "estimated_tokens": 317,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-004",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-010",
+        "target-scitail-tra-090",
+        "target-scitail-tra-014",
+        "target-scitail-tra-052"
+      ],
+      "legacy_scores": [
+        23.786,
+        22.656,
+        16.74,
+        13.134
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: The long ears of rabbits are most likely an adaptation for detecting predators. Hypothesis: A fewer predators is most likely to cause the number of rabbits living in an area to increase.\n   Label: neutral\n2. Text: Premise: Animals stay at the shelter depending on space. Hypothesis: Many animals depend on plants for shelter.\n   Label: neutral\n3. Text: Premise: As indicated earlier, some of these substances are beneficial nutrients that help living things grow. Hypothesis: Using nutrients and growing are common to all living things.\n   Label: neutral\n4. Text: Premise: The laboratory uses a combination of genetic manipulations, molecular  biology, and animals studies to identify the function of these two viral gene products and to identify other viral genes which regulate cell tropism. Hypothesis: A viral vector is the name for a tool \n   Label: neutral",
+      "estimated_tokens": 267,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-scitail-evo-005",
+      "dataset": "scitail",
+      "selected_ids": [
+        "target-scitail-tra-015",
+        "target-scitail-tra-017",
+        "target-scitail-tra-024",
+        "target-scitail-tra-071"
+      ],
+      "legacy_scores": [
+        23.719,
+        21.132,
+        20.095,
+        18.966
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Premise: This allows more flexibility to reclassify objects after the fact. Hypothesis: The flexibility of an object allows it to bend.\n   Label: neutral\n2. Text: Premise: Its flexibility allows us to bend and twist our torsos and absorb the impact of daily living. Hypothesis: The flexibility of an object allows it to bend.\n   Label: entailment\n3. Text: Premise: Bi-concave lens, 90mm long; Hypothesis: A concave lens is thicker at the edges than it is in the middle.\n   Label: neutral\n4. Text: Premise: Define convex lens, concave lens and focal length. Hypothesis: A concave lens is thicker at the edges than it is in the middle.\n   Label: neutral",
+      "estimated_tokens": 204,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-000",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-099",
+        "target-amazon5-tra-010",
+        "target-amazon5-tra-059",
+        "target-amazon5-tra-075"
+      ],
+      "legacy_scores": [
+        31.876,
+        19.971,
+        15.7,
+        14.641
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Great looking but the fabric is stiff and somewhat harsh feeling to lay on.\n   Label: 4_star\n2. Text: Works but is very low quality looking.\n   Label: 3_star\n3. Text: This is an amazing product! It smells amazing, plus... i got the smallest one, and it has lasted me about 4 months so far!\n   Label: 5_star\n4. Text: Great style and pattern but Material is cheap and looks it.\n   Label: 2_star",
+      "estimated_tokens": 131,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-001",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-008",
+        "target-amazon5-tra-023",
+        "target-amazon5-tra-063",
+        "target-amazon5-tra-056"
+      ],
+      "legacy_scores": [
+        25.496,
+        23.922,
+        23.662,
+        21.503
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Good quality but runs very small. I’m usually a medium or large, purchase an xl for comfort and it barely fits. The quality of the shirt is nice though.\n   Label: 4_star\n2. Text: I am returning. Very flimsy, could not get top to stay on because the design, shelves did not stay in one place. Would not recommend this.\n   Label: 1_star\n3. Text: I like these headphones but wish the cord was longer. My niece uses them with her phone just fine, but when we plug into her computer she has a real limited range of movement. Really cute design though and good sound quality .\n   Label: 4_star\n4. Text: Right out of the plastic several of these were dirty. Won’t be reordering.\n   Label: 2_star",
+      "estimated_tokens": 214,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-002",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-089",
+        "target-amazon5-tra-052",
+        "target-amazon5-tra-037",
+        "target-amazon5-tra-057"
+      ],
+      "legacy_scores": [
+        46.193,
+        42.712,
+        39.867,
+        35.488
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: This item appears to be the same as one I purchased from a local hardware store a year or so ago, but it is not finished or burnished to the quality of the one I previously purchased. As such it looks dull, but not exceedingly so. It is close enough to be acceptable.\n   Label: 3_star\n2. Text: I purchased this in February and today for the second time I went to charge the pack and it won’t charge.\n   Label: 2_star\n3. Text: I use these cartridges all the time, but this is my first time to order them from Amazon (I had a gift card on Amazon that needed to be used). The box which, actually, was shipped from Office Depot was damaged when it arrived; however, the cartridges appear not to be damaged. I'l\n   Label: 3_star\n4. Text: Purchases this for my husband and after 3 months it just stopped working will no longer turn on. Being trying to contact support for this item since it has 1 year warranty but it just seems impossible to heb ahold of someone for a replacement.\n   Label: 1_star",
+      "estimated_tokens": 302,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-003",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-069",
+        "target-amazon5-tra-050",
+        "target-amazon5-tra-043",
+        "target-amazon5-tra-042"
+      ],
+      "legacy_scores": [
+        34.483,
+        30.779,
+        24.636,
+        21.893
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: I like the design of this case and the little kickstand is very handy. Unfortunately the first case that I bought broke within the year, and the replacement case broke within 3 months. Not sure if I should buy third one.\n   Label: 3_star\n2. Text: It works okay for listening to music with headphones but never works when I'm trying to use it for a call. Just splurge on the real product from Apple.\n   Label: 3_star\n3. Text: Decent quality, but my thighs are a bit too big for them. The left sock seemed somehow smaller? I tried switching the socks to see if it was just my legs, but that definitely wasn't the case.\n   Label: 3_star\n4. Text: I would say these are \"ok\". First off, the color is not as metallic as pictured. They are CERTAINLY not \"hand painted\". They have a feel of like outdoor cushions which is not what I was going for, for my living room indoors. However, the blues are accurate which I needed to match\n   Label: 3_star",
+      "estimated_tokens": 287,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-004",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-011",
+        "target-amazon5-tra-012",
+        "target-amazon5-tra-044",
+        "target-amazon5-tra-001"
+      ],
+      "legacy_scores": [
+        39.77,
+        39.628,
+        38.766,
+        34.825
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: The book was damaged. There was a deep scratch on the comer and wat looks like sticker damage. This was supose to be a gift and now I can't git it to my niece\n   Label: 1_star\n2. Text: Arrived quickly and in sturdy package. The palm rest is perfect and was a breeze to install. The touchpad was easy as well but honestly it is a little too thick for those who use it exclusively. All together it is a solid product.\n   Label: 4_star\n3. Text: Went through the entire bottle and didn't see any different in energy or appetite support. The only saving grace was that it didn't give me the jitters like some other pills do.\n   Label: 2_star\n4. Text: I really love this product. I love how big it is compare to others diaper changing pads. I love the extra pockets and on top of that you get a free insulated bottle bag. All of that for an amazing price.\n   Label: 5_star",
+      "estimated_tokens": 266,
+      "parity_exact": true
+    },
+    {
+      "example_id": "target-amazon5-evo-005",
+      "dataset": "amazon5",
+      "selected_ids": [
+        "target-amazon5-tra-025",
+        "target-amazon5-tra-020",
+        "target-amazon5-tra-076",
+        "target-amazon5-tra-077"
+      ],
+      "legacy_scores": [
+        29.499,
+        25.833,
+        24.981,
+        23.949
+      ],
+      "prompt_block": "\nReference labeled examples (from training memory):\n1. Text: Exactly what I was looking for. Nice height adjustable easel. That said the directions were in Chinese, but I was able to follow the pictures. Please look at the picture I had to clamp the bottom tray just touching it will cause it to fold. The clamp solved the problem but any ch\n   Label: 4_star\n2. Text: the packaging was so bad the box fell apart and crushed other smaller packages\n   Label: 1_star\n3. Text: Took forever to arrive. Once it did... was in packaging from the Wish app. And mangled at that.\n   Label: 2_star\n4. Text: Only a couple weeks after mounting using the included adhesive, the mount gave out and dropped my Rift ruining the display. The included adhesive is not strong enough, and while I planned to mount using the included screws in the near future, I figured the adhesive would hold unt\n   Label: 1_star",
+      "estimated_tokens": 256,
+      "parity_exact": true
+    }
+  ]
+}

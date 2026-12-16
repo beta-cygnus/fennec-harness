@@ -26,6 +26,20 @@ from fennec_harness.harness import AgentHarness
 from fennec_harness.http_api import create_app_server
 from fennec_harness.providers import build_provider, list_providers
 from fennec_harness.research_poller import poll_research_sources
+from fennec_harness.retrieval import (
+    DEFAULT_PINNED_MODEL_ID,
+    DEFAULT_PINNED_REVISION,
+    ExactNumpyVectorIndex,
+    LocalONNXEmbeddingEncoder,
+    ModularRetrievalPipeline,
+    RETRIEVAL_PROFILES,
+    VersionedIndexStore,
+)
+from fennec_harness.retrieval.benchmark import (
+    load_public_evolve_and_train,
+    run_phase1_lexical_sweep,
+    run_phase2_dense_hybrid_benchmark,
+)
 from fennec_harness.rsi import EvolutionCoordinator
 from fennec_harness.scheduler_core import build_checkpoint, run_wake_cycle
 from fennec_harness.scorecard import publish_scorecard
@@ -101,6 +115,26 @@ def cmd_doctor(args: argparse.Namespace) -> int:
     except Exception:
         git_head = "no_commits_yet"
 
+    ret_cfg = cfg.get("retrieval", {})
+    idx_store = VersionedIndexStore(root / str(ret_cfg.get("index_store_dir", "state/retrieval_indexes")))
+    dense_cfg = ret_cfg.get("local_dense_encoder", {})
+    dense_enc = LocalONNXEmbeddingEncoder(
+        model_dir=root / "models" / "bge-small-en-v1.5",
+        model_id=str(dense_cfg.get("model_id", DEFAULT_PINNED_MODEL_ID)),
+        model_revision=str(dense_cfg.get("model_revision", DEFAULT_PINNED_REVISION)),
+    )
+    dense_avail, dense_reason = dense_enc.is_available()
+    role_verification = {
+        rname: {
+            "owned_by": rval.get("owned_by", "unknown"),
+            "requested_model_id": rval.get("requested_model_id", rval.get("model_id")),
+            "verified_model_id": rval.get("verified_model_id"),
+            "verification_status": rval.get("verification_status", "untracked"),
+        }
+        for rname, rval in cfg.get("roles", {}).items()
+        if isinstance(rval, dict)
+    }
+
     report = {
         "status": "ok" if (integrity["ok"] and disjoint_ok) else "degraded",
         "timestamp_utc": utc_now_iso(),
@@ -119,6 +153,16 @@ def cmd_doctor(args: argparse.Namespace) -> int:
         "env_credentials_presence": env_keys,
         "budget_summary": budget.remaining_summary(),
         "roles_recorded": cfg["roles"],
+        "role_verification_summary": role_verification,
+        "retrieval_status": {
+            "configured_active_profile": ret_cfg.get("active_profile", "legacy_bm25_char4"),
+            "fallback_profile": ret_cfg.get("fallback_profile", "lexical_optimized"),
+            "low_memory_mode": bool(ret_cfg.get("low_memory_mode", False)),
+            "remote_embeddings_enabled": bool(ret_cfg.get("remote_embeddings", {}).get("enabled", False)),
+            "local_dense_available": dense_avail,
+            "local_dense_reason": dense_reason,
+            "champion_state": idx_store.load_champion_state(),
+        },
     }
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0 if report["status"] == "ok" else 1
@@ -379,6 +423,174 @@ def cmd_list_models(args: argparse.Namespace) -> int:
     return 0
 
 
+def _build_retrieval_pipeline_for_cli(
+    root: Path,
+    cfg: Dict[str, Any],
+    profile_name: Optional[str] = None,
+    profile_overrides: Optional[Dict[str, Any]] = None,
+) -> tuple[ModularRetrievalPipeline, VersionedIndexStore]:
+    ret_cfg = cfg.get("retrieval", {})
+    idx_store = VersionedIndexStore(root / str(ret_cfg.get("index_store_dir", "state/retrieval_indexes")))
+    champ = idx_store.load_champion_state()
+    if profile_name is None:
+        if champ and isinstance(champ.get("active"), dict) and champ["active"].get("profile_name") in RETRIEVAL_PROFILES:
+            profile_name = str(champ["active"]["profile_name"])
+        else:
+            profile_name = str(ret_cfg.get("active_profile", "legacy_bm25_char4"))
+
+    train, _ = load_public_evolve_and_train(root)
+    dense_cfg = ret_cfg.get("local_dense_encoder", {})
+    res_lim = ret_cfg.get("resource_limits", {})
+    encoder = LocalONNXEmbeddingEncoder(
+        model_dir=root / "models" / "bge-small-en-v1.5",
+        model_id=str(dense_cfg.get("model_id", DEFAULT_PINNED_MODEL_ID)),
+        model_revision=str(dense_cfg.get("model_revision", DEFAULT_PINNED_REVISION)),
+        dimensions=int(dense_cfg.get("dimensions", 384)),
+        pooling=str(dense_cfg.get("pooling", "cls")),
+        normalize_embeddings=bool(dense_cfg.get("normalize_embeddings", True)),
+        max_cpu_threads=int(res_lim.get("max_cpu_threads", 4)),
+    )
+    metric = str(dense_cfg.get("similarity_metric", "cosine"))
+    pipe = ModularRetrievalPipeline(
+        train,
+        profile_name=profile_name,
+        profile_overrides=profile_overrides,
+        fallback_profile_name=str(ret_cfg.get("fallback_profile", "lexical_optimized")),
+        index_store=idx_store,
+        encoder=encoder,
+        vector_index_factory=lambda _c: ExactNumpyVectorIndex(idx_store, metric=metric),
+        resource_limits=res_lim,
+        low_memory_mode=bool(ret_cfg.get("low_memory_mode", False)),
+    )
+    return pipe, idx_store
+
+
+def cmd_retrieval(args: argparse.Namespace) -> int:
+    root = _project_root(args.project_root)
+    cfg, _, _ = load_effective_config(root, preset=args.preset)
+    action = args.retrieval_action
+    idx_store = VersionedIndexStore(root / str(cfg.get("retrieval", {}).get("index_store_dir", "state/retrieval_indexes")))
+
+    if action == "build":
+        pipe, _ = _build_retrieval_pipeline_for_cli(root, cfg, profile_name=args.profile)
+        rep = pipe.build_indexes(dataset=args.dataset)
+        pipe.unload_heavy_resources()
+        print(json.dumps(rep, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "query":
+        pipe, _ = _build_retrieval_pipeline_for_cli(root, cfg, profile_name=args.profile)
+        h_cfg: Dict[str, Any] = {"top_k": int(args.top_k)}
+        res = pipe.retrieve_with_result({"dataset": args.dataset, "text": args.text, "example_id": "cli-query"}, h_cfg)
+        pipe.unload_heavy_resources()
+        out = {
+            "profile_name": res.profile_name,
+            "degraded": res.degraded,
+            "fallback_reason": res.fallback_reason,
+            "fallback_profile": res.fallback_profile,
+            "selected_ids": list(res.rendered.selected_ids),
+            "selected_labels": list(res.rendered.selected_labels),
+            "estimated_tokens": res.rendered.estimated_tokens,
+            "abstained": res.rendered.abstained,
+            "route": {
+                "selected_channels": list(res.route.selected_channels),
+                "channel_weights": dict(res.route.channel_weights),
+                "signals": dict(res.route.signals),
+            },
+            "stage_timings_ms": res.stage_timings_ms,
+            "index_versions": res.index_versions,
+            "prompt_block": res.rendered.prompt_block,
+        }
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "benchmark":
+        out: Dict[str, Any] = {}
+        if args.phase in {"phase1", "all"}:
+            p1 = run_phase1_lexical_sweep(root)
+            out["phase1"] = {
+                "legacy_parity_counts": p1["legacy_parity_counts"],
+                "frozen_lexical_champion_id": p1["frozen_lexical_champion_id"],
+                "scorecard": "experiments/scorecards/lexical_retrieval_scorecard.md",
+            }
+        if args.phase in {"phase2", "all"}:
+            p2 = run_phase2_dense_hybrid_benchmark(root)
+            out["phase2"] = {
+                "best_phase2_candidate_id": p2["best_phase2_candidate_id"],
+                "peak_process_ram_mb": p2["dense_model"]["peak_process_ram_mb"],
+                "scorecard": "experiments/scorecards/phase2_dense_hybrid_scorecard.md",
+            }
+        print(json.dumps(out, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "swap":
+        if args.profile not in RETRIEVAL_PROFILES:
+            raise SystemExit(f"Unknown retrieval profile {args.profile!r}. Available: {sorted(RETRIEVAL_PROFILES.keys())}")
+        overrides: Dict[str, Any] = {}
+        if args.fuser:
+            overrides["fuser"] = args.fuser
+        if args.reranker:
+            overrides["reranker"] = args.reranker
+        if args.selector:
+            overrides["selector"] = args.selector
+        saved = idx_store.save_champion_state(
+            {
+                "phase": "operator_swap",
+                "profile_name": args.profile,
+                "profile_overrides": overrides,
+                "harness_overrides": {},
+                "swapped_utc": utc_now_iso(),
+            }
+        )
+        print(json.dumps({"status": "swapped", "champion_state": saved}, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "disable":
+        ch = args.channel
+        if ch == "remote_embeddings":
+            print(json.dumps({"status": "already_disabled", "channel": ch, "policy": "remote_embeddings disabled by default"}, indent=2))
+            return 0
+        if ch == "dense_vector":
+            target = "lexical_optimized"
+        elif ch == "char_ngram":
+            target = "lexical_word_only"
+        elif ch == "word_bm25":
+            target = "lexical_char_only"
+        else:
+            raise SystemExit(f"Unsupported channel to disable: {ch!r}")
+        saved = idx_store.save_champion_state(
+            {
+                "phase": f"channel_disabled:{ch}",
+                "profile_name": target,
+                "profile_overrides": {},
+                "harness_overrides": {},
+                "disabled_channel": ch,
+                "swapped_utc": utc_now_iso(),
+            }
+        )
+        print(json.dumps({"status": "channel_disabled", "disabled_channel": ch, "active_profile": target, "champion_state": saved}, indent=2, ensure_ascii=False))
+        return 0
+
+    if action == "rollback":
+        if args.scope == "champion":
+            rolled = idx_store.rollback_champion_state()
+            if not rolled:
+                print(json.dumps({"status": "noop", "message": "No previous retrieval champion to roll back to."}, indent=2))
+                return 1
+            print(json.dumps({"status": "rolled_back_champion", "champion_state": rolled}, indent=2, ensure_ascii=False))
+            return 0
+        if not args.dataset:
+            raise SystemExit("--dataset is required when --scope index is specified.")
+        rolled_idx = idx_store.rollback_generation(f"{args.dataset}:train_memory", args.channel)
+        if not rolled_idx:
+            print(json.dumps({"status": "noop", "message": f"No previous index generation for {args.dataset}/{args.channel}."}, indent=2))
+            return 1
+        print(json.dumps({"status": "rolled_back_index", "pointer": rolled_idx}, indent=2, ensure_ascii=False))
+        return 0
+
+    raise SystemExit(f"Unknown retrieval action: {action!r}")
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     root = _project_root(args.project_root)
     srv = create_app_server(root, host=args.host, port=int(args.port))
@@ -455,6 +667,36 @@ def build_parser() -> argparse.ArgumentParser:
     p_lm.add_argument("--provider", default="azure_openai")
     p_lm.add_argument("--timeout", type=float, default=15.0)
 
+    p_ret = sub.add_parser("retrieval", help="Build, query, benchmark, swap, disable, or roll back Track A retrieval layers")
+    ret_sub = p_ret.add_subparsers(dest="retrieval_action", required=True)
+
+    p_rb_build = ret_sub.add_parser("build", help="Build versioned indexes for enabled retrieval channels")
+    p_rb_build.add_argument("--profile", default=None, choices=sorted(RETRIEVAL_PROFILES.keys()))
+    p_rb_build.add_argument("--dataset", default=None)
+
+    p_rb_query = ret_sub.add_parser("query", help="Execute scoped retrieval on one unlabeled query")
+    p_rb_query.add_argument("--dataset", required=True)
+    p_rb_query.add_argument("--text", required=True)
+    p_rb_query.add_argument("--profile", default=None, choices=sorted(RETRIEVAL_PROFILES.keys()))
+    p_rb_query.add_argument("--top-k", type=int, default=4)
+
+    p_rb_bench = ret_sub.add_parser("benchmark", help="Run offline evolve retrieval benchmarks (phase1, phase2, all)")
+    p_rb_bench.add_argument("--phase", default="all", choices=["phase1", "phase2", "all"])
+
+    p_rb_swap = ret_sub.add_parser("swap", help="Atomically swap active retrieval profile/layers, retaining previous champion")
+    p_rb_swap.add_argument("--profile", required=True, choices=sorted(RETRIEVAL_PROFILES.keys()))
+    p_rb_swap.add_argument("--fuser", default=None, choices=["legacy_raw_sum", "rrf", "calibrated_minmax", "calibrated_zscore"])
+    p_rb_swap.add_argument("--reranker", default=None, choices=["passthrough", "lexical_overlap_reranker"])
+    p_rb_swap.add_argument("--selector", default=None, choices=["legacy_selector", "optimized_selector"])
+
+    p_rb_dis = ret_sub.add_parser("disable", help="Disable a retrieval channel safely (preserving rollback state)")
+    p_rb_dis.add_argument("--channel", required=True, choices=["dense_vector", "char_ngram", "word_bm25", "remote_embeddings"])
+
+    p_rb_roll = ret_sub.add_parser("rollback", help="Atomically roll back active retrieval champion or index generation")
+    p_rb_roll.add_argument("--scope", default="champion", choices=["champion", "index"])
+    p_rb_roll.add_argument("--dataset", default=None)
+    p_rb_roll.add_argument("--channel", default="dense_vector")
+
     p_srv = sub.add_parser("serve", help="Start lightweight local HTTP API server")
     p_srv.add_argument("--host", default="127.0.0.1")
     p_srv.add_argument("--port", type=int, default=8765)
@@ -479,6 +721,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "export": cmd_export,
         "reproduce": cmd_reproduce,
         "list-models": cmd_list_models,
+        "retrieval": cmd_retrieval,
         "serve": cmd_serve,
     }
     return dispatch[args.command](args)

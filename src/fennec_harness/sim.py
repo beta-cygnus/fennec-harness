@@ -205,6 +205,138 @@ class SelfImprovementMemory:
                 results = results[-max_records_if_compressed:]
             return results
 
+    def retrieve_for_optimizer(
+        self,
+        *,
+        query_text: str,
+        current_domain: str = "",
+        current_policy_model: str = "",
+        enabled: bool = False,
+        top_k_problems: int = 5,
+        max_attempts_per_problem: int = 4,
+        min_failure_allocation: int = 1,
+        weak_win_penalty: float = 0.25,
+    ) -> List[Dict[str, Any]]:
+        """Optional optimizer-only retrieved-SIM arm (strictly disabled by default; never alters Full SIM).
+
+        Algorithm:
+        1. Searches root-cause problem groups first combining lexical relevance, domain/model transfer
+           compatibility, confidence/efficiency gain, and weak-win penalty.
+        2. Expands relevant attempts in chronological order preserving original rationale, predictions vs
+           observed outcomes, regressions, and raw evidence URIs.
+        3. Guarantees an explicit allocation (`min_failure_allocation`) for informative failed/missed/regressed
+           attempts so the optimizer remembers dead ends.
+        """
+        if not enabled:
+            raise PermissionError("retrieved_sim is disabled by default; set sim_retrieval_experiment.enabled=true for this separate arm.")
+
+        all_recs = self.load_all(mode="full")
+        if not all_recs:
+            return []
+
+        import re
+
+        def _toks(s: str) -> set[str]:
+            return set(re.findall(r"[a-z0-9_]+", (s or "").lower()))
+
+        q_toks = _toks(query_text)
+        scored_groups: List[tuple[float, str, Dict[str, Any]]] = []
+
+        for rec in all_recs:
+            group_text = " ".join(
+                [rec["diagnosis"], *rec.get("aliases", []), *(a.get("rationale", "") for a in rec.get("attempts", []))]
+            )
+            g_toks = _toks(group_text)
+            lex_rel = (len(q_toks & g_toks) / float(max(1, len(q_toks)))) if q_toks else 0.5
+
+            attempts = list(rec.get("attempts", []))
+            if not attempts:
+                scored_groups.append((lex_rel, rec["problem_id"], {**rec, "sim_view_mode": "retrieved_sim"}))
+                continue
+
+            # Evaluate transfer compatibility, confidence/efficiency, and repeated weak-win penalty
+            best_eff = 0.0
+            compat_bonus = 0.0
+            weak_win_count = 0
+            for a in attempts:
+                n_fix = len(a.get("fixed_ids", []))
+                n_reg = len(a.get("regressed_ids", []))
+                n_miss = len(a.get("missed_ids", []))
+                total = max(1, int(a.get("total", 1)))
+                net_gain = (n_fix - n_reg) / float(total)
+                cost_denom = 1.0 + float(a.get("cost", 0.0)) * 2.0 + float(a.get("latency", 0.0)) * 0.02
+                eff = net_gain / cost_denom
+                if eff > best_eff:
+                    best_eff = eff
+                if current_domain and a.get("domain") == current_domain:
+                    compat_bonus = max(compat_bonus, 0.25)
+                if current_policy_model and a.get("policy_version") == current_policy_model:
+                    compat_bonus = max(compat_bonus, 0.15)
+                # Weakly supported win: tiny net fix (<=1) with misses or regressions
+                if n_fix <= 1 and (n_miss > 0 or n_reg > 0):
+                    weak_win_count += 1
+
+            penalty = weak_win_penalty * max(0, weak_win_count - 1)
+            group_score = lex_rel + compat_bonus + max(0.0, best_eff) - penalty
+
+            # Expand attempts in chronological order with explicit allocation for useful failures
+            useful_failures = [
+                a for a in attempts if len(a.get("regressed_ids", [])) > 0 or len(a.get("missed_ids", [])) > 0 or len(a.get("fixed_ids", [])) == 0
+            ]
+            successes = [a for a in attempts if a not in useful_failures]
+
+            chosen: List[Dict[str, Any]] = []
+            # 1. Reserve explicit failure slots first
+            fail_quota = min(len(useful_failures), max(0, int(min_failure_allocation)), max_attempts_per_problem)
+            if fail_quota > 0:
+                chosen.extend(useful_failures[-fail_quota:])
+            # 2. Fill remaining slots with highest net-gain/recent attempts preserving original objects
+            rem = max(0, max_attempts_per_problem - len(chosen))
+            if rem > 0:
+                ranked_succ = sorted(
+                    successes,
+                    key=lambda a: (len(a.get("fixed_ids", [])) - len(a.get("regressed_ids", [])), a.get("round", 0)),
+                    reverse=True,
+                )
+                for a in ranked_succ:
+                    if len(chosen) >= max_attempts_per_problem:
+                        break
+                    if a not in chosen:
+                        chosen.append(a)
+                for a in useful_failures:
+                    if len(chosen) >= max_attempts_per_problem:
+                        break
+                    if a not in chosen:
+                        chosen.append(a)
+
+            # Preserve chronological order & raw provenance links
+            order_map = {id(a): idx for idx, a in enumerate(attempts)}
+            chosen.sort(key=lambda a: order_map[id(a)])
+            enriched_attempts = [
+                {
+                    **a,
+                    "cross_model_transfer": bool(current_policy_model and a.get("policy_version") != current_policy_model),
+                    "cross_domain_transfer": bool(current_domain and a.get("domain") != current_domain),
+                }
+                for a in chosen
+            ]
+            scored_groups.append(
+                (
+                    group_score,
+                    rec["problem_id"],
+                    {
+                        **rec,
+                        "attempts": enriched_attempts,
+                        "sim_view_mode": "retrieved_sim",
+                        "retrieval_score": round(group_score, 4),
+                        "retained_failure_attempts": sum(1 for a in chosen if a in useful_failures),
+                    },
+                )
+            )
+
+        scored_groups.sort(key=lambda x: (-x[0], x[1]))
+        return [item for _, _, item in scored_groups[: max(1, int(top_k_problems))]]
+
     def export_archive(self, output_path: Path) -> int:
         records = self.load_all(mode="full")
         output_path.parent.mkdir(parents=True, exist_ok=True)

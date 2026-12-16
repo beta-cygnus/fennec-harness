@@ -39,6 +39,14 @@ MODEL_PRICING: Dict[str, Dict[str, Any]] = {
         "reasoning_effort": "low",
         "max_output_tokens": 160,
     },
+    "gpt-6.2-sol": {
+        # Conservative upper bound until exact Azure billing meter is verified on live response
+        "cost_per_1k_input_usd": 0.0100,
+        "cost_per_1k_output_usd": 0.0400,
+        "supports_reasoning_effort": True,
+        "reasoning_effort": "low",
+        "max_output_tokens": 1600,
+    },
     "gpt-5.4-mini": {
         "cost_per_1k_input_usd": 0.00085,
         "cost_per_1k_output_usd": 0.00500,
@@ -102,8 +110,9 @@ def render_track_a_scorecard(study: Dict[str, Any], out_md: Path) -> None:
         "",
         f"- **Generated (UTC):** `{study['timestamp_utc']}`",
         f"- **Evaluation Mode:** `live_model_evaluation` (`is_functional_simulation: false`)",
-        f"- **Policy Model:** `{study['policy_model']}` (frozen weights)",
-        f"- **Optimizer (Proposer/Selector):** `{study['optimizer_model']}`",
+        f"- **Policy Model:** requested=`{study['policy_model']}` | verified=`{study.get('verified_policy_model') or 'unverified'}` (frozen weights)",
+        f"- **Optimizer (Proposer/Selector):** requested=`{study['optimizer_model']}` | verified=`{study.get('verified_optimizer_model') or 'unverified'}`",
+        f"- **Outer Coordinator:** `{study.get('coordinator_model', 'gemini-4-neon')}` (host session)",
         f"- **Budget / Search Scale:** `{study['rounds']}` rounds × `{study['k_proposals']}` proposals/round | Source: `{study['source_counts']}` | Target: `{study['target_counts']}`",
         f"- **Total Live Study Spend:** `${study['total_study_cost_usd']:.4f}` (Daily cap: `$25.00`)",
         "",
@@ -169,7 +178,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Run Track A Public Text-Classification CRSI Study")
     ap.add_argument("--project-root", required=True)
     ap.add_argument("--policy-model", default="gpt-6.2-astra")
-    ap.add_argument("--optimizer-model", default="gpt-5.4-mini")
+    ap.add_argument("--optimizer-model", default="gpt-6.2-sol")
     ap.add_argument("--rounds", type=int, default=3)
     ap.add_argument("--proposals", type=int, default=2)
     ap.add_argument("--workers", type=int, default=4)
@@ -180,14 +189,9 @@ def main() -> int:
     load_dotenv_file(root / ".env")
     cfg, _, _ = load_effective_config(root)
 
-    # Relax per-run call count cleanly within owner budget USD cap ($2.50/run, $25/day)
-    track_budgets = dict(cfg["budgets"])
-    track_budgets["max_calls_per_run"] = 600
-    track_budgets["max_input_tokens_per_run"] = 1000000
-    track_budgets["max_output_tokens_per_run"] = 250000
-
+    # Strictly honor owner limits from control/owner_limits.json (each stage/split uses its own bounded run_id)
     main_store = SQLiteStateStore(root / "state" / "fennec_state.db", project_root=root)
-    budget_mgr = BudgetManager(main_store, track_budgets)
+    budget_mgr = BudgetManager(main_store, cfg["budgets"])
 
     policy_prov, policy_meta = _make_provider(args.policy_model)
     opt_prov, _ = _make_provider(args.optimizer_model)
@@ -304,8 +308,11 @@ def main() -> int:
     study = {
         "schema_version": "1.0.0",
         "study_id": f"track-a-{args.policy_model}",
+        "coordinator_model": cfg["roles"]["coordinator"].get("verified_model_id", "gemini-4-neon"),
         "policy_model": args.policy_model,
+        "verified_policy_model": tgt_eval.verified_model_id or src_eval.verified_model_id,
         "optimizer_model": args.optimizer_model,
+        "verified_optimizer_model": proposer.verified_model_id,
         "rounds": args.rounds,
         "k_proposals": args.proposals,
         "workers": args.workers,
