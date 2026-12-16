@@ -98,14 +98,14 @@ class FennecLauncher
             List<string> argParts = new List<string>();
             argParts.Add("-I");
             argParts.Add("-B");
-            argParts.Add("-m");
-            argParts.Add("fennec_desktop");
+            argParts.Add(QuoteArg(appEntry));
             foreach (string a in args) argParts.Add(QuoteArg(a));
 
             ProcessStartInfo start = new ProcessStartInfo(guiPython, string.Join(" ", argParts.ToArray()));
             start.WorkingDirectory = fennecRoot;
             start.UseShellExecute = false;
             start.CreateNoWindow = true;
+            start.RedirectStandardError = true;
             start.EnvironmentVariables["PYTHONPATH"] = srcDir;
             start.EnvironmentVariables["FENNEC_PROJECT_ROOT"] = fennecRoot;
             start.EnvironmentVariables["FENNEC_LAUNCHER"] = "1";
@@ -119,12 +119,15 @@ class FennecLauncher
 
             using (Process p = Process.Start(start))
             {
+                string errText = p.StandardError.ReadToEnd();
                 p.WaitForExit();
                 if (p.ExitCode != 0 && !quiet)
                 {
+                    string detail = string.IsNullOrWhiteSpace(errText) ? "" : ("\n\nDetails:\n" + errText.Trim());
+                    if (detail.Length > 900) detail = detail.Substring(0, 900) + "...";
                     MessageBox.Show(
                         "Fennec Desktop stopped unexpectedly (exit code " + p.ExitCode + ").\n" +
-                        "Run Fennec.cmd from a terminal to inspect diagnostic output.",
+                        "Run \"" + Path.Combine(folder, "Fennec.cmd") + "\" from a terminal to inspect full output." + detail,
                         "Fennec Desktop",
                         MessageBoxButtons.OK,
                         MessageBoxIcon.Warning

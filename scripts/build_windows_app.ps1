@@ -60,7 +60,7 @@ set "FENNEC_PYTHON=$FennecPython"
 set "FENNEC_NEON_SOURCE_DIR=$NeonSource"
 set "FENNEC_TUTORIAL_PATH=%DIST_DIR%Fennec-Tutorial.html"
 set "PYTHONUTF8=1"
-"$GuiPython" -I -B -m fennec_desktop %*
+"$GuiPython" -I -B "%REPO_ROOT%\src\fennec_desktop\app.py" %*
 "@
 Set-Content -Path (Join-Path $DistDir "Fennec.cmd") -Value $CmdContent -Encoding ASCII
 
